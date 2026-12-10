@@ -165,3 +165,7 @@
 .mlgp-mb .login-remember{display:none}
 .mlgp-mb .cf-turnstile{margin:12px 0}
 .mlgp-mb--area .mlgp-mb__box{padding:clamp(16px,3vw,28px)}
+.mlgp-mb .mlgp-mb__actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 10px}
+.mlgp-mb .mlgp-mb__go{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:180px;min-height:48px;padding:12px 26px;border-radius:999px;border:2px solid #fff;font-weight:700;text-decoration:none!important;text-align:center;line-height:1.2}
+.mlgp-mb .mlgp-mb__go--main{background:#d71920;border-color:#d71920}
+@media(max-width:600px){.mlgp-mb .mlgp-mb__box{text-align:center}.mlgp-mb .mlgp-mb__actions{flex-direction:column;align-items:stretch}.mlgp-mb .mlgp-mb__go{width:100%;min-width:0}.mlgp-mb--area .mlgp-mb__box{text-align:left}}
