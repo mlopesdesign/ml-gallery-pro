@@ -221,7 +221,21 @@ final class Members {
 				return home_url( '/' . $slug );
 			}
 		}
-		return wp_login_url();
+		return $this->native_login_url();
+	}
+
+	/**
+	 * URL de login nativa do WP, sem passar pelo proprio filtro login_url.
+	 * 0.35.1: antes login_base() chamava wp_login_url(), que dispara login_url_filter(),
+	 * que chama login_base() de novo: recursao infinita (admin lento e erro critico).
+	 *
+	 * @return string
+	 */
+	private function native_login_url(): string {
+		remove_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
+		$url = wp_login_url();
+		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
+		return $url;
 	}
 
 	/**
@@ -507,7 +521,7 @@ final class Members {
 
 	private function fix_login_links( string $text ): string {
 		$base = $this->login_base();
-		if ( $base === wp_login_url() ) {
+		if ( $base === $this->native_login_url() ) {
 			return $text;
 		}
 		return str_replace( [ network_site_url( 'wp-login.php', 'login' ), site_url( 'wp-login.php', 'login' ) ], $base, $text );
@@ -533,7 +547,7 @@ final class Members {
 	 */
 	public function login_url_filter( $url ) {
 		$base = $this->login_base();
-		if ( $base === wp_login_url() ) {
+		if ( $base === $this->native_login_url() ) {
 			return $url;
 		}
 		$pos = strpos( (string) $url, '?' );
