@@ -147,3 +147,21 @@
 .mlgp-fs .mlgp-fs__unlock button.mlgp-fs__btn:disabled{opacity:.5;cursor:not-allowed}
 .mlgp-fs .mlgp-fs__unlock input{text-transform:uppercase!important}
 .mlgp-fs .mlgp-fs__lost input{text-transform:none!important;letter-spacing:normal!important}
+
+/* 0.33.0 cadastro / area do assinante */
+.mlgp-mb{margin:18px 0}
+.mlgp-mb .mlgp-mb__box{background:linear-gradient(135deg,#0c0c0c,#1a0a0c);color:#fff!important;border-radius:20px;padding:clamp(20px,4vw,40px);border-bottom:4px solid #d71920}
+.mlgp-mb .mlgp-mb__box h3,.mlgp-mb .mlgp-mb__box h4,.mlgp-mb .mlgp-mb__box p,.mlgp-mb .mlgp-mb__box label,.mlgp-mb .mlgp-mb__box a,.mlgp-mb .mlgp-mb__box span{color:#fff!important;text-transform:none!important;letter-spacing:normal!important}
+.mlgp-mb .mlgp-fs__title{font-size:clamp(1.6em,4vw,2.4em)!important;line-height:1.1!important;margin:.3em 0!important}
+.mlgp-mb .mlgp-mb__cols{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(18px,3vw,36px);margin-top:18px}
+@media(max-width:760px){.mlgp-mb .mlgp-mb__cols{grid-template-columns:1fr}}
+.mlgp-mb .mlgp-mb__col h4{margin:0 0 10px!important;font-size:1.1em!important}
+.mlgp-mb input[type=text],.mlgp-mb input[type=email],.mlgp-mb input[type=password],.mlgp-mb input[type=date]{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px 14px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:1em!important}
+.mlgp-mb .mlgp-mb__chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:.85em}
+.mlgp-mb .mlgp-mb__chk input{margin-top:3px;flex:0 0 auto}
+.mlgp-mb .mlgp-mb__note{background:rgba(255,255,255,.12);border-left:4px solid #d71920;padding:10px 14px;border-radius:8px}
+.mlgp-mb .mlgp-mb__small{font-size:.8em;opacity:.85}
+.mlgp-mb input[type=submit],.mlgp-mb button.mlgp-mb__btn,.mlgp-mb .mlgp-fs__btn{background:#d71920!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:12px 24px!important;font-weight:700!important;cursor:pointer;box-shadow:none!important}
+.mlgp-mb .login-remember{display:none}
+.mlgp-mb .cf-turnstile{margin:12px 0}
+.mlgp-mb--area .mlgp-mb__box{padding:clamp(16px,3vw,28px)}

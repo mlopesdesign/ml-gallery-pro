@@ -4,7 +4,7 @@
  * Plugin URI: https://mlopesdesign.com/
  * Update URI: https://github.com/mlopesdesign/ml-gallery-pro-releases
  * Description: Galerias e álbuns profissionais para WordPress com painel dedicado, AJAX e estrutura escalável.
- * Version: 0.32.0
+ * Version: 0.33.0
  * Author: Mlopesdesign
  * Author URI: https://mlopesdesign.com/
  * Text Domain: ml-gallery-pro
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MLGP_VERSION', '0.32.0' );
+define( 'MLGP_VERSION', '0.33.0' );
 define( 'MLGP_FILE', __FILE__ );
 define( 'MLGP_BASENAME', plugin_basename( __FILE__ ) );
 define( 'MLGP_DIR', plugin_dir_path( __FILE__ ) );
@@ -35,6 +35,7 @@ require_once MLGP_DIR . 'includes/Admin/Ajax.php';
 require_once MLGP_DIR . 'includes/class-ml-license-client.php';
 require_once MLGP_DIR . 'includes/License/Manager.php';
 require_once MLGP_DIR . 'includes/Frontend/Shortcodes.php';
+require_once MLGP_DIR . 'includes/Faces/Members.php';
 require_once MLGP_DIR . 'includes/Faces/Faces.php';
 require_once MLGP_DIR . 'includes/Blocks/GalleryBlock.php';
 require_once MLGP_DIR . 'includes/Core/Updater.php';
