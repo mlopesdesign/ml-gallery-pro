@@ -165,7 +165,15 @@
 .mlgp-mb .login-remember{display:none}
 .mlgp-mb .cf-turnstile{margin:12px 0}
 .mlgp-mb--area .mlgp-mb__box{padding:clamp(16px,3vw,28px)}
-.mlgp-mb .mlgp-mb__actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 10px}
-.mlgp-mb .mlgp-mb__go{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:180px;min-height:48px;padding:12px 26px;border-radius:999px;border:2px solid #fff;font-weight:700;text-decoration:none!important;text-align:center;line-height:1.2}
-.mlgp-mb .mlgp-mb__go--main{background:#d71920;border-color:#d71920}
-@media(max-width:600px){.mlgp-mb .mlgp-mb__box{text-align:center}.mlgp-mb .mlgp-mb__actions{flex-direction:column;align-items:stretch}.mlgp-mb .mlgp-mb__go{width:100%;min-width:0}.mlgp-mb--area .mlgp-mb__box{text-align:left}}
+.mlgp-mb .mlgp-mb__box{text-align:left!important}
+.mlgp-mb .mlgp-mb__box p{text-align:inherit!important;margin:0 0 12px!important}
+.mlgp-mb .mlgp-mb__box h3,.mlgp-mb .mlgp-mb__box h4{text-align:inherit!important}
+.mlgp-mb .mlgp-mb__note{margin:12px 0!important;font-size:.95em!important}
+.mlgp-mb .mlgp-mb__box a:not(.mlgp-mb__go){background:none!important;padding:0!important;text-decoration:underline!important}
+.mlgp-mb .mlgp-mb__actions{display:flex!important;flex-wrap:wrap;gap:12px;margin:18px 0 10px!important}
+.mlgp-mb .mlgp-mb__go,.mlgp-mb .mlgp-mb__go:hover,.mlgp-mb .mlgp-mb__go:focus-visible{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box!important;min-width:180px;min-height:48px!important;padding:12px 26px!important;border-radius:999px!important;border:2px solid #fff!important;background:transparent!important;color:#fff!important;font-weight:700!important;text-decoration:none!important;text-align:center!important;line-height:1.2!important}
+.mlgp-mb .mlgp-mb__go--main,.mlgp-mb .mlgp-mb__go--main:hover,.mlgp-mb .mlgp-mb__go--main:focus-visible{background:#d71920!important;border-color:#d71920!important}
+.mlgp-mb .mlgp-mb__go:hover,.mlgp-mb .mlgp-mb__go:focus-visible{filter:brightness(1.15)}
+.mlgp-mb button.mlgp-mb__btn,.mlgp-mb .mlgp-fs__btn{min-height:46px!important;line-height:1.2!important;font-size:1em!important}
+.mlgp-mb .mlgp-fs__code{font-size:clamp(1.3em,7vw,1.9em)!important;white-space:nowrap}
+@media(max-width:600px){.mlgp-mb .mlgp-mb__box{text-align:center!important}.mlgp-mb--area .mlgp-mb__box{text-align:left!important}.mlgp-mb .mlgp-mb__actions{flex-direction:column;align-items:stretch}.mlgp-mb .mlgp-mb__go{width:100%;min-width:0}.mlgp-mb--area button.mlgp-mb__btn{width:100%!important}}

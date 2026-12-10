@@ -36,6 +36,9 @@ final class Members {
 		add_filter( 'wp_new_user_notification_email', [ $this, 'mail_links' ], 20 );
 		add_filter( 'retrieve_password_message', [ $this, 'mail_text' ], 20 );
 		add_filter( 'authenticate', [ $this, 'block_pending' ], 30 );
+		add_filter( 'registration_redirect', [ $this, 'registration_redirect' ] );
+		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
+		add_action( 'delete_user', [ $this, 'user_deleted' ] );
 		add_action( 'admin_post_mlgp_member_unblock', [ $this, 'handle_unblock' ] );
 		add_action( 'admin_post_mlgp_member_prefs', [ $this, 'handle_prefs' ] );
 		add_action( 'template_redirect', [ $this, 'handle_links' ] );
@@ -84,7 +87,16 @@ final class Members {
 	/* ------------------------------------------------------------------ */
 
 	private function is_member(): bool {
-		return is_user_logged_in() && '1' !== (string) get_user_meta( get_current_user_id(), 'mlgp_pending', true );
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+		$id = get_current_user_id();
+		if ( '1' === (string) get_user_meta( $id, 'mlgp_pending', true ) ) {
+			return false;
+		}
+		// Busca biometrica so com aceite do termo (ou administrador).
+		$t = get_user_meta( $id, 'mlgp_terms', true );
+		return current_user_can( 'manage_options' ) || ( is_array( $t ) && ! empty( $t['t'] ) );
 	}
 
 	/**
@@ -158,7 +170,7 @@ final class Members {
 		$m = [
 			'ok'      => __( 'Cadastro feito. Enviamos um e-mail de confirmação: abra e clique no link para ativar a conta.', 'ml-gallery-pro' ),
 			'active'  => __( 'Conta ativada! Entre com seu e-mail e senha para usar a busca.', 'ml-gallery-pro' ),
-			'badlink' => __( 'Link de ativação inválido ou vencido. Cadastre-se novamente.', 'ml-gallery-pro' ),
+			'badlink' => __( 'Link inválido ou vencido. Na tela de entrar, use "Perdeu a senha?" com seu e-mail.', 'ml-gallery-pro' ),
 			'ts'      => __( 'Não foi possível confirmar que você não é um robô. Tente de novo.', 'ml-gallery-pro' ),
 			'fields'  => __( 'Preencha nome, e-mail, senha (mínimo 8 caracteres) e data de nascimento válidos.', 'ml-gallery-pro' ),
 			'terms'   => __( 'Para se cadastrar é preciso aceitar o termo de uso dos dados.', 'ml-gallery-pro' ),
@@ -167,6 +179,7 @@ final class Members {
 			'unb'     => __( 'Pronto. Suas fotos voltaram a aparecer na busca por rosto.', 'ml-gallery-pro' ),
 			'prefs'   => __( 'Preferências salvas.', 'ml-gallery-pro' ),
 			'unsub'   => __( 'Pronto. Você não receberá mais mensagens de aniversário.', 'ml-gallery-pro' ),
+			'expired' => __( 'Sessão expirada. Recarregue a página e tente de novo.', 'ml-gallery-pro' ),
 			'off'     => __( 'Cadastro indisponível no momento.', 'ml-gallery-pro' ),
 		];
 		return $m[ $k ] ?? '';
@@ -326,8 +339,11 @@ final class Members {
 	 */
 	public function login_assets(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_REQUEST['action'] ) && 'register' === $_REQUEST['action'] ) {
+			wp_add_inline_style( 'login', '.login form input[type=date]{width:100%;box-sizing:border-box;font-size:24px;padding:3px 8px;margin:2px 6px 16px 0}.login form .cf-turnstile{max-width:100%;overflow:hidden}.login form .mlgp-chk{display:flex;gap:8px;align-items:flex-start;line-height:1.4;min-height:44px}.login form .mlgp-chk input{margin-top:3px;flex:0 0 auto}' );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_REQUEST['action'] ) && 'register' === $_REQUEST['action'] && $this->turnstile_ready() ) {
-			wp_add_inline_style( 'login', '.login form input[type=date]{width:100%;box-sizing:border-box;font-size:24px;padding:3px 8px;margin:2px 6px 16px 0}.login form .cf-turnstile{max-width:100%;overflow:hidden}' );
 			wp_enqueue_script( 'mlgp-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', [], null, [ 'strategy' => 'defer' ] ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		}
 	}
@@ -341,7 +357,7 @@ final class Members {
 		$s    = $this->settings();
 		$back = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$v    = static function ( $k ) {
-			return isset( $_POST[ $k ] ) ? esc_attr( wp_unslash( $_POST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return isset( $_POST[ $k ] ) && is_string( $_POST[ $k ] ) ? esc_attr( wp_unslash( $_POST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		};
 		?>
 		<input type="hidden" name="mlgp_back" value="<?php echo esc_url( $back ); ?>">
@@ -354,11 +370,11 @@ final class Members {
 			<label for="mlgp_birth"><?php esc_html_e( 'Data de nascimento', 'ml-gallery-pro' ); ?></label>
 			<input type="date" name="mlgp_birth" id="mlgp_birth" class="input" value="<?php echo $v( 'mlgp_birth' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" autocomplete="bday" required>
 		</p>
-		<p><label style="display:block;line-height:1.4"><input type="checkbox" name="mlgp_terms" value="1" required style="margin-right:6px"><?php esc_html_e( 'Concordo com o uso dos meus dados para a busca por rosto e a gestão do meu cadastro. Minha selfie é usada só para comparar rostos e apagada logo depois (dado biométrico, LGPD).', 'ml-gallery-pro' ); ?></label></p>
-		<p><label style="display:block;line-height:1.4"><input type="checkbox" name="mlgp_comms" value="1" style="margin-right:6px"><?php esc_html_e( 'Quero receber mensagens de aniversário e convites do Cacique de Ramos por e-mail (opcional).', 'ml-gallery-pro' ); ?></label></p>
-		<p><label style="display:block;line-height:1.4"><input type="checkbox" name="mlgp_guardian" value="1" style="margin-right:6px"><?php esc_html_e( 'Tenho menos de 18 anos e meu responsável autoriza este cadastro.', 'ml-gallery-pro' ); ?></label></p>
+		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_terms" value="1" required><?php esc_html_e( 'Concordo com o uso dos meus dados para a busca por rosto e a gestão do meu cadastro. Minha selfie é usada só para comparar rostos e apagada logo depois (dado biométrico, LGPD).', 'ml-gallery-pro' ); ?></label></p>
+		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_comms" value="1"><?php esc_html_e( 'Quero receber mensagens de aniversário e convites do Cacique de Ramos por e-mail (opcional).', 'ml-gallery-pro' ); ?></label></p>
+		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_guardian" value="1"><?php esc_html_e( 'Tenho menos de 18 anos e meu responsável autoriza este cadastro.', 'ml-gallery-pro' ); ?></label></p>
 		<?php if ( $this->turnstile_ready() ) : ?>
-			<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( (string) $s['ts_site'] ); ?>" data-language="pt-br" style="margin:0 0 16px"></div>
+			<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( (string) $s['ts_site'] ); ?>" data-language="pt-br" data-size="flexible" style="margin:0 0 16px"></div>
 		<?php endif; ?>
 		<?php
 	}
@@ -380,10 +396,12 @@ final class Members {
 			return $errors;
 		}
 		if ( ! $this->turnstile_ok() ) {
+			$errors->remove( 'email_exists' );
+			$errors->remove( 'username_exists' );
 			$errors->add( 'mlgp_ts', __( '<strong>Erro:</strong> não foi possível confirmar que você não é um robô. Tente de novo.', 'ml-gallery-pro' ) );
 		}
-		$name = trim( sanitize_text_field( wp_unslash( $_POST['mlgp_name'] ?? '' ) ) );
-		if ( mb_strlen( $name ) < 3 ) {
+		$name = isset( $_POST['mlgp_name'] ) && is_string( $_POST['mlgp_name'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['mlgp_name'] ) ) ) : '';
+		if ( mb_strlen( $name ) < 3 || mb_strlen( $name ) > 100 ) {
 			$errors->add( 'mlgp_name', __( '<strong>Erro:</strong> informe seu nome completo.', 'ml-gallery-pro' ) );
 		}
 		$birth = sanitize_text_field( wp_unslash( $_POST['mlgp_birth'] ?? '' ) );
@@ -488,6 +506,50 @@ final class Members {
 	}
 
 	/**
+	 * Depois de cadastrar volta para a pagina da busca com o aviso de confirmar o e-mail.
+	 *
+	 * @param string $url Destino.
+	 * @return string
+	 */
+	public function registration_redirect( $url ) {
+		$back = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$back = wp_validate_redirect( $back, '' );
+		return '' !== $back ? add_query_arg( 'mlgp_m', 'ok', $back ) . '#mlgp-conta' : $url;
+	}
+
+	/**
+	 * Links "Fazer login" do wp-login.php passam pela URL de login personalizada.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public function login_url_filter( $url ) {
+		$base = $this->login_base();
+		if ( $base === wp_login_url() ) {
+			return $url;
+		}
+		$pos = strpos( (string) $url, '?' );
+		return false === $pos ? $base : $base . substr( $url, $pos );
+	}
+
+	/**
+	 * Conta excluida: remove os bloqueios dela da lista global.
+	 *
+	 * @param int $uid Usuario.
+	 * @return void
+	 */
+	public function user_deleted( $uid ): void {
+		$blk = get_user_meta( (int) $uid, 'mlgp_blocked', true );
+		if ( is_array( $blk ) && $blk ) {
+			$cur = (array) get_option( Faces::BLOCK_OPT, [] );
+			foreach ( array_keys( $blk ) as $ref ) {
+				unset( $cur[ (string) $ref ] );
+			}
+			update_option( Faces::BLOCK_OPT, $cur, false );
+		}
+	}
+
+	/**
 	 * Assinante entra e volta para a pagina da busca (nao para o wp-admin).
 	 *
 	 * @param string $to   Destino.
@@ -496,7 +558,7 @@ final class Members {
 	 * @return string
 	 */
 	public function login_redirect( $to, $req, $user ) {
-		if ( $user instanceof \WP_User && ! user_can( $user, 'edit_posts' ) ) {
+		if ( $user instanceof \WP_User && ! user_can( $user, 'edit_posts' ) && '' !== (string) get_user_meta( $user->ID, 'mlgp_birth', true ) ) {
 			$ret = (string) get_user_meta( $user->ID, 'mlgp_return', true );
 			$ok  = '' !== $req && false === strpos( (string) $req, 'wp-admin' );
 			return $ok ? $req : ( '' !== $ret ? $ret : home_url( '/' ) );
@@ -533,14 +595,24 @@ final class Members {
 	public function handle_unblock(): void {
 		$back = $this->back_url();
 		if ( ! $this->is_member() || ! isset( $_POST['mlgp_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mlgp_nonce'] ) ), 'mlgp_member_unb' ) ) {
-			$this->go( $back, 'fields' );
+			$this->go( $back, 'expired' );
 		}
 		$id  = get_current_user_id();
 		$blk = get_user_meta( $id, 'mlgp_blocked', true );
 		$blk = is_array( $blk ) ? $blk : [];
 		$cur = (array) get_option( Faces::BLOCK_OPT, [] );
-		foreach ( array_keys( $blk ) as $ref ) {
-			unset( $cur[ (string) $ref ] );
+		$mine = array_map( 'strval', array_keys( $blk ) );
+		$keep = [];
+		foreach ( get_users( [ 'meta_key' => 'mlgp_blocked', 'fields' => 'ID', 'exclude' => [ $id ], 'number' => 5000 ] ) as $other ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			$ob = get_user_meta( (int) $other, 'mlgp_blocked', true );
+			if ( is_array( $ob ) ) {
+				$keep = array_merge( $keep, array_map( 'strval', array_keys( $ob ) ) );
+			}
+		}
+		foreach ( $mine as $ref ) {
+			if ( ! in_array( $ref, $keep, true ) ) {
+				unset( $cur[ $ref ] );
+			}
 		}
 		update_option( Faces::BLOCK_OPT, $cur, false );
 		delete_user_meta( $id, 'mlgp_blocked' );
@@ -556,7 +628,7 @@ final class Members {
 	public function handle_prefs(): void {
 		$back = $this->back_url();
 		if ( ! $this->is_member() || ! isset( $_POST['mlgp_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mlgp_nonce'] ) ), 'mlgp_member_pref' ) ) {
-			$this->go( $back, 'fields' );
+			$this->go( $back, 'expired' );
 		}
 		$id = get_current_user_id();
 		update_user_meta( $id, 'mlgp_comms', ! empty( $_POST['comms'] ) ? '1' : '0' );
@@ -574,6 +646,13 @@ final class Members {
 	 * @return void
 	 */
 	public function cron_birthdays(): void {
+		// Minimizacao (LGPD): contas nunca ativadas em 3 dias sao apagadas.
+		foreach ( get_users( [ 'meta_key' => 'mlgp_pending', 'meta_value' => '1', 'role' => 'subscriber', 'fields' => 'all', 'number' => 200 ] ) as $pu ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			if ( strtotime( $pu->user_registered . ' UTC' ) < time() - 3 * DAY_IN_SECONDS ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				wp_delete_user( $pu->ID );
+			}
+		}
 		$s     = $this->settings();
 		$today = new \DateTime( 'today', wp_timezone() );
 		$ahead = ( clone $today )->modify( '+' . max( 1, (int) $s['invite_days'] ) . ' days' );
@@ -706,11 +785,11 @@ final class Members {
 		$o = fopen( 'php://output', 'w' );
 		fwrite( $o, "\xEF\xBB\xBF" );
 		if ( $rows ) {
-			fputcsv( $o, array_keys( $rows[0] ), ';' );
+			fputcsv( $o, array_keys( $rows[0] ), ';', '"', '' );
 			foreach ( $rows as $r ) {
 				fputcsv( $o, array_map( static function ( $v ) {
-					return preg_match( '/^[=+\-@]/', $v ) ? "'" . $v : $v; // evita injecao de formula.
-				}, $r ), ';' );
+					return preg_match( '/^[=+\-@\t\r]/', $v ) ? "'" . $v : $v; // evita injecao de formula.
+				}, $r ), ';', '"', '' );
 			}
 		}
 		fclose( $o ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
