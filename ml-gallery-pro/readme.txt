@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.3
+Stable tag: 0.35.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.4 =
+* Alterado: a busca facial so mostra (e so bloqueia) fotos com semelhanca de 40% ou mais; abaixo disso eram sempre erros.
 
 = 0.35.3 =
 * Corrigido: no celular o bloco Minha area ficava mais estreito que o card da busca; agora os dois tem a mesma largura e alinham com o titulo.

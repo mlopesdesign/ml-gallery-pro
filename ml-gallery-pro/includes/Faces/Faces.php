@@ -28,6 +28,8 @@ final class Faces {
 	public const DIRNAME  = 'ml-gallery-faces';
 	public const CRON     = 'mlgp_faces_autoindex';
 	public const MAX_SELF = 3;
+	/** Semelhanca minima (cosseno) para exibir/bloquear: abaixo de 40% e erro. */
+	public const MIN_SCORE = 0.40;
 
 	/**
 	 * Repository.
@@ -1434,7 +1436,7 @@ final class Faces {
 		$tmp = $dir . '/' . $id . '.tmp';
 		$req = $dir . '/' . $id . '.req.json';
 		$res = $dir . '/' . $id . '.res.json';
-		file_put_contents( $tmp, wp_json_encode( [ 'files' => $files, 'floor' => 0.38, 'limit' => 400 ] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $tmp, wp_json_encode( [ 'files' => $files, 'floor' => self::MIN_SCORE, 'limit' => 400 ] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		rename( $tmp, $req ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
 		$end = time() + $seconds;
 		while ( time() < $end ) {
@@ -1491,6 +1493,9 @@ final class Faces {
 		$by_gallery = [];
 		foreach ( $rows as $row ) {
 			$gid = (int) $row['gallery_id'];
+			if ( (float) $row['score'] < self::MIN_SCORE ) {
+				continue; // Abaixo de 40% de semelhanca: sempre falso positivo, nunca mostrar nem bloquear.
+			}
 			if ( isset( $ex['galleries'][ $gid ] ) || isset( $ex['files'][ $gid . ':' . strtolower( (string) $row['file'] ) ] ) ) {
 				continue;
 			}

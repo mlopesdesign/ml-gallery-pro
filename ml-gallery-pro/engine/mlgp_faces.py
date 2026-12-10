@@ -240,7 +240,7 @@ def cmd_serve(a):
             res = req[:-len('.req.json')] + '.res.json'
             try:
                 job = json.load(open(req, encoding='utf-8'))
-                out = search_core(data, cv2, det, rec, np, job['files'], float(job.get('floor', 0.38)), job.get('limit', 400))
+                out = search_core(data, cv2, det, rec, np, job['files'], float(job.get('floor', 0.40)), job.get('limit', 400))
             except Exception as ex:
                 out = {'ok': False, 'error': 'internal', 'detail': str(ex)[:200]}
                 job = {'files': []}
@@ -278,7 +278,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('index'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_index)
     p = sub.add_parser('search'); p.add_argument('--data', required=True); p.add_argument('--out', required=True)
-    p.add_argument('--floor', default='0.38'); p.add_argument('--limit', default='400'); p.add_argument('files', nargs='+'); p.set_defaults(fn=cmd_search)
+    p.add_argument('--floor', default='0.40'); p.add_argument('--limit', default='400'); p.add_argument('files', nargs='+'); p.set_defaults(fn=cmd_search)
     p = sub.add_parser('serve'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_serve)
     p = sub.add_parser('check'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_check)
     a = ap.parse_args()

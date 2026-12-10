@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.4] - 2026-12-10
+
+### Changed
+- Semelhanca minima de 40% (MIN_SCORE 0.40) no engine (floor) e em build_results; antes o piso era 0.38 e o PHP nao filtrava.
+
 ## [0.35.3] - 2026-12-10
 
 ### Fixed
