@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.30.1] - 2026-12-10
+
+### Fixed
+- Face search UI hardened against theme CSS (dark headings, uppercase, global button styles); two entry buttons fit side by side.
+
 ## [0.30.0] - 2026-12-10
 
 ### Changed
