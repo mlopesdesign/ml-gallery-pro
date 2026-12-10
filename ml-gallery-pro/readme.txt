@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.30.0
+Stable tag: 0.30.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.30.1 =
+* Visual da busca por rosto blindado contra estilos do tema (titulo, textos e botoes ficam sempre legiveis e lado a lado).
 
 = 0.30.0 =
 * Busca por rosto com câmera: no computador abre a webcam e no celular a câmera frontal, com moldura oval, botão de captura, "refazer" e tela de espera animada. Enviar foto da galeria virou opção secundária. Novo visual premium (preto e vermelho), responsivo.

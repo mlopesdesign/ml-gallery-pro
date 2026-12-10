@@ -13,7 +13,7 @@
 .mlgp-fs__cta:focus-visible,.mlgp-fs__ghost:focus-visible,.mlgp-fs__shutter:focus-visible,.mlgp-fs__consent:focus-within{outline:3px solid #fff;outline-offset:3px}
 .mlgp-fs__cta[disabled]{opacity:.5;cursor:wait}
 .mlgp-fs__choices{display:flex;gap:14px;flex-wrap:wrap}
-.mlgp-fs__choices .mlgp-fs__cta{flex:1 1 250px;max-width:300px;position:relative;white-space:nowrap;padding:0 24px}
+.mlgp-fs__choices .mlgp-fs__cta{flex:1 1 190px;max-width:300px;position:relative;white-space:nowrap;padding:0 18px}
 .mlgp-fs__cta--alt{background:transparent;border:2px solid rgba(255,255,255,.85);box-shadow:none}
 .mlgp-fs__cta--alt:hover{background:rgba(255,255,255,.1)}
 .mlgp-fs__cta--alt input{position:absolute;opacity:0;width:1px;height:1px}
@@ -84,3 +84,16 @@
 .mlgp-fs__actions .mlgp-fs__ghost{width:100%;justify-self:stretch}
 .mlgp-fs__grid{grid-template-columns:repeat(2,1fr)}
 }
+/* Blindagem contra estilos do tema (titulos escuros, caixa alta, botoes globais) */
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__title{color:#fff!important;font-family:inherit!important;font-size:clamp(1.9rem,4.2vw,3rem)!important;line-height:1.08!important;font-weight:800!important;letter-spacing:-.01em!important;text-transform:none!important;margin:0 0 14px!important;padding:0!important;border:0!important;background:none!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__title::before,.mlgp-fs .mlgp-fs__stage .mlgp-fs__title::after{display:none!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__lead{color:rgba(255,255,255,.82)!important;font-size:1.05rem!important;line-height:1.55!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__eyebrow{color:#fff!important;font-size:.72rem!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__cta,.mlgp-fs .mlgp-fs__stage .mlgp-fs__ghost{text-transform:none!important;letter-spacing:0!important;font-size:1.02rem!important;line-height:1.2!important;height:auto!important;font-family:inherit!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__cta{background:var(--fs-red)!important;color:#fff!important;border:0!important;min-height:58px!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__cta--alt{background:transparent!important;border:2px solid rgba(255,255,255,.85)!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__ghost{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__consent,.mlgp-fs .mlgp-fs__stage .mlgp-fs__consent span{color:rgba(255,255,255,.8)!important;font-size:.84rem!important;text-transform:none!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__panel--busy p{color:#fff!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__hint{color:#fff!important}
+.mlgp-fs .mlgp-fs__stage .mlgp-fs__shutter{background:transparent!important;border:4px solid #fff!important;padding:0!important;min-height:0!important}
