@@ -782,22 +782,55 @@ final class Faces {
 		}
 		ob_start();
 		?>
-		<div class="mlgp-fs" data-mlgp-face-search>
-			<h3 class="mlgp-fs__title"><?php esc_html_e( 'Encontre-se nas fotos', 'ml-gallery-pro' ); ?></h3>
-			<p class="mlgp-fs__lead"><?php esc_html_e( 'Envie de 1 a 3 selfies (de frente, com boa luz) e mostramos as fotos dos eventos em que você pode aparecer.', 'ml-gallery-pro' ); ?></p>
-			<form class="mlgp-fs__form" novalidate>
-				<label class="mlgp-fs__drop">
-					<input type="file" name="selfie[]" accept="image/jpeg,image/png,image/webp" multiple>
-					<span><?php esc_html_e( 'Escolher selfie(s)', 'ml-gallery-pro' ); ?></span>
-				</label>
-				<div class="mlgp-fs__previews" aria-live="polite"></div>
-				<label class="mlgp-fs__consent">
-					<input type="checkbox" name="consent" value="1">
-					<span><?php esc_html_e( 'Concordo em enviar minha foto para esta busca e declaro que ela é de mim mesmo(a) ou de pessoa que represento legalmente. A foto é usada somente para comparar rostos, não é guardada e é apagada logo após o resultado (dado biométrico, LGPD). Responsável pelo tratamento: administração do site.', 'ml-gallery-pro' ); ?></span>
-				</label>
-				<button type="submit" class="mlgp-fs__btn"><?php esc_html_e( 'Buscar minhas fotos', 'ml-gallery-pro' ); ?></button>
-				<?php if ( $link ) : ?><p class="mlgp-fs__optout"><?php echo $link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p><?php endif; ?>
-			</form>
+		<div class="mlgp-fs" data-mlgp-face-search data-state="intro">
+			<div class="mlgp-fs__stage">
+				<div class="mlgp-fs__panel mlgp-fs__panel--intro">
+					<div class="mlgp-fs__copy">
+						<span class="mlgp-fs__eyebrow"><?php esc_html_e( 'Reconhecimento facial', 'ml-gallery-pro' ); ?></span>
+						<h3 class="mlgp-fs__title"><?php esc_html_e( 'Uma selfie. Todos os álbuns.', 'ml-gallery-pro' ); ?></h3>
+						<p class="mlgp-fs__lead"><?php esc_html_e( 'Abra a câmera, tire uma selfie de frente e a gente procura você nas fotos de todos os eventos.', 'ml-gallery-pro' ); ?></p>
+						<button type="button" class="mlgp-fs__cta" data-act="open">
+							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+							<span><?php esc_html_e( 'Abrir câmera', 'ml-gallery-pro' ); ?></span>
+						</button>
+						<label class="mlgp-fs__alt">
+							<input type="file" accept="image/*" capture="user" data-role="fallback">
+							<span><?php esc_html_e( 'Prefiro enviar uma foto', 'ml-gallery-pro' ); ?></span>
+						</label>
+					</div>
+					<div class="mlgp-fs__art" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+				</div>
+				<div class="mlgp-fs__panel mlgp-fs__panel--cam" hidden>
+					<div class="mlgp-fs__view">
+						<video playsinline muted autoplay></video>
+						<div class="mlgp-fs__oval" aria-hidden="true"></div>
+						<p class="mlgp-fs__hint"><?php esc_html_e( 'Rosto dentro do oval, de frente e com boa luz', 'ml-gallery-pro' ); ?></p>
+					</div>
+					<div class="mlgp-fs__bar">
+						<button type="button" class="mlgp-fs__ghost" data-act="cancel"><?php esc_html_e( 'Cancelar', 'ml-gallery-pro' ); ?></button>
+						<button type="button" class="mlgp-fs__shutter" data-act="shoot" aria-label="<?php esc_attr_e( 'Tirar foto', 'ml-gallery-pro' ); ?>"><i></i></button>
+						<span class="mlgp-fs__spacer"></span>
+					</div>
+				</div>
+				<div class="mlgp-fs__panel mlgp-fs__panel--review" hidden>
+					<div class="mlgp-fs__shot" tabindex="-1"><img alt="<?php esc_attr_e( 'Sua selfie', 'ml-gallery-pro' ); ?>"></div>
+					<form class="mlgp-fs__form" novalidate>
+						<label class="mlgp-fs__consent">
+							<input type="checkbox" name="consent" value="1">
+							<span><?php esc_html_e( 'Concordo em enviar minha foto para esta busca e declaro que ela é de mim mesmo(a) ou de pessoa que represento legalmente. A foto é usada somente para comparar rostos, não é guardada e é apagada logo após o resultado (dado biométrico, LGPD). Responsável pelo tratamento: administração do site.', 'ml-gallery-pro' ); ?></span>
+						</label>
+						<div class="mlgp-fs__actions">
+							<button type="submit" class="mlgp-fs__cta mlgp-fs__btn"><span><?php esc_html_e( 'Buscar minhas fotos', 'ml-gallery-pro' ); ?></span></button>
+							<button type="button" class="mlgp-fs__ghost" data-act="retake"><?php esc_html_e( 'Refazer foto', 'ml-gallery-pro' ); ?></button>
+						</div>
+					</form>
+				</div>
+				<div class="mlgp-fs__panel mlgp-fs__panel--busy" hidden>
+					<div class="mlgp-fs__scan" aria-hidden="true"><span></span></div>
+					<p><?php esc_html_e( 'Procurando você nas fotos...', 'ml-gallery-pro' ); ?></p>
+				</div>
+			</div>
+			<?php if ( $link ) : ?><p class="mlgp-fs__optout"><?php echo $link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p><?php endif; ?>
 			<p class="mlgp-fs__msg" role="status"></p>
 			<div class="mlgp-fs__results"></div>
 		</div>

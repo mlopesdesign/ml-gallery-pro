@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.30.0] - 2026-12-10
+
+### Changed
+- Face search is camera-first: live webcam / front camera capture with oval guide, shutter, retake and scanning state; file upload kept as secondary fallback (`capture=user`). New dark/red premium layout, responsive.
+
 ## [0.29.2] - 2026-12-09
 
 ### Changed
