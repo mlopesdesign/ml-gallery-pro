@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.30.2
+Stable tag: 0.30.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.30.3 =
+* Corrigido: "Ver album completo" nao achava a pagina do album quando ela usa [ml_gallery type="album" id="N"] (caia na home). Agora reconhece ml_gallery, ml_album, mlgp_gallery e ml_gallery_pro.
+* Corrigido: [mlgp_face_highlight] sem url nao encontrava a pagina da busca quando ela e feita no ML Builder (layout fica em post meta). Agora procura tambem no meta.
 
 = 0.30.2 =
 * Corrigido: ao clicar numa foto do resultado, abria uma miniatura (ML Lightbox Pro do site) antes da foto grande. A busca agora abre a foto grande direto.
