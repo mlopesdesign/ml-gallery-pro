@@ -10,6 +10,15 @@ with this file.
 
 ---
 
+## [0.30.2] - 2026-12-10
+
+### Corrigido
+- Lightbox dos resultados da busca facial abria uma miniatura (ML Lightbox Pro) antes da foto grande; agora abre a foto grande direto (`data-mllbp-ignore` + stopPropagation).
+- "Ver album completo" levava para a home; agora usa a pagina real do album (`?mlgp_album_view_<album>=gallery-<id>`), com a rota `/galeria/<slug>/` como fallback.
+
+### Adicionado
+- Shortcode `[mlgp_face_highlight]`: bloco de destaque para a home que aponta para a pagina da busca facial.
+
 ## [0.30.1] - 2026-12-10
 
 ### Fixed

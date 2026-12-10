@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.30.1
+Stable tag: 0.30.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,11 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.30.2 =
+* Corrigido: ao clicar numa foto do resultado, abria uma miniatura (ML Lightbox Pro do site) antes da foto grande. A busca agora abre a foto grande direto.
+* Corrigido: "Ver album completo" levava para a home. Agora abre o album real (pagina do album com a galeria selecionada).
+* Novo: shortcode [mlgp_face_highlight] - bloco de destaque premium para a home, com link automatico para a pagina da busca facial.
 
 = 0.30.1 =
 * Visual da busca por rosto blindado contra estilos do tema (titulo, textos e botoes ficam sempre legiveis e lado a lado).
