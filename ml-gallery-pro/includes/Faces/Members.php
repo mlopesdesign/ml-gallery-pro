@@ -236,6 +236,7 @@ final class Members {
 		<div class="mlgp-fs mlgp-mb" id="mlgp-conta" data-mllbp-ignore="1">
 			<div class="mlgp-mb__box">
 				<span class="mlgp-fs__eyebrow"><?php esc_html_e( 'Reconhecimento facial', 'ml-gallery-pro' ); ?></span>
+				<p class="mlgp-mb__beta" role="note"><strong><?php esc_html_e( 'Recurso experimental', 'ml-gallery-pro' ); ?></strong> · <?php esc_html_e( 'ainda em testes: se algo não funcionar, tente de novo mais tarde.', 'ml-gallery-pro' ); ?></p>
 				<h3 class="mlgp-fs__title"><?php esc_html_e( 'Se ache por aqui, se veja por aqui.', 'ml-gallery-pro' ); ?></h3>
 				<p class="mlgp-fs__lead"><?php esc_html_e( 'Para buscar suas fotos nos álbuns, entre na sua conta de assinante ou crie uma conta gratuita.', 'ml-gallery-pro' ); ?></p>
 				<?php if ( '' !== $note ) : ?><p class="mlgp-mb__note" role="status"><?php echo esc_html( $note ); ?></p><?php endif; ?>
@@ -276,6 +277,7 @@ final class Members {
 		?>
 		<div class="mlgp-fs mlgp-mb mlgp-mb--area" id="mlgp-conta" data-mllbp-ignore="1">
 			<div class="mlgp-mb__box">
+				<p class="mlgp-mb__beta" role="note"><strong><?php esc_html_e( 'Recurso experimental', 'ml-gallery-pro' ); ?></strong> · <?php esc_html_e( 'ainda em testes.', 'ml-gallery-pro' ); ?></p>
 				<h4><?php echo esc_html( sprintf( /* translators: %s name */ __( 'Minha área · %s', 'ml-gallery-pro' ), $u->display_name ) ); ?></h4>
 				<?php if ( '' !== $note ) : ?><p class="mlgp-mb__note" role="status"><?php echo esc_html( $note ); ?></p><?php endif; ?>
 				<?php if ( $blk ) : ?>
