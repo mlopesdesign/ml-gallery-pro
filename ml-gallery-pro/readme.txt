@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.33.0
+Stable tag: 0.34.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,13 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.34.0 =
+* Corrigido (critico): o login do assinante nao funcionava no site (o ML Login Secury responde 403 em /wp-login.php). Agora Entrar e Criar conta usam a URL de login personalizada do site e aceitam usuario ou e-mail.
+* Alterado: cadastro 100% nativo do WordPress (tela de registro do WP com campos extras: nome, nascimento, aceites, Turnstile). O e-mail nativo do WP com o link de definir senha e a confirmacao; a conta so ativa depois disso. Removido o formulario paralelo.
+* Corrigido: links dos e-mails do WP (definir senha, recuperar) e Sair passam pela URL de login personalizada.
+* Corrigido: layout do bloco de acesso no celular (botoes empilhados, centralizados e alinhados), mesmo com o tema sobrescrevendo estilos.
+* Seguranca/LGPD: busca so para quem aceitou o termo; desbloquear nao libera fotos bloqueadas por outra conta; contas nao ativadas em 3 dias sao apagadas; cadastro nao revela e-mail existente sem passar no Turnstile; aviso de confirmar e-mail apos cadastrar; links Fazer login via URL personalizada.
 
 = 0.33.0 =
 * Novo: a busca facial agora exige cadastro de assinante (usuario WordPress, role subscriber) com nome, e-mail, senha, data de nascimento, aceite do termo (LGPD), aceite opcional de mensagens e autorizacao do responsavel para menores de 18.

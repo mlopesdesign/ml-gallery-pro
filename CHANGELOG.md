@@ -10,6 +10,15 @@ with this file.
 
 ---
 
+## [0.34.0] - 2026-12-10
+
+### Corrigido
+- Login do assinante bloqueado pelo 403 do ML Login Secury em /wp-login.php: Entrar/Criar conta/Sair e links dos e-mails usam a URL de login personalizada; login por usuario ou e-mail.
+- Layout do bloco de acesso no celular.
+
+### Alterado
+- Cadastro passa a usar o registro nativo do WordPress (hooks register_form, registration_errors, user_register); e-mail nativo de definir senha ativa a conta.
+
 ## [0.33.0] - 2026-12-10
 
 ### Adicionado
