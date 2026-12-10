@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.0
+Stable tag: 0.35.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.1 =
+* Corrigido (critico): o filtro login_url do cadastro/login nativo chamava a si mesmo em recursao infinita, deixando as paginas do admin com ~20 s de atraso e causando o 'erro critico' intermitente. A URL de login nativa agora e obtida sem passar pelo proprio filtro.
 
 = 0.35.0 =
 * Novo: data de nascimento e aceite de e-mails de aniversario no perfil do WordPress (Meu perfil e Usuarios > Editar), com termo e bloqueio exibidos. Contas antigas, como a do administrador, podem preencher a data.

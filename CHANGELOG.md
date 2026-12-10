@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.1] - 2026-12-10
+
+### Fixed
+- Recursao infinita em `Members::login_url_filter` (introduzida na 0.34.0): `login_base()` chamava `wp_login_url()`, que dispara o proprio filtro. Causava ~20 s de atraso nas paginas do admin e o erro critico intermitente. Novo `native_login_url()` remove o filtro durante a chamada.
+
 ## [0.35.0] - 2026-12-10
 
 ### Added
