@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.34.0
+Stable tag: 0.34.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.34.1 =
+* Corrigido: destaque da home no celular, com icone, textos e botao centralizados e simetricos.
 
 = 0.34.0 =
 * Corrigido (critico): o login do assinante nao funcionava no site (o ML Login Secury responde 403 em /wp-login.php). Agora Entrar e Criar conta usam a URL de login personalizada do site e aceitam usuario ou e-mail.
