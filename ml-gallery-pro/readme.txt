@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.29.2
+Stable tag: 0.30.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.30.0 =
+* Busca por rosto com câmera: no computador abre a webcam e no celular a câmera frontal, com moldura oval, botão de captura, "refazer" e tela de espera animada. Enviar foto da galeria virou opção secundária. Novo visual premium (preto e vermelho), responsivo.
 
 = 0.29.2 =
 * Busca por selfie: cada foto mostra o percentual de semelhança e o resultado traz o resumo de alta/boa/possível em %, com aviso claro de margem de erro.

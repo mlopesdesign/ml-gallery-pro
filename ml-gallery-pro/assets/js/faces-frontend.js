@@ -7,12 +7,19 @@
 
 	function init(root) {
 		var form = root.querySelector('form');
-		var input = form.querySelector('input[type=file]');
-		var prev = root.querySelector('.mlgp-fs__previews');
+		var fallback = root.querySelector('input[data-role=fallback]');
 		var msg = root.querySelector('.mlgp-fs__msg');
 		var out = root.querySelector('.mlgp-fs__results');
 		var btn = form.querySelector('.mlgp-fs__btn');
-		var blobs = [];
+		var video = root.querySelector('video');
+		var shot = root.querySelector('.mlgp-fs__shot img');
+		var panels = {
+			intro: root.querySelector('.mlgp-fs__panel--intro'),
+			cam: root.querySelector('.mlgp-fs__panel--cam'),
+			review: root.querySelector('.mlgp-fs__panel--review'),
+			busy: root.querySelector('.mlgp-fs__panel--busy')
+		};
+		var blobs = [], stream = null;
 		var LABEL = { alta: 'Alta semelhança', boa: 'Boa semelhança', possivel: 'Semelhança possível' };
 		msg.setAttribute('tabindex', '-1');
 
@@ -20,6 +27,21 @@
 			msg.textContent = t || '';
 			msg.className = 'mlgp-fs__msg' + (err ? ' is-error' : '');
 			msg.setAttribute('role', err ? 'alert' : 'status');
+		}
+
+		function show(name) {
+			Object.keys(panels).forEach(function (k) { panels[k].hidden = (k !== name); });
+			root.setAttribute('data-state', name);
+		}
+
+		function stopCam() {
+			if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+			video.srcObject = null;
+		}
+
+		function dropShot() {
+			if (shot.src && shot.src.indexOf('blob:') === 0) { URL.revokeObjectURL(shot.src); }
+			shot.removeAttribute('src'); blobs = []; fallback.value = '';
 		}
 
 		// Reduz a selfie no navegador (máx. 1024 px, JPEG): menos envio e menos CPU no servidor.
@@ -39,23 +61,61 @@
 			});
 		}
 
-		function clearSelfies() {
-			prev.querySelectorAll('img').forEach(function (i) { URL.revokeObjectURL(i.src); });
-			prev.textContent = ''; blobs = []; input.value = '';
+		function review(blob, mirror) {
+			dropShot(); blobs = [blob]; shot.src = URL.createObjectURL(blob);
+			shot.parentNode.classList.toggle('is-mirror', !!mirror);
+			show('review'); say('');
+			shot.parentNode.focus();
 		}
 
-		input.addEventListener('change', function () {
-			clearSelfies();
-			var files = Array.prototype.slice.call(input.files, 0, C.max);
-			Promise.all(files.map(shrink)).then(function (list) {
-				var bad = 0;
-				list.forEach(function (b, i) {
-					if (!b) { bad++; return; }
-					blobs.push(b);
-					var im = document.createElement('img'); im.alt = 'Selfie ' + (blobs.length); im.src = URL.createObjectURL(b); prev.appendChild(im);
+		function openCam() {
+			say(''); out.textContent = '';
+			if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fallback.click(); return; }
+			navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+				.then(function (st) {
+					stream = st; video.srcObject = st; show('cam');
+					var pl = video.play(); if (pl && pl.catch) { pl.catch(function () {}); }
+					root.querySelector('.mlgp-fs__shutter').focus();
+				})
+				.catch(function (e) {
+					show('intro');
+					if (e && e.name === 'NotAllowedError') { say('A câmera está bloqueada. Permita o acesso no ícone de cadeado do navegador ou use "Escolher da galeria".', true); }
+					else if (e && e.name === 'NotFoundError') { say('Nenhuma câmera encontrada neste aparelho. Use "Escolher da galeria".', true); }
+					else { say('Não foi possível abrir a câmera. Use "Escolher da galeria".', true); }
+					msg.focus();
 				});
-				if (bad) { say(bad + (bad === 1 ? ' arquivo não pôde ser lido' : ' arquivos não puderam ser lidos') + '. Use fotos JPG, PNG ou WEBP.', true); }
-				else if (blobs.length) { say(blobs.length + (blobs.length === 1 ? ' selfie selecionada.' : ' selfies selecionadas.')); }
+		}
+
+		function shoot() {
+			var w = video.videoWidth, h = video.videoHeight;
+			if (!w || !h) { return; }
+			var s = Math.min(1, 1024 / Math.max(w, h));
+			var c = document.createElement('canvas');
+			c.width = Math.round(w * s); c.height = Math.round(h * s);
+			c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+			c.toBlob(function (b) {
+				if (!b) { say('Não foi possível capturar a foto. Tente novamente.', true); return; }
+				stopCam(); review(b, true);
+			}, 'image/jpeg', 0.9);
+		}
+
+		root.addEventListener('click', function (e) {
+			var t = e.target.closest('[data-act]');
+			if (!t || !root.contains(t)) { return; }
+			var act = t.getAttribute('data-act');
+			if (act === 'open') { openCam(); }
+			else if (act === 'shoot') { shoot(); }
+			else if (act === 'cancel') { stopCam(); show('intro'); }
+			else if (act === 'retake') { dropShot(); out.textContent = ''; say(''); openCam(); }
+		});
+		window.addEventListener('pagehide', stopCam);
+
+		fallback.addEventListener('change', function () {
+			var f = fallback.files && fallback.files[0];
+			if (!f) { return; }
+			shrink(f).then(function (b) {
+				if (!b) { say('Não foi possível ler a imagem. Use JPG, PNG ou WEBP.', true); msg.focus(); return; }
+				review(b, false);
 			});
 		});
 
@@ -120,19 +180,19 @@
 
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
-			if (!blobs.length) { say('Escolha ao menos uma selfie.', true); msg.focus(); return; }
+			if (!blobs.length) { show('intro'); say('Tire uma selfie para continuar.', true); msg.focus(); return; }
 			if (!form.consent.checked) { say('Marque a concordância para continuar.', true); msg.focus(); return; }
 			var fd = new FormData();
 			fd.append('action', 'mlgp_face_search'); fd.append('consent', '1');
 			blobs.forEach(function (b, i) { fd.append('selfie[]', b, 'selfie' + i + '.jpg'); });
-			btn.disabled = true; out.textContent = ''; say('Procurando nas fotos... pode levar alguns segundos.');
+			btn.disabled = true; out.textContent = ''; say(''); show('busy');
 			fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: fd })
 				.then(function (r) { return r.json(); })
 				.then(function (r) {
-					clearSelfies();
+					dropShot(); form.consent.checked = false; show('intro');
 					if (r && r.success) { render(r.data); } else { say((r && r.data && r.data.message) || 'Erro na busca.', true); msg.focus(); }
 				})
-				.catch(function () { say('Falha de conexão. Tente novamente.', true); msg.focus(); })
+				.catch(function () { show('review'); say('Falha de conexão. Tente novamente.', true); msg.focus(); })
 				.then(function () { btn.disabled = false; });
 		});
 	}
