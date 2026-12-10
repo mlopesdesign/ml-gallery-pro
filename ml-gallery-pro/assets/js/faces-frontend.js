@@ -138,6 +138,34 @@
 			lb.appendChild(im); lb.appendChild(a); lb.appendChild(x); document.body.appendChild(lb); x.focus();
 		}
 
+		function blockBox(b) {
+			var box = document.createElement('div'); box.className = 'mlgp-fs__block';
+			var h = document.createElement('strong'); h.textContent = 'Não quer aparecer nesta busca?';
+			var p = document.createElement('p'); p.textContent = 'Se essas fotos são suas, você mesmo(a) pode bloqueá-las: ' + b.count + (b.count === 1 ? ' foto deixa' : ' fotos deixam') + ' de aparecer na busca por rosto. As fotos continuam nos álbuns do site.';
+			var lab = document.createElement('label'); lab.className = 'mlgp-fs__consent';
+			var cb = document.createElement('input'); cb.type = 'checkbox';
+			var sp = document.createElement('span'); sp.textContent = 'Confirmo que sou eu nas fotos encontradas e quero bloqueá-las.';
+			lab.appendChild(cb); lab.appendChild(sp);
+			var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mlgp-fs__btn mlgp-fs__btn--block'; bt.textContent = 'Bloquear minhas fotos'; bt.disabled = true;
+			cb.addEventListener('change', function () { bt.disabled = !cb.checked; });
+			bt.addEventListener('click', function () {
+				if (!cb.checked) { return; }
+				bt.disabled = true; bt.textContent = 'Bloqueando...';
+				var fd = new FormData(); fd.append('action', 'mlgp_face_block'); fd.append('token', b.token); fd.append('confirm', '1');
+				fetch(C.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+					if (r && r.success) {
+						out.textContent = '';
+						say('Pronto. ' + r.data.count + (r.data.count === 1 ? ' foto sua não aparece' : ' fotos suas não aparecem') + ' mais na busca por rosto.');
+						msg.focus();
+					} else {
+						say((r && r.data && r.data.message) || 'Não foi possível bloquear agora. Tente de novo.', true); bt.disabled = !cb.checked; bt.textContent = 'Bloquear minhas fotos'; msg.focus();
+					}
+				}).catch(function () { say('Falha de conexão. Tente de novo.', true); bt.disabled = !cb.checked; bt.textContent = 'Bloquear minhas fotos'; });
+			});
+			box.appendChild(h); box.appendChild(p); box.appendChild(lab); box.appendChild(bt);
+			return box;
+		}
+
 		function render(data) {
 			out.textContent = '';
 			if (!data.groups.length) { say('Não encontramos fotos parecidas. Sua selfie foi apagada. Tente outra, de frente e bem iluminada.'); msg.focus(); return; }
@@ -151,6 +179,7 @@
 			var note = document.createElement('p'); note.className = 'mlgp-fs__note';
 			note.textContent = 'O percentual em cada foto é a semelhança com a sua selfie, não a certeza de que é você. Quanto maior, mais provável; quanto menor, maior a chance de erro, e pessoas parecidas podem aparecer. Confira cada foto antes de considerar que é você.';
 			out.appendChild(note);
+			if (data.block && data.block.token && data.block.count) { out.appendChild(blockBox(data.block)); }
 			data.groups.forEach(function (g) {
 				var sec = document.createElement('section'); sec.className = 'mlgp-fs__group';
 				var h = document.createElement('h4'), l = document.createElement('a'); l.href = g.url; l.textContent = g.title;

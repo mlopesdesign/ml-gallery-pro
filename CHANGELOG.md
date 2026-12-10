@@ -10,6 +10,14 @@ with this file.
 
 ---
 
+## [0.31.0] - 2026-12-10
+
+### Adicionado
+- Bloqueio pela propria pessoa na busca facial: confirmacao "sou eu nas fotos" + botao "Bloquear minhas fotos". Fotos de semelhanca alta/boa saem da busca por rosto (opcao `mlgp_faces_blocked`), sem sair dos albuns. Endpoint `mlgp_face_block` exige token de uso unico gerado pela busca.
+
+### Alterado
+- Link de e-mail "Nao quero ser encontrado(a)" substituido por orientacao de buscar e bloquear.
+
 ## [0.30.3] - 2026-12-10
 
 ### Corrigido

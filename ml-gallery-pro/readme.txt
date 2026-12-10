@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.30.3
+Stable tag: 0.31.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.31.0 =
+* Novo: a propria pessoa bloqueia suas fotos. Depois de se achar na busca facial, ela marca "Confirmo que sou eu nas fotos encontradas" e clica em "Bloquear minhas fotos": as fotos de semelhanca alta e boa deixam de aparecer na busca por rosto (continuam nos albuns). Bloqueio so vale com o token da propria busca (uso unico, 1 hora).
+* Alterado: o link "Nao quero ser encontrado(a)" (e-mail) foi trocado por orientacao para fazer a busca e bloquear.
 
 = 0.30.3 =
 * Corrigido: "Ver album completo" nao achava a pagina do album quando ela usa [ml_gallery type="album" id="N"] (caia na home). Agora reconhece ml_gallery, ml_album, mlgp_gallery e ml_gallery_pro.
