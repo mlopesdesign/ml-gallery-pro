@@ -79,9 +79,9 @@
 				})
 				.catch(function (e) {
 					show('intro');
-					if (e && e.name === 'NotAllowedError') { say('A câmera está bloqueada. Permita o acesso no ícone de cadeado do navegador ou use "Prefiro enviar uma foto".', true); }
-					else if (e && e.name === 'NotFoundError') { say('Nenhuma câmera encontrada neste aparelho. Use "Prefiro enviar uma foto".', true); }
-					else { say('Não foi possível abrir a câmera. Use "Prefiro enviar uma foto".', true); }
+					if (e && e.name === 'NotAllowedError') { say('A câmera está bloqueada. Permita o acesso no ícone de cadeado do navegador ou use "Escolher da galeria".', true); }
+					else if (e && e.name === 'NotFoundError') { say('Nenhuma câmera encontrada neste aparelho. Use "Escolher da galeria".', true); }
+					else { say('Não foi possível abrir a câmera. Use "Escolher da galeria".', true); }
 					msg.focus();
 				});
 		}

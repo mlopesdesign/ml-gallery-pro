@@ -10,10 +10,14 @@
 .mlgp-fs__lead{margin:0 0 28px;max-width:30em;font-size:1.05em;line-height:1.55;color:rgba(255,255,255,.8)}
 .mlgp-fs__cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 34px;border:0;border-radius:999px;background:var(--fs-red);color:#fff;font:inherit;font-weight:700;font-size:1.05em;cursor:pointer;box-shadow:0 12px 28px -10px rgba(215,25,32,.8);transition:transform .15s,box-shadow .15s,filter .15s}
 .mlgp-fs__cta:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.mlgp-fs__cta:focus-visible,.mlgp-fs__ghost:focus-visible,.mlgp-fs__shutter:focus-visible,.mlgp-fs__alt:focus-within,.mlgp-fs__consent:focus-within{outline:3px solid #fff;outline-offset:3px}
+.mlgp-fs__cta:focus-visible,.mlgp-fs__ghost:focus-visible,.mlgp-fs__shutter:focus-visible,.mlgp-fs__consent:focus-within{outline:3px solid #fff;outline-offset:3px}
 .mlgp-fs__cta[disabled]{opacity:.5;cursor:wait}
-.mlgp-fs__alt{position:relative;display:inline-block;margin:20px 0 0 22px;color:rgba(255,255,255,.75);font-size:.92em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.mlgp-fs__alt input{position:absolute;opacity:0;width:1px;height:1px}
+.mlgp-fs__choices{display:flex;gap:14px;flex-wrap:wrap}
+.mlgp-fs__choices .mlgp-fs__cta{flex:1 1 250px;max-width:300px;position:relative;white-space:nowrap;padding:0 24px}
+.mlgp-fs__cta--alt{background:transparent;border:2px solid rgba(255,255,255,.85);box-shadow:none}
+.mlgp-fs__cta--alt:hover{background:rgba(255,255,255,.1)}
+.mlgp-fs__cta--alt input{position:absolute;opacity:0;width:1px;height:1px}
+.mlgp-fs__cta--alt:focus-within{outline:3px solid #fff;outline-offset:3px}
 .mlgp-fs__art{position:relative;width:min(100%,260px);aspect-ratio:3/4;margin:0 auto}
 .mlgp-fs__art b{position:absolute;inset:8% 14%;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
 .mlgp-fs__art i{position:absolute;width:34px;height:34px;border:4px solid var(--fs-red)}
@@ -73,7 +77,7 @@
 .mlgp-fs__panel--intro{grid-template-columns:1fr}
 .mlgp-fs__art{display:none}
 .mlgp-fs__cta{width:100%}
-.mlgp-fs__alt{display:block;margin:18px 0 0;text-align:center}
+.mlgp-fs__choices .mlgp-fs__cta{max-width:none;flex-basis:100%}
 .mlgp-fs__panel--review{grid-template-columns:1fr;justify-items:center;text-align:left}
 .mlgp-fs__form{align-items:stretch;width:100%}
 .mlgp-fs__actions .mlgp-fs__cta{width:100%}

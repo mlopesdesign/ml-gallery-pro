@@ -788,15 +788,18 @@ final class Faces {
 					<div class="mlgp-fs__copy">
 						<span class="mlgp-fs__eyebrow"><?php esc_html_e( 'Reconhecimento facial', 'ml-gallery-pro' ); ?></span>
 						<h3 class="mlgp-fs__title"><?php esc_html_e( 'Uma selfie. Todos os álbuns.', 'ml-gallery-pro' ); ?></h3>
-						<p class="mlgp-fs__lead"><?php esc_html_e( 'Abra a câmera, tire uma selfie de frente e a gente procura você nas fotos de todos os eventos.', 'ml-gallery-pro' ); ?></p>
-						<button type="button" class="mlgp-fs__cta" data-act="open">
-							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
-							<span><?php esc_html_e( 'Abrir câmera', 'ml-gallery-pro' ); ?></span>
-						</button>
-						<label class="mlgp-fs__alt">
-							<input type="file" accept="image/*" capture="user" data-role="fallback">
-							<span><?php esc_html_e( 'Prefiro enviar uma foto', 'ml-gallery-pro' ); ?></span>
-						</label>
+						<p class="mlgp-fs__lead"><?php esc_html_e( 'Tire uma selfie agora ou escolha uma foto da sua galeria, de frente e com boa luz, e a gente procura você nas fotos de todos os eventos.', 'ml-gallery-pro' ); ?></p>
+						<div class="mlgp-fs__choices">
+							<button type="button" class="mlgp-fs__cta" data-act="open">
+								<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+								<span><?php esc_html_e( 'Tirar selfie agora', 'ml-gallery-pro' ); ?></span>
+							</button>
+							<label class="mlgp-fs__cta mlgp-fs__cta--alt">
+								<input type="file" accept="image/*" data-role="fallback">
+								<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 14h16v-3.6l-3.5-3.5-4.5 4.5-2.5-2.5L4 17.5V18zM8.5 7.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg>
+								<span><?php esc_html_e( 'Escolher da galeria', 'ml-gallery-pro' ); ?></span>
+							</label>
+						</div>
 					</div>
 					<div class="mlgp-fs__art" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
 				</div>
