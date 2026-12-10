@@ -26,6 +26,15 @@ final class Members {
 	 * @return void
 	 */
 	public function hooks(): void {
+		// Admin (menu/Assinantes) sempre disponivel para configurar; o resto so age em sites que usam o recurso.
+		if ( is_admin() ) {
+			add_action( 'admin_menu', [ $this, 'register_menu' ], 31 );
+			add_action( 'admin_post_mlgp_members_save', [ $this, 'save_settings' ] );
+			add_action( 'admin_post_mlgp_members_csv', [ $this, 'export_csv' ] );
+		}
+		if ( ! $this->in_use() ) {
+			return; // Site sem o recurso: nenhum filtro de login/cadastro/perfil/e-mail e nenhum cron.
+		}
 		// Cadastro e login 100% nativos do WordPress (wp-login.php?action=register).
 		add_action( 'register_form', [ $this, 'register_fields' ] );
 		add_filter( 'registration_errors', [ $this, 'register_validate' ], 10, 3 );
@@ -52,11 +61,16 @@ final class Members {
 		if ( ! wp_next_scheduled( self::CRON ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON );
 		}
-		if ( is_admin() ) {
-			add_action( 'admin_menu', [ $this, 'register_menu' ], 31 );
-			add_action( 'admin_post_mlgp_members_save', [ $this, 'save_settings' ] );
-			add_action( 'admin_post_mlgp_members_csv', [ $this, 'export_csv' ] );
-		}
+	}
+
+	/**
+	 * O recurso esta em uso neste site? (busca facial ligada ou chaves Turnstile salvas).
+	 *
+	 * @return bool
+	 */
+	private function in_use(): bool {
+		$f = get_option( Faces::OPTION, [] );
+		return ( is_array( $f ) && ! empty( $f['enabled'] ) ) || $this->turnstile_ready();
 	}
 
 	/* ------------------------------------------------------------------ */

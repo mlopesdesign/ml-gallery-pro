@@ -10,6 +10,14 @@ with this file.
 
 ---
 
+## [0.35.5] - 2026-12-10
+
+### Changed
+- `Members::in_use()`: hooks de login/cadastro/perfil/e-mail e cron so em sites com a busca facial ligada ou Turnstile configurado. `cron_autoindex` nao cria pastas em site que nunca usou o recurso.
+
+### Fixed
+- Mobile: alinhamento por medicao em JS (16 px das bordas) no lugar de margem negativa fixa.
+
 ## [0.35.4] - 2026-12-10
 
 ### Changed

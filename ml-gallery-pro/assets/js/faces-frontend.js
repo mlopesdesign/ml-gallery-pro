@@ -1,4 +1,21 @@
 (function () {
+	// Mobile: deixa os blocos do recurso a 16px das bordas da tela, qualquer que seja o recuo do tema.
+	function fit() {
+		var els = document.querySelectorAll('.mlgp-fs');
+		var vw = document.documentElement.clientWidth;
+		for (var i = 0; i < els.length; i++) {
+			var el = els[i];
+			el.style.marginLeft = el.style.marginRight = '';
+			if (vw > 720) { continue; }
+			var r = el.getBoundingClientRect();
+			var l = Math.max(0, r.left - 16), rt = Math.max(0, vw - r.right - 16);
+			if (l) { el.style.marginLeft = '-' + l + 'px'; }
+			if (rt) { el.style.marginRight = '-' + rt + 'px'; }
+		}
+	}
+	fit();
+	window.addEventListener('resize', fit);
+	window.addEventListener('load', fit);
 	'use strict';
 	var C = window.MLGPFaces;
 	var roots = document.querySelectorAll('[data-mlgp-face-search]');

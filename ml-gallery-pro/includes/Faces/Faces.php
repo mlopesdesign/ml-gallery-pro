@@ -488,6 +488,10 @@ final class Faces {
 	 * @return void
 	 */
 	public function cron_autoindex(): void {
+		$cfg = $this->settings();
+		if ( empty( $cfg['enabled'] ) && ! is_dir( $this->data_dir() ) ) {
+			return; // Site que nunca usou o recurso: nao cria pastas nem arquivos.
+		}
 		$this->purge_tmp();
 		if ( $this->queue_mode() ) {
 			$this->sync_runtime_files(); // garante 'enabled'/env.sh tambem apos atualizar de versao anterior.
