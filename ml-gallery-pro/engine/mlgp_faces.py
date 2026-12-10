@@ -70,15 +70,26 @@ def list_photos(folder):
 
 
 def cmd_index(a):
+    try:
+        return _cmd_index(a)
+    except Exception as ex:
+        try:
+            write_json(os.path.join(a.data, 'state.json'), {'status': 'error', 'error': str(ex)[:300], 'updated': int(time.time()), 'total': 0, 'done': 0, 'faces': 0})
+        except Exception:
+            pass
+        raise
+
+
+def _cmd_index(a):
     import numpy as np
     data = a.data
-    lock = open(os.path.join(data, 'lock'), 'w')
+    lock = open(os.path.join(data, 'lock'), 'a')
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         print('JA_EM_EXECUCAO')
         return 0
-    lock.write(str(os.getpid())); lock.flush()
+    lock.seek(0); lock.truncate(); lock.write(str(os.getpid())); lock.flush()
     cv2, det, rec = load_models(data)
     manifest = json.load(open(os.path.join(data, 'manifest.json'), encoding='utf-8'))
     idx_dir = os.path.join(data, 'idx'); os.makedirs(idx_dir, exist_ok=True)
@@ -104,33 +115,43 @@ def cmd_index(a):
         todo = [p for p in photos if p not in known]
         if not todo and os.path.exists(dest):
             st['done'] += 1; continue
-        newE, newR, newA = [], [], []
+        newE, newR, newA, processed = [], [], [], []
+
+        def flush():
+            E2 = np.concatenate([E, np.array(newE, np.float16).reshape(-1, 128)]) if newE else E
+            R2 = np.concatenate([R, np.array(newR, np.float32).reshape(-1, 15)]) if newR else R
+            A2 = np.concatenate([A, np.array(newA)]) if newA else A
+            P = np.array(sorted(known | set(processed)))
+            tmp = dest + '.tmp.npz'
+            np.savez(tmp, e=E2, r=R2, a=A2, p=P)
+            os.replace(tmp, dest)
+
+        last_flush = time.time()
         for f in todo:
             while os.path.exists(pause) and not os.path.exists(stop):
                 st['status'] = 'paused'; st['updated'] = int(time.time()); write_json(state_path, st); time.sleep(5)
             if os.path.exists(stop):
                 break
             try:
-                if os.getloadavg()[0] > max_load:
+                while os.getloadavg()[0] > max_load and not os.path.exists(stop):
+                    st['status'] = 'waiting_load'; st['updated'] = int(time.time()); write_json(state_path, st)
                     time.sleep(10)
                 for e, r in faces_of(cv2, det, rec, np, os.path.join(folder, f)):
                     newE.append(e.astype(np.float16)); newR.append(r.astype(np.float32)); newA.append(f)
             except Exception:
                 st['errors'] += 1
+            processed.append(f)
             st['photos'] += 1
             st['status'] = 'running'
             if st['photos'] % 25 == 0:
-                st.update(current=gid, faces=st['faces'], updated=int(time.time())); write_json(state_path, st)
+                st.update(current=gid, updated=int(time.time())); write_json(state_path, st)
+            if len(processed) % 200 == 0 or time.time() - last_flush > 120:
+                flush(); last_flush = time.time()
+        flush()
+        st['faces'] += len(newE)
         if os.path.exists(stop):
             break
-        E2 = np.concatenate([E, np.array(newE, np.float16).reshape(-1, 128)]) if newE else E
-        R2 = np.concatenate([R, np.array(newR, np.float32).reshape(-1, 15)]) if newR else R
-        A2 = np.concatenate([A, np.array(newA)]) if newA else A
-        P = np.array(sorted(known | set(todo)))
-        tmp = dest + '.tmp.npz'
-        np.savez(tmp, e=E2, r=R2, a=A2, p=P)
-        os.replace(tmp, dest)
-        st['faces'] += len(newE); st['done'] += 1; st['current'] = gid; st['updated'] = int(time.time())
+        st['done'] += 1; st['current'] = gid; st['updated'] = int(time.time())
         write_json(state_path, st)
     st['status'] = 'stopped' if os.path.exists(stop) else 'finished'
     st['updated'] = int(time.time()); write_json(state_path, st)
@@ -158,6 +179,10 @@ def cmd_search(a):
     floor = float(a.floor)
     best = {}
     idx_dir = os.path.join(data, 'idx'); n_faces = 0; n_gal = 0
+    try:
+        valid = set(str(g['id']) for g in json.load(open(os.path.join(data, 'manifest.json'), encoding='utf-8')))
+    except Exception:
+        valid = set(fn[:-4] for fn in os.listdir(idx_dir) if fn[:-4].isdigit())
     for fn in sorted(os.listdir(idx_dir)):
         if not fn.endswith('.npz') or fn.endswith('.tmp.npz'):
             continue
@@ -167,6 +192,8 @@ def cmd_search(a):
         n_gal += 1; n_faces += len(z['e'])
         S = z['e'].astype(np.float32) @ Qm
         m = S.max(1)
+        if fn[:-4] not in valid:
+            continue
         gid = int(fn[:-4])
         hits = np.where(m >= floor)[0]
         if len(hits) == 0:

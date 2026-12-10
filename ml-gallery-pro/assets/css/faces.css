@@ -5,7 +5,7 @@
 .mlgp-fs__lead{margin:0 0 20px;opacity:.85}
 .mlgp-fs__form{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 .mlgp-fs__drop{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:2px dashed currentColor;border-radius:12px;cursor:pointer;font-weight:600}
-.mlgp-fs__drop input{position:absolute;opacity:0;width:1px;height:1px}
+.mlgp-fs__drop{position:relative}.mlgp-fs__drop input{position:absolute;opacity:0;width:1px;height:1px}
 .mlgp-fs__drop:focus-within{outline:3px solid #2271b1;outline-offset:2px}
 .mlgp-fs__previews{display:flex;gap:12px;flex-wrap:wrap}
 .mlgp-fs__previews img{width:84px;height:84px;object-fit:cover;border-radius:12px}

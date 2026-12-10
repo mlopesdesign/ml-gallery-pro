@@ -71,7 +71,82 @@ final class Faces {
 	 * @return string
 	 */
 	public function data_dir(): string {
-		return trailingslashit( WP_CONTENT_DIR ) . self::DIRNAME;
+		static $cached = null;
+		if ( null !== $cached ) {
+			return $cached;
+		}
+		$saved = (string) get_option( 'mlgp_faces_dir', '' );
+		if ( '' !== $saved ) {
+			$cached = $saved;
+			return $cached;
+		}
+		// Preferencia: fora da pasta publica (nginx ignora .htaccess). Fallback: wp-content com sufixo aleatorio.
+		$outside = dirname( untrailingslashit( ABSPATH ) ) . '/' . self::DIRNAME;
+		$dir     = '';
+		if ( is_dir( $outside ) || @mkdir( $outside, 0750 ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
+			if ( is_writable( $outside ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+				$dir = $outside;
+			}
+		}
+		if ( '' === $dir ) {
+			$dir = trailingslashit( WP_CONTENT_DIR ) . self::DIRNAME . '-' . wp_generate_password( 24, false );
+		}
+		update_option( 'mlgp_faces_dir', $dir, false );
+		$cached = $dir;
+		return $cached;
+	}
+
+	/**
+	 * Whether the data dir is under the public web root.
+	 *
+	 * @return bool
+	 */
+	private function dir_is_public(): bool {
+		return 0 === strpos( wp_normalize_path( $this->data_dir() ), wp_normalize_path( ABSPATH ) );
+	}
+
+	/**
+	 * Confirms the data dir is NOT downloadable (HEAD on a sentinel file).
+	 *
+	 * @return bool True when safe.
+	 */
+	private function dir_is_private(): bool {
+		if ( ! $this->dir_is_public() ) {
+			return true;
+		}
+		$this->ensure_dirs();
+		$rel = ltrim( substr( wp_normalize_path( $this->data_dir() ), strlen( wp_normalize_path( ABSPATH ) ) ), '/' );
+		@file_put_contents( $this->data_dir() . '/sentinel.txt', 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		$res = wp_remote_head( home_url( '/' . $rel . '/sentinel.txt' ), [ 'timeout' => 8, 'redirection' => 0 ] );
+		return is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res );
+	}
+
+	/**
+	 * Removes stale temporary files (selfies, outputs) older than 10 minutes.
+	 *
+	 * @return void
+	 */
+	private function purge_tmp(): void {
+		foreach ( (array) glob( $this->data_dir() . '/tmp/*' ) as $f ) {
+			if ( is_file( $f ) && '.lock' !== substr( $f, -5 ) && time() - (int) filemtime( $f ) > 600 ) {
+				@unlink( $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+			}
+		}
+	}
+
+	/**
+	 * Deletes vectors of galleries that are excluded or no longer in the manifest.
+	 *
+	 * @param int[] $keep Gallery IDs that stay.
+	 * @return void
+	 */
+	private function purge_orphans( array $keep ): void {
+		$keep = array_flip( $keep );
+		foreach ( (array) glob( $this->data_dir() . '/idx/*.npz' ) as $f ) {
+			if ( ! isset( $keep[ (int) basename( $f, '.npz' ) ] ) ) {
+				@unlink( $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+			}
+		}
 	}
 
 	/**
@@ -253,6 +328,11 @@ final class Faces {
 		}
 		$this->ensure_dirs();
 		file_put_contents( $this->data_dir() . '/manifest.json', wp_json_encode( $list ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		if ( $list ) {
+			$this->purge_orphans( array_map( static function ( $g ) {
+				return $g['id'];
+			}, $list ) );
+		}
 		return count( $list );
 	}
 
@@ -282,7 +362,7 @@ final class Faces {
 	public function start_setup(): bool {
 		$e = $this->engine();
 		$this->ensure_dirs();
-		@unlink( $e['data'] . '/setup.ok' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		@unlink( $e['data'] . '/setup.fail' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 		return $this->spawn( 'nohup nice -n 19 bash ' . escapeshellarg( $e['setup'] ) . ' ' . escapeshellarg( $e['data'] ) . ' >/dev/null 2>&1' );
 	}
 
@@ -323,8 +403,9 @@ final class Faces {
 	 * @return void
 	 */
 	public function cron_autoindex(): void {
+		$this->purge_tmp();
 		$s = $this->settings();
-		if ( empty( $s['auto_index'] ) || ! $this->engine_ready() || $this->index_running() ) {
+		if ( empty( $s['auto_index'] ) || is_file( $this->data_dir() . '/admin.halt' ) || ! $this->engine_ready() || $this->index_running() ) {
 			return;
 		}
 		$this->start_index();
@@ -451,6 +532,19 @@ final class Faces {
 	}
 
 	/**
+	 * Valid removal contact (email or http(s) URL) or empty string.
+	 *
+	 * @return string
+	 */
+	private function valid_contact(): string {
+		$c = trim( (string) $this->settings()['contact'] );
+		if ( is_email( $c ) || ( 0 === strpos( $c, 'http' ) && false !== wp_http_validate_url( $c ) ) ) {
+			return $c;
+		}
+		return '';
+	}
+
+	/**
 	 * Admin AJAX guard.
 	 *
 	 * @return void
@@ -471,11 +565,13 @@ final class Faces {
 		$st       = $this->state();
 		$data     = $this->data_dir();
 		$setup_ok = is_file( $data . '/setup.ok' );
-		$setting  = is_file( $data . '/setup.log' ) && ! $setup_ok && ( time() - (int) filemtime( $data . '/setup.log' ) < 900 );
+		$setting  = is_file( $data . '/setup.running' ) && ( time() - (int) filemtime( $data . '/setup.running' ) < 1800 );
 		return [
 			'exec'     => $this->exec_available(),
 			'ready'    => $this->engine_ready(),
 			'preparing' => $setting,
+			'setup_failed' => is_file( $data . '/setup.fail' ),
+			'public_dir' => $this->dir_is_public(),
 			'running'  => $this->index_running(),
 			'state'    => $st,
 			'index_mb' => $this->index_size_mb(),
@@ -510,6 +606,7 @@ final class Faces {
 
 	public function ajax_admin_start(): void {
 		$this->admin_guard();
+		@unlink( $this->data_dir() . '/admin.halt' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 		$ok = $this->start_index();
 		wp_send_json_success( [ 'message' => $ok ? __( 'Indexacao iniciada em segundo plano.', 'ml-gallery-pro' ) : __( 'Nao foi possivel iniciar (motor nao preparado, ja em execucao ou nenhuma galeria encontrada).', 'ml-gallery-pro' ) ] );
 	}
@@ -517,6 +614,7 @@ final class Faces {
 	public function ajax_admin_stop(): void {
 		$this->admin_guard();
 		$this->ensure_dirs();
+		file_put_contents( $this->data_dir() . '/admin.halt', '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		file_put_contents( $this->data_dir() . '/stop', '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		@unlink( $this->data_dir() . '/pause' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 		wp_send_json_success( [ 'message' => __( 'Parando apos a foto atual.', 'ml-gallery-pro' ) ] );
@@ -548,7 +646,21 @@ final class Faces {
 			'threads'    => isset( $_POST['threads'] ) ? max( 1, min( 8, (int) $_POST['threads'] ) ) : $old['threads'], // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			'max_load'   => isset( $_POST['max_load'] ) ? max( 1, min( 64, (float) $_POST['max_load'] ) ) : $old['max_load'], // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		];
+		$c = $new['contact'];
+		if ( $new['enabled'] && ! ( is_email( $c ) || ( 0 === strpos( $c, 'http' ) && false !== wp_http_validate_url( $c ) ) ) ) {
+			$new['enabled'] = 0;
+			update_option( self::OPTION, $new, false );
+			wp_send_json_error( [ 'message' => __( 'Informe um e-mail ou link (https://...) de contato para remoção antes de ativar: o visitante precisa ter como pedir para não ser encontrado.', 'ml-gallery-pro' ) ] );
+		}
+		if ( $new['enabled'] && ! $this->dir_is_private() ) {
+			$new['enabled'] = 0;
+			update_option( self::OPTION, $new, false );
+			wp_send_json_error( [ 'message' => __( 'Ativacao recusada: a pasta de dados faciais esta acessivel pela internet. Configure o servidor para bloquear a pasta ou mova-a para fora da pasta publica.', 'ml-gallery-pro' ) ] );
+		}
 		update_option( self::OPTION, $new, false );
+		if ( $this->exec_available() && is_dir( $this->data_dir() ) && is_file( $this->data_dir() . '/manifest.json' ) ) {
+			$this->write_manifest();
+		}
 		wp_send_json_success( [ 'message' => __( 'Configuracoes salvas.', 'ml-gallery-pro' ) ] );
 	}
 
@@ -574,8 +686,8 @@ final class Faces {
 		if ( empty( $s['enabled'] ) ) {
 			return current_user_can( 'manage_options' ) ? '<p class="mlgp-fs-note">' . esc_html__( 'Busca facial desativada (ative em ML Gallery Pro > Reconhecimento facial).', 'ml-gallery-pro' ) . '</p>' : '';
 		}
-		if ( ! $this->engine_ready() || ! $this->index_has_data() ) {
-			return '<p class="mlgp-fs-note">' . esc_html__( 'A busca por rosto estara disponivel em breve.', 'ml-gallery-pro' ) . '</p>';
+		if ( '' === $this->valid_contact() || ! $this->engine_ready() || ! $this->index_has_data() ) {
+			return '<p class="mlgp-fs-note">' . esc_html__( 'A busca por rosto estará disponível em breve.', 'ml-gallery-pro' ) . '</p>';
 		}
 		wp_enqueue_style( 'mlgp-faces' );
 		wp_enqueue_script( 'mlgp-faces' );
@@ -587,17 +699,17 @@ final class Faces {
 				'max'   => self::MAX_SELF,
 			]
 		);
-		$contact = (string) $s['contact'];
+		$contact = $this->valid_contact();
 		$link    = '';
 		if ( '' !== $contact ) {
-			$href = is_email( $contact ) ? 'mailto:' . $contact : esc_url( $contact );
-			$link = '<a href="' . esc_attr( $href ) . '">' . esc_html__( 'Nao quero ser encontrado(a)', 'ml-gallery-pro' ) . '</a>';
+			$href = is_email( $contact ) ? 'mailto:' . $contact : $contact;
+			$link = '<a href="' . esc_attr( $href ) . '">' . esc_html__( 'Não quero ser encontrado(a)', 'ml-gallery-pro' ) . '</a>';
 		}
 		ob_start();
 		?>
 		<div class="mlgp-fs" data-mlgp-face-search>
 			<h3 class="mlgp-fs__title"><?php esc_html_e( 'Encontre-se nas fotos', 'ml-gallery-pro' ); ?></h3>
-			<p class="mlgp-fs__lead"><?php esc_html_e( 'Envie de 1 a 3 selfies (de frente, com boa luz) e mostramos as fotos dos eventos em que voce pode aparecer.', 'ml-gallery-pro' ); ?></p>
+			<p class="mlgp-fs__lead"><?php esc_html_e( 'Envie de 1 a 3 selfies (de frente, com boa luz) e mostramos as fotos dos eventos em que você pode aparecer.', 'ml-gallery-pro' ); ?></p>
 			<form class="mlgp-fs__form" novalidate>
 				<label class="mlgp-fs__drop">
 					<input type="file" name="selfie[]" accept="image/jpeg,image/png,image/webp" multiple>
@@ -606,7 +718,7 @@ final class Faces {
 				<div class="mlgp-fs__previews" aria-live="polite"></div>
 				<label class="mlgp-fs__consent">
 					<input type="checkbox" name="consent" value="1">
-					<span><?php esc_html_e( 'Concordo em enviar minha foto para esta busca. Ela e usada somente para comparar rostos, nao e guardada e e apagada logo apos o resultado. (Dado biometrico - LGPD)', 'ml-gallery-pro' ); ?></span>
+					<span><?php esc_html_e( 'Concordo em enviar minha foto para esta busca e declaro que ela é de mim mesmo(a) ou de pessoa que represento legalmente. A foto é usada somente para comparar rostos, não é guardada e é apagada logo após o resultado (dado biométrico, LGPD). Responsável pelo tratamento: administração do site.', 'ml-gallery-pro' ); ?></span>
 				</label>
 				<button type="submit" class="mlgp-fs__btn"><?php esc_html_e( 'Buscar minhas fotos', 'ml-gallery-pro' ); ?></button>
 				<?php if ( $link ) : ?><p class="mlgp-fs__optout"><?php echo $link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p><?php endif; ?>
@@ -635,6 +747,7 @@ final class Faces {
 	private function rate_ok(): bool {
 		$s   = $this->settings();
 		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ip  = (string) apply_filters( 'mlgp_faces_client_ip', $ip );
 		$key = 'mlgp_fs_' . md5( $ip );
 		$n   = (int) get_transient( $key );
 		if ( $n >= (int) $s['limit_ip'] ) {
@@ -653,16 +766,24 @@ final class Faces {
 		// Sem nonce de proposito: endpoint publico sem efeito de estado e a pagina pode estar em cache (nonce expiraria). A protecao e o limite por visitante + aceite.
 		$s = $this->settings();
 		if ( empty( $s['enabled'] ) || ! $this->engine_ready() || ! $this->exec_available() ) {
-			wp_send_json_error( [ 'message' => __( 'Busca indisponivel no momento.', 'ml-gallery-pro' ) ], 503 );
+			wp_send_json_error( [ 'message' => __( 'Busca indisponível no momento.', 'ml-gallery-pro' ) ], 503 );
 		}
 		if ( empty( $_POST['consent'] ) ) {
-			wp_send_json_error( [ 'message' => __( 'E necessario aceitar o termo para buscar.', 'ml-gallery-pro' ) ], 400 );
+			wp_send_json_error( [ 'message' => __( 'É necessário aceitar o termo para buscar.', 'ml-gallery-pro' ) ], 400 );
 		}
 		if ( ! $this->rate_ok() ) {
 			wp_send_json_error( [ 'message' => __( 'Muitas buscas seguidas. Tente novamente em alguns minutos.', 'ml-gallery-pro' ) ], 429 );
 		}
 
+		$this->purge_tmp();
 		$files = $this->collect_uploads();
+		if ( ! is_wp_error( $files ) ) {
+			$self = $this;
+			$list = $files;
+			register_shutdown_function( static function () use ( $self, $list ) {
+				$self->cleanup_public( $list );
+			} );
+		}
 		if ( is_wp_error( $files ) ) {
 			wp_send_json_error( [ 'message' => $files->get_error_message() ], 400 );
 		}
@@ -677,7 +798,7 @@ final class Faces {
 		$e   = $this->engine();
 		$out = $e['data'] . '/tmp/out-' . wp_generate_password( 12, false ) . '.json';
 		$cmd = 'exec nice -n 10 ' . escapeshellarg( $e['python'] ) . ' ' . escapeshellarg( $e['script'] ) . ' search --data ' . escapeshellarg( $e['data'] ) . ' --out ' . escapeshellarg( $out ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $files ) );
-		$ran = $this->run_with_timeout( $cmd, 90 );
+		$ran = $this->run_with_timeout( $cmd, 45 );
 
 		$this->cleanup( $files );
 		$this->release_slot( $slot );
@@ -686,10 +807,10 @@ final class Faces {
 		@unlink( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 
 		if ( ! is_array( $json ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nao foi possivel processar agora. Tente novamente.', 'ml-gallery-pro' ) ], 500 );
+			wp_send_json_error( [ 'message' => __( 'Não foi possível processar agora. Tente novamente.', 'ml-gallery-pro' ) ], 500 );
 		}
 		if ( empty( $json['ok'] ) ) {
-			wp_send_json_error( [ 'message' => __( 'Nao encontramos um rosto nitido na foto. Use uma selfie de frente, bem iluminada.', 'ml-gallery-pro' ) ], 422 );
+			wp_send_json_error( [ 'message' => __( 'Não encontramos um rosto nítido na foto. Use uma selfie de frente, bem iluminada.', 'ml-gallery-pro' ) ], 422 );
 		}
 
 		wp_send_json_success( $this->build_results( $json ) );
@@ -701,7 +822,7 @@ final class Faces {
 	 * @return string[]|\WP_Error
 	 */
 	private function collect_uploads() {
-		if ( empty( $_FILES['selfie'] ) || ! is_array( $_FILES['selfie']['name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( empty( $_FILES['selfie'] ) || ! is_array( $_FILES['selfie']['name'] ) || ! is_array( $_FILES['selfie']['error'] ?? null ) || ! is_array( $_FILES['selfie']['tmp_name'] ?? null ) || ! is_array( $_FILES['selfie']['size'] ?? null ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			return new \WP_Error( 'none', __( 'Envie ao menos uma selfie.', 'ml-gallery-pro' ) );
 		}
 		$this->ensure_dirs();
@@ -709,15 +830,15 @@ final class Faces {
 		$f     = $_FILES['selfie']; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput
 		$count = min( count( $f['name'] ), self::MAX_SELF );
 		for ( $i = 0; $i < $count; $i++ ) {
-			if ( UPLOAD_ERR_OK !== (int) $f['error'][ $i ] || ! is_uploaded_file( $f['tmp_name'][ $i ] ) ) {
+			if ( ! isset( $f['error'][ $i ], $f['tmp_name'][ $i ], $f['size'][ $i ] ) || ! is_string( $f['tmp_name'][ $i ] ) || UPLOAD_ERR_OK !== (int) $f['error'][ $i ] || ! is_uploaded_file( $f['tmp_name'][ $i ] ) ) {
 				continue;
 			}
 			if ( (int) $f['size'][ $i ] > 8 * MB_IN_BYTES ) {
 				$this->cleanup( $saved );
-				return new \WP_Error( 'big', __( 'Foto muito grande (maximo 8 MB).', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'big', __( 'Foto muito grande (máximo 8 MB).', 'ml-gallery-pro' ) );
 			}
 			$info = @getimagesize( $f['tmp_name'][ $i ] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			if ( ! $info || ! in_array( (int) $info[2], [ IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP ], true ) || $info[0] * $info[1] > 40000000 ) {
+			if ( ! $info || ! in_array( (int) $info[2], [ IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP ], true ) || $info[0] * $info[1] > 25000000 ) {
 				continue;
 			}
 			$ext  = IMAGETYPE_PNG === (int) $info[2] ? 'png' : ( IMAGETYPE_WEBP === (int) $info[2] ? 'webp' : 'jpg' );
@@ -727,7 +848,7 @@ final class Faces {
 			}
 		}
 		if ( ! $saved ) {
-			return new \WP_Error( 'invalid', __( 'Envie uma imagem JPG, PNG ou WEBP valida.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'invalid', __( 'Envie uma imagem JPG, PNG ou WEBP válida.', 'ml-gallery-pro' ) );
 		}
 		return $saved;
 	}
@@ -735,6 +856,14 @@ final class Faces {
 	/**
 	 * Deletes the temporary selfies.
 	 *
+	 * @param string[] $files Paths.
+	 * @return void
+	 */
+	public function cleanup_public( array $files ): void {
+		$this->cleanup( $files );
+	}
+
+	/**
 	 * @param string[] $files Paths.
 	 * @return void
 	 */
