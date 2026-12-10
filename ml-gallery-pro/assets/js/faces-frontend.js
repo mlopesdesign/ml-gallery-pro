@@ -120,9 +120,9 @@
 		});
 
 		function lightbox(p, g, opener) {
-			var lb = document.createElement('div'); lb.className = 'mlgp-fs__lb';
+			var lb = document.createElement('div'); lb.className = 'mlgp-fs__lb'; lb.setAttribute('data-mllbp-ignore', '1');
 			lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Foto ampliada de ' + g.title);
-			var im = document.createElement('img'); im.alt = 'Foto do álbum ' + g.title; im.src = p.full;
+			var im = document.createElement('img'); im.alt = 'Foto do álbum ' + g.title; im.setAttribute('data-mllbp-ignore', '1'); im.src = p.full;
 			var a = document.createElement('a'); a.href = g.url; a.textContent = 'Ver álbum completo';
 			var x = document.createElement('button'); x.type = 'button'; x.textContent = 'Fechar';
 			function close() { document.removeEventListener('keydown', key); lb.remove(); if (opener) { opener.focus(); } }
@@ -165,7 +165,7 @@
 						b.setAttribute('aria-label', 'Ampliar foto de ' + g.title + ' - ' + LABEL[p.level] + ', ' + Math.round(p.score * 100) + '% de semelhança');
 						var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = p.thumb;
 						var t = document.createElement('span'); t.className = 'mlgp-fs__tag mlgp-fs__tag--' + p.level; t.textContent = LABEL[p.level] + ' · ' + Math.round(p.score * 100) + '%';
-						b.appendChild(im); b.appendChild(t); b.addEventListener('click', function () { lightbox(p, g, b); }); grid.appendChild(b);
+						b.appendChild(im); b.appendChild(t); b.setAttribute('data-mllbp-ignore', '1'); im.setAttribute('data-mllbp-ignore', '1'); b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); lightbox(p, g, b); }); grid.appendChild(b);
 					});
 					shown += 12;
 					if (shown >= g.photos.length && mb.parentNode) { mb.remove(); }

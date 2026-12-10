@@ -45,6 +45,7 @@ final class Faces {
 	 */
 	public function hooks(): void {
 		add_shortcode( 'mlgp_face_search', [ $this, 'render_shortcode' ] );
+		add_shortcode( 'mlgp_face_highlight', [ $this, 'render_highlight' ] );
 		add_action( 'wp_ajax_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_ajax_nopriv_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_front_assets' ] );
@@ -782,7 +783,7 @@ final class Faces {
 		}
 		ob_start();
 		?>
-		<div class="mlgp-fs" data-mlgp-face-search data-state="intro">
+		<div class="mlgp-fs" data-mlgp-face-search data-mllbp-ignore="1" data-state="intro">
 			<div class="mlgp-fs__stage">
 				<div class="mlgp-fs__panel mlgp-fs__panel--intro">
 					<div class="mlgp-fs__copy">
@@ -968,6 +969,101 @@ final class Faces {
 	}
 
 	/**
+	 * Shortcode [mlgp_face_highlight url=""]: home banner that points to the search page.
+	 * Without url, it links to the first published page holding [mlgp_face_search].
+	 *
+	 * @param array<string,string>|string $atts Attributes.
+	 * @return string
+	 */
+	public function render_highlight( $atts = [] ): string {
+		global $wpdb;
+		$atts = shortcode_atts( [ 'url' => '' ], (array) $atts, 'mlgp_face_highlight' );
+		$url  = esc_url( (string) $atts['url'] );
+		if ( '' === $url ) {
+			$id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'page' AND post_content LIKE '%[mlgp_face_search%' ORDER BY ID ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			$url = $id ? (string) get_permalink( $id ) : '';
+		}
+		if ( '' === $url ) {
+			return '';
+		}
+		wp_enqueue_style( 'mlgp-faces' );
+		ob_start();
+		?>
+		<section class="mlgp-hl" aria-label="<?php esc_attr_e( 'Reconhecimento facial nas fotos', 'ml-gallery-pro' ); ?>">
+			<div class="mlgp-hl__box">
+				<div class="mlgp-hl__copy">
+					<span class="mlgp-hl__eyebrow"><?php esc_html_e( 'Novo · Reconhecimento facial', 'ml-gallery-pro' ); ?></span>
+					<h2 class="mlgp-hl__title"><?php esc_html_e( 'Se ache por aqui, se veja por aqui.', 'ml-gallery-pro' ); ?></h2>
+					<p class="mlgp-hl__lead"><?php esc_html_e( 'Tire uma selfie ou escolha uma foto e a gente encontra você nos álbuns de todos os eventos da quadra.', 'ml-gallery-pro' ); ?></p>
+					<div class="mlgp-hl__row">
+						<a class="mlgp-hl__cta" href="<?php echo esc_url( $url ); ?>">
+							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+							<span><?php esc_html_e( 'Encontrar minhas fotos', 'ml-gallery-pro' ); ?></span>
+						</a>
+						<span class="mlgp-hl__note"><?php esc_html_e( 'Grátis · sem cadastro · sua selfie é apagada na hora', 'ml-gallery-pro' ); ?></span>
+					</div>
+				</div>
+				<div class="mlgp-hl__art" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><em></em></div>
+			</div>
+		</section>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Real public URL of a gallery: the page that hosts its album with the
+	 * album-view query (?mlgp_album_view_<album>=gallery-<id>), falling back
+	 * to the canonical /galeria/<slug>/ route.
+	 *
+	 * @param int    $gallery_id Gallery ID.
+	 * @param string $slug       Gallery slug.
+	 * @return string
+	 */
+	private function album_view_url( int $gallery_id, string $slug ): string {
+		global $wpdb;
+		static $pages = null;
+		if ( null === $pages ) {
+			$pages = [];
+			$rows  = $wpdb->get_results( "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND post_content LIKE '%[ml_album%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			foreach ( (array) $rows as $r ) {
+				if ( preg_match_all( '/\[ml_album\b[^\]]*\bid=["\']?(\d+)/', (string) $r->post_content, $m ) ) {
+					foreach ( $m[1] as $aid ) {
+						if ( ! isset( $pages[ (int) $aid ] ) ) {
+							$pages[ (int) $aid ] = (int) $r->ID;
+						}
+					}
+				}
+			}
+		}
+		$table   = $wpdb->prefix . 'mlgp_album_items';
+		$type    = 'gallery';
+		$item    = $gallery_id;
+		$visited = [];
+		for ( $depth = 0; $depth < 8; $depth++ ) {
+			$parents = $wpdb->get_col( $wpdb->prepare( "SELECT album_id FROM {$table} WHERE item_type = %s AND item_id = %d ORDER BY id ASC", $type, $item ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			if ( ! $parents ) {
+				break;
+			}
+			foreach ( $parents as $aid ) {
+				if ( isset( $pages[ (int) $aid ] ) ) {
+					$link = get_permalink( $pages[ (int) $aid ] );
+					if ( $link ) {
+						return esc_url_raw( add_query_arg( 'mlgp_album_view_' . (int) $aid, 'gallery-' . $gallery_id, $link ) );
+					}
+				}
+			}
+			$next = (int) $parents[0];
+			if ( isset( $visited[ $next ] ) ) {
+				break;
+			}
+			$visited[ $next ] = true;
+			$type = 'album';
+			$item = $next;
+		}
+		return $this->repository->get_gallery_public_url_by_slug( $slug );
+	}
+
+	/**
 	 * Deletes the temporary selfies.
 	 *
 	 * @param string[] $files Paths.
@@ -1123,7 +1219,7 @@ final class Faces {
 			$groups[] = [
 				'id'     => (int) $gal->id,
 				'title'  => (string) $gal->title,
-				'url'    => $this->repository->get_gallery_public_url_by_slug( (string) $gal->slug ),
+				'url'    => $this->album_view_url( (int) $gal->id, (string) $gal->slug ),
 				'best'   => $photos[0]['score'],
 				'photos' => $photos,
 			];
