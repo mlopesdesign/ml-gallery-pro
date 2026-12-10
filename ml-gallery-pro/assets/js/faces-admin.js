@@ -18,7 +18,7 @@
 		post('status').then(function (r) {
 			if (!r || !r.success) { line.textContent = 'Erro ao consultar.'; return; }
 			var d = r.data, s = d.state || {}, pct = s.total ? Math.round((s.done / s.total) * 100) : 0, t;
-			if (!d.exec) { t = 'Este servidor nao permite executar o motor pelo PHP (proc_open desativado).'; }
+			if (d.queue && !d.runner_ok) { t = 'Falta o agendamento do servidor (cron, 1x por minuto) com este comando: ' + d.cron; }
 			else if (d.setup_failed) { t = 'Falha ao preparar o motor. Veja setup.log na pasta de dados e tente de novo.'; }
 			else if (d.preparing) { t = 'Preparando o motor (venv, OpenCV, modelos)...'; }
 			else if (!d.ready) { t = 'Motor nao preparado. Clique em "Preparar motor".'; }

@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.29.1] - 2026-12-09
+
+### Added
+- Queue mode for the face module: `engine/runner.sh` (cron) + resident `serve` command; used automatically when PHP `proc_open` is disabled. Data dir prefers the user temp dir (outside the web root).
+
 ## [0.29.0] - 2026-12-09
 
 ### Added

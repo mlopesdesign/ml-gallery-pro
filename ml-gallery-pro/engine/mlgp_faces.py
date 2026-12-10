@@ -161,22 +161,18 @@ def _cmd_index(a):
     return 0
 
 
-def cmd_search(a):
-    import numpy as np
-    data = a.data
-    cv2, det, rec = load_models(data)
-    det.setScoreThreshold(0.6)
-    Q, nofaces = [], 0
-    for f in a.files:
+def search_core(data, cv2, det, rec, np, files, floor, limit):
+    """Compara as selfies com o indice. Retorna dict pronto para JSON."""
+    Q = []
+    for f in files:
         fs = faces_of(cv2, det, rec, np, f)
         if not fs:
-            nofaces += 1; continue
+            continue
         best = max(fs, key=lambda x: x[1][2] * x[1][3])
         Q.append(best[0])
     if not Q:
-        write_json(a.out, {'ok': False, 'error': 'no_face'}); return 0
+        return {'ok': False, 'error': 'no_face'}
     Qm = np.stack(Q).astype(np.float32).T
-    floor = float(a.floor)
     best = {}
     idx_dir = os.path.join(data, 'idx'); n_faces = 0; n_gal = 0
     try:
@@ -184,7 +180,7 @@ def cmd_search(a):
     except Exception:
         valid = set(fn[:-4] for fn in os.listdir(idx_dir) if fn[:-4].isdigit())
     for fn in sorted(os.listdir(idx_dir)):
-        if not fn.endswith('.npz') or fn.endswith('.tmp.npz'):
+        if not fn.endswith('.npz') or fn.endswith('.tmp.npz') or fn[:-4] not in valid:
             continue
         z = np.load(os.path.join(idx_dir, fn), allow_pickle=False)
         if len(z['e']) == 0:
@@ -192,8 +188,6 @@ def cmd_search(a):
         n_gal += 1; n_faces += len(z['e'])
         S = z['e'].astype(np.float32) @ Qm
         m = S.max(1)
-        if fn[:-4] not in valid:
-            continue
         gid = int(fn[:-4])
         hits = np.where(m >= floor)[0]
         if len(hits) == 0:
@@ -203,11 +197,67 @@ def cmd_search(a):
             key = (gid, str(names[i]))
             sc = float(m[i])
             if key not in best or sc > best[key][0]:
-                r = rows[i]
-                best[key] = (sc, [round(float(v), 1) for v in r[:4]])
-    top = sorted(best.items(), key=lambda kv: -kv[1][0])[:int(a.limit)]
-    write_json(a.out, {'ok': True, 'galleries': n_gal, 'faces': n_faces, 'selfies': len(Q),
-                       'results': [{'gallery_id': k[0], 'file': k[1], 'score': round(v[0], 4), 'box': v[1]} for k, v in top]})
+                best[key] = (sc, [round(float(v), 1) for v in rows[i][:4]])
+    top = sorted(best.items(), key=lambda kv: -kv[1][0])[:int(limit)]
+    return {'ok': True, 'galleries': n_gal, 'faces': n_faces, 'selfies': len(Q),
+            'results': [{'gallery_id': k[0], 'file': k[1], 'score': round(v[0], 4), 'box': v[1]} for k, v in top]}
+
+
+def cmd_search(a):
+    import numpy as np
+    cv2, det, rec = load_models(a.data)
+    det.setScoreThreshold(0.6)
+    write_json(a.out, search_core(a.data, cv2, det, rec, np, a.files, float(a.floor), a.limit))
+    return 0
+
+
+def cmd_serve(a):
+    """Servidor de busca residente (para hospedagens onde o PHP nao pode executar processos).
+    O PHP grava queue/<id>.req.json; aqui sai queue/<id>.res.json. Encerra se 'enabled' sumir ou o script mudar."""
+    data = a.data
+    lock = open(os.path.join(data, 'serve.lock'), 'a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return 0
+    import glob
+    import numpy as np
+    cv2, det, rec = load_models(data)
+    det.setScoreThreshold(0.6)
+    qdir = os.path.join(data, 'queue'); os.makedirs(qdir, exist_ok=True)
+    me = os.path.abspath(__file__)
+
+    def _mt():
+        try:
+            return os.path.getmtime(me)
+        except OSError:
+            return -1  # plugin atualizado/removido: encerra e o runner religa com o codigo novo
+
+    mtime = _mt()
+    while os.path.exists(os.path.join(data, 'enabled')) and _mt() == mtime and mtime != -1:
+        jobs = sorted(glob.glob(os.path.join(qdir, '*.req.json')), key=os.path.getmtime)
+        for req in jobs:
+            res = req[:-len('.req.json')] + '.res.json'
+            try:
+                job = json.load(open(req, encoding='utf-8'))
+                out = search_core(data, cv2, det, rec, np, job['files'], float(job.get('floor', 0.38)), job.get('limit', 400))
+            except Exception as ex:
+                out = {'ok': False, 'error': 'internal', 'detail': str(ex)[:200]}
+                job = {'files': []}
+            write_json(res, out)
+            for f in job.get('files', []):
+                try:
+                    if os.path.dirname(os.path.abspath(f)) == os.path.join(data, 'tmp'):
+                        os.remove(f)
+                except OSError:
+                    pass
+            try: os.remove(req)
+            except OSError: pass
+        for old in glob.glob(os.path.join(qdir, '*.res.json')):
+            if time.time() - os.path.getmtime(old) > 600:
+                try: os.remove(old)
+                except OSError: pass
+        time.sleep(0.3)
     return 0
 
 
@@ -229,6 +279,7 @@ def main():
     p = sub.add_parser('index'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_index)
     p = sub.add_parser('search'); p.add_argument('--data', required=True); p.add_argument('--out', required=True)
     p.add_argument('--floor', default='0.38'); p.add_argument('--limit', default='400'); p.add_argument('files', nargs='+'); p.set_defaults(fn=cmd_search)
+    p = sub.add_parser('serve'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_serve)
     p = sub.add_parser('check'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_check)
     a = ap.parse_args()
     sys.exit(a.fn(a))
