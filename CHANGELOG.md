@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.3] - 2026-12-10
+
+### Fixed
+- Mobile: bloco Minha area (.mlgp-mb) alinhado com o card da busca (mesma largura, alinhado ao titulo).
+
 ## [0.35.2] - 2026-12-10
 
 ### Fixed

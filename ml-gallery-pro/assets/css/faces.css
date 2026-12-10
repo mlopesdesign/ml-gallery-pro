@@ -81,6 +81,7 @@
 @media (max-width:720px){
 .mlgp-fs{padding:0;margin-left:-16px;margin-right:-16px;max-width:none}
 .mlgp-fs[data-mlgp-face-search]{margin-top:-18px}
+.mlgp-fs.mlgp-mb{margin-left:-16px;margin-right:-16px}
 .mlgp-fs .mlgp-fs__stage + .mlgp-fs__optout{margin-top:18px!important}
 .mlgp-fs .mlgp-fs__optout{margin:18px 4px 0!important}
 .mlgp-fs__panel{padding:24px 20px}
