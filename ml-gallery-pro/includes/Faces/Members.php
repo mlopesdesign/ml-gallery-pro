@@ -41,6 +41,12 @@ final class Members {
 		add_action( 'delete_user', [ $this, 'user_deleted' ] );
 		add_action( 'admin_post_mlgp_member_unblock', [ $this, 'handle_unblock' ] );
 		add_action( 'admin_post_mlgp_member_prefs', [ $this, 'handle_prefs' ] );
+		// Campos no perfil nativo do WP (Meu perfil / Usuarios > Editar).
+		add_action( 'show_user_profile', [ $this, 'profile_fields' ] );
+		add_action( 'edit_user_profile', [ $this, 'profile_fields' ] );
+		add_action( 'user_profile_update_errors', [ $this, 'profile_validate' ], 10, 3 );
+		add_action( 'personal_options_update', [ $this, 'profile_save' ] );
+		add_action( 'edit_user_profile_update', [ $this, 'profile_save' ] );
 		add_action( 'template_redirect', [ $this, 'handle_links' ] );
 		add_action( self::CRON, [ $this, 'cron_birthdays' ] );
 		if ( ! wp_next_scheduled( self::CRON ) ) {
@@ -636,6 +642,136 @@ final class Members {
 		update_user_meta( $id, 'mlgp_comms', ! empty( $_POST['comms'] ) ? '1' : '0' );
 		update_user_meta( $id, 'mlgp_comms_t', time() );
 		$this->go( $back, 'prefs' );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Perfil nativo do WordPress                                         */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Data valida (Y-m-d, nao futura, >= 1900) ou string vazia.
+	 *
+	 * @param string $birth Data.
+	 * @return bool
+	 */
+	private function birth_valid( string $birth ): bool {
+		$dt = \DateTime::createFromFormat( '!Y-m-d', $birth );
+		return $dt && $dt->format( 'Y-m-d' ) === $birth && $dt <= new \DateTime( 'today' ) && (int) $dt->format( 'Y' ) >= 1900;
+	}
+
+	/**
+	 * Secao "Reconhecimento facial" no perfil: nascimento e aceite de comunicacao editaveis;
+	 * termo e bloqueio somente leitura.
+	 *
+	 * @param \WP_User $user Usuario editado.
+	 * @return void
+	 */
+	public function profile_fields( $user ): void {
+		if ( ! ( $user instanceof \WP_User ) || ! current_user_can( 'edit_user', $user->ID ) ) {
+			return;
+		}
+		$id    = (int) $user->ID;
+		$own   = get_current_user_id() === $id;
+		$birth = (string) get_user_meta( $id, 'mlgp_birth', true );
+		$terms = get_user_meta( $id, 'mlgp_terms', true );
+		$terms = is_array( $terms ) ? $terms : [];
+		$comms = '1' === (string) get_user_meta( $id, 'mlgp_comms', true );
+		$blk   = get_user_meta( $id, 'mlgp_blocked', true );
+		$blk   = is_array( $blk ) ? $blk : [];
+		$code  = (string) get_user_meta( $id, 'mlgp_block_code', true );
+		wp_nonce_field( 'mlgp_profile_' . $id, 'mlgp_profile_nonce' );
+		?>
+		<h2><?php esc_html_e( 'Reconhecimento facial (ML Gallery Pro)', 'ml-gallery-pro' ); ?></h2>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th><label for="mlgp_birth"><?php esc_html_e( 'Data de nascimento', 'ml-gallery-pro' ); ?></label></th>
+				<td>
+					<input type="date" name="mlgp_birth" id="mlgp_birth" value="<?php echo esc_attr( $birth ); ?>" max="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" min="1900-01-01">
+					<p class="description"><?php esc_html_e( 'Usada apenas para o e-mail de aniversário (se houver aceite) e para a regra de menores. Não é necessária para a busca por selfie.', 'ml-gallery-pro' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><?php esc_html_e( 'E-mails de aniversário e convites', 'ml-gallery-pro' ); ?></th>
+				<td>
+					<?php if ( $own ) : ?>
+						<label><input type="checkbox" name="mlgp_comms" value="1" <?php checked( $comms ); ?>> <?php esc_html_e( 'Aceito receber o e-mail de aniversário e o convite de 1 semana antes.', 'ml-gallery-pro' ); ?></label>
+					<?php else : ?>
+						<?php echo $comms ? esc_html__( 'Aceitou receber.', 'ml-gallery-pro' ) : esc_html__( 'Não aceitou receber.', 'ml-gallery-pro' ); ?>
+						<p class="description"><?php esc_html_e( 'O aceite só pode ser alterado pela própria pessoa.', 'ml-gallery-pro' ); ?></p>
+					<?php endif; ?>
+				</td>
+			</tr>
+			<tr>
+				<th><?php esc_html_e( 'Termo de uso dos dados', 'ml-gallery-pro' ); ?></th>
+				<td>
+					<?php
+					if ( ! empty( $terms['t'] ) ) {
+						echo esc_html( sprintf( /* translators: 1 version 2 date */ __( 'Aceito (versão %1$s) em %2$s.', 'ml-gallery-pro' ), (string) ( $terms['v'] ?? '' ), wp_date( 'd/m/Y H:i', (int) $terms['t'] ) ) );
+					} else {
+						esc_html_e( 'Sem aceite registrado (administradores pesquisam sem o termo).', 'ml-gallery-pro' );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th><?php esc_html_e( 'Fotos bloqueadas', 'ml-gallery-pro' ); ?></th>
+				<td>
+					<?php
+					echo esc_html( (string) count( $blk ) );
+					if ( '' !== $code ) {
+						echo ' · ' . esc_html__( 'código', 'ml-gallery-pro' ) . ' <code>' . esc_html( $code ) . '</code>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					}
+					?>
+				</td>
+			</tr>
+		</table>
+		<?php
+	}
+
+	/**
+	 * Valida a data enviada no perfil (se vazia, apenas nao altera).
+	 *
+	 * @param \WP_Error $errors Erros.
+	 * @param bool      $update Atualizacao.
+	 * @param object    $user   Usuario em edicao.
+	 * @return void
+	 */
+	public function profile_validate( $errors, $update = true, $user = null ): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		if ( ! isset( $_POST['mlgp_profile_nonce'] ) ) {
+			return;
+		}
+		$birth = isset( $_POST['mlgp_birth'] ) && is_string( $_POST['mlgp_birth'] ) ? sanitize_text_field( wp_unslash( $_POST['mlgp_birth'] ) ) : '';
+		// phpcs:enable
+		if ( '' !== $birth && ! $this->birth_valid( $birth ) ) {
+			$errors->add( 'mlgp_birth', __( '<strong>Erro:</strong> informe uma data de nascimento válida.', 'ml-gallery-pro' ) );
+		}
+	}
+
+	/**
+	 * Salva nascimento (e aceite, so o proprio usuario) vindos do perfil.
+	 *
+	 * @param int $uid Usuario.
+	 * @return void
+	 */
+	public function profile_save( $uid ): void {
+		$uid = (int) $uid;
+		if ( ! current_user_can( 'edit_user', $uid ) || ! isset( $_POST['mlgp_profile_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mlgp_profile_nonce'] ) ), 'mlgp_profile_' . $uid ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return;
+		}
+		$birth = isset( $_POST['mlgp_birth'] ) && is_string( $_POST['mlgp_birth'] ) ? sanitize_text_field( wp_unslash( $_POST['mlgp_birth'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( '' === $birth ) {
+			delete_user_meta( $uid, 'mlgp_birth' );
+		} elseif ( $this->birth_valid( $birth ) ) {
+			update_user_meta( $uid, 'mlgp_birth', $birth );
+		}
+		if ( get_current_user_id() === $uid ) {
+			$new = ! empty( $_POST['mlgp_comms'] ) ? '1' : '0'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			if ( $new !== (string) get_user_meta( $uid, 'mlgp_comms', true ) ) {
+				update_user_meta( $uid, 'mlgp_comms', $new );
+				update_user_meta( $uid, 'mlgp_comms_t', time() );
+			}
+		}
 	}
 
 	/* ------------------------------------------------------------------ */

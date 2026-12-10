@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.35.0] - 2026-12-10
+
+### Added
+- Birth date and birthday-mail consent fields in the native WordPress profile (own profile and Users > Edit), plus read-only terms and block status.
+- Face search: `galerias.json` export and validated index import (`<id>.npz` zip) so indexing can run on a local computer instead of the shared server.
+
 ## [0.34.1] - 2026-12-10
 
 ### Corrigido
