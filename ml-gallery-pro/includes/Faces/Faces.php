@@ -19,6 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Faces {
 
+	/** Option com as fotos bloqueadas pelos proprios visitantes ('galeria:arquivo' => timestamp). */
+	const BLOCK_OPT = 'mlgp_faces_blocked';
+
 	public const OPTION   = 'mlgp_faces_settings';
 	public const DIRNAME  = 'ml-gallery-faces';
 	public const CRON     = 'mlgp_faces_autoindex';
@@ -46,6 +49,8 @@ final class Faces {
 	public function hooks(): void {
 		add_shortcode( 'mlgp_face_search', [ $this, 'render_shortcode' ] );
 		add_shortcode( 'mlgp_face_highlight', [ $this, 'render_highlight' ] );
+		add_action( 'wp_ajax_mlgp_face_block', [ $this, 'ajax_block' ] );
+		add_action( 'wp_ajax_nopriv_mlgp_face_block', [ $this, 'ajax_block' ] );
 		add_action( 'wp_ajax_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_ajax_nopriv_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_front_assets' ] );
@@ -506,6 +511,10 @@ final class Faces {
 				$out['files'][ (int) $m[1] . ':' . strtolower( trim( $m[2] ) ) ] = true;
 			}
 		}
+		// Fotos que a propria pessoa bloqueou depois de se achar na busca.
+		foreach ( array_keys( (array) get_option( self::BLOCK_OPT, [] ) ) as $k ) {
+			$out['files'][ (string) $k ] = true;
+		}
 		return $out;
 	}
 
@@ -775,12 +784,6 @@ final class Faces {
 				'max'   => self::MAX_SELF,
 			]
 		);
-		$contact = $this->valid_contact();
-		$link    = '';
-		if ( '' !== $contact ) {
-			$href = is_email( $contact ) ? 'mailto:' . $contact : $contact;
-			$link = '<a href="' . esc_attr( $href ) . '">' . esc_html__( 'Não quero ser encontrado(a)', 'ml-gallery-pro' ) . '</a>';
-		}
 		ob_start();
 		?>
 		<div class="mlgp-fs" data-mlgp-face-search data-mllbp-ignore="1" data-state="intro">
@@ -834,7 +837,7 @@ final class Faces {
 					<p><?php esc_html_e( 'Procurando você nas fotos...', 'ml-gallery-pro' ); ?></p>
 				</div>
 			</div>
-			<?php if ( $link ) : ?><p class="mlgp-fs__optout"><?php echo $link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p><?php endif; ?>
+			<p class="mlgp-fs__optout"><?php esc_html_e( 'Não quer ser encontrado(a)? Faça a busca com a sua selfie e, ao ver as fotos, bloqueie-as você mesmo(a).', 'ml-gallery-pro' ); ?></p>
 			<p class="mlgp-fs__msg" role="status"></p>
 			<div class="mlgp-fs__results"></div>
 		</div>
@@ -1012,6 +1015,31 @@ final class Faces {
 		</section>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Bloqueio feito pela propria pessoa: esconde da busca facial as fotos em que ela
+	 * foi encontrada. So funciona com o token gerado pela busca (uso unico, 1 hora).
+	 * As fotos continuam nos albuns; so deixam de aparecer na busca por rosto.
+	 *
+	 * @return void
+	 */
+	public function ajax_block(): void {
+		$token = isset( $_POST['token'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( empty( $_POST['confirm'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			wp_send_json_error( [ 'message' => __( 'Confirme que é você nas fotos para bloquear.', 'ml-gallery-pro' ) ], 400 );
+		}
+		$list  = '' !== $token ? get_transient( 'mlgp_fsb_' . $token ) : false;
+		if ( ! is_array( $list ) || ! $list ) {
+			wp_send_json_error( [ 'message' => __( 'Esta busca expirou. Faça uma nova busca para bloquear suas fotos.', 'ml-gallery-pro' ) ], 410 );
+		}
+		delete_transient( 'mlgp_fsb_' . $token );
+		$cur = (array) get_option( self::BLOCK_OPT, [] );
+		foreach ( $list as $ref ) {
+			$cur[ (string) $ref ] = time();
+		}
+		update_option( self::BLOCK_OPT, $cur, false );
+		wp_send_json_success( [ 'count' => count( $list ) ] );
 	}
 
 	/**
@@ -1199,6 +1227,7 @@ final class Faces {
 		}
 
 		$groups = [];
+		$block  = [];
 		foreach ( $by_gallery as $gid => $list ) {
 			$gal = $wpdb->get_row( $wpdb->prepare( "SELECT id, title, slug FROM {$tables['galleries']} WHERE id = %d AND status IN ('publish','published')", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			if ( ! $gal ) {
@@ -1214,6 +1243,9 @@ final class Faces {
 				$it = $map[ strtolower( (string) $row['file'] ) ] ?? null;
 				if ( ! $it ) {
 					continue;
+				}
+				if ( in_array( $this->level( (float) $row['score'] ), [ 'alta', 'boa' ], true ) ) {
+					$block[] = (int) $gid . ':' . strtolower( (string) $row['file'] );
 				}
 				$photos[] = [
 					'score' => (float) $row['score'],
@@ -1237,7 +1269,14 @@ final class Faces {
 			return $b['best'] <=> $a['best'];
 		} );
 
+		$token = '';
+		if ( $block ) {
+			$token = wp_generate_password( 24, false );
+			set_transient( 'mlgp_fsb_' . $token, array_values( array_unique( $block ) ), HOUR_IN_SECONDS );
+		}
+
 		return [
+			'block'     => [ 'token' => $token, 'count' => count( array_unique( $block ) ) ],
 			'groups'    => array_slice( $groups, 0, 60 ),
 			'galleries' => (int) ( $json['galleries'] ?? 0 ),
 			'faces'     => (int) ( $json['faces'] ?? 0 ),

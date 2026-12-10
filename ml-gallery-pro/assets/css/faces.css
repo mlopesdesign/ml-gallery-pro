@@ -122,3 +122,12 @@
 @keyframes mlgp-hl-scan{0%,100%{top:18%}50%{top:78%}}
 @media(prefers-reduced-motion:reduce){.mlgp-hl__art em{animation:none;top:50%}}
 @media(max-width:720px){.mlgp-hl__box{grid-template-columns:1fr;text-align:left}.mlgp-hl__art{width:150px;order:-1;margin:0}.mlgp-hl a.mlgp-hl__cta{width:100%}}
+
+/* Bloqueio feito pela propria pessoa */
+.mlgp-fs__block{margin:18px 0;padding:20px 22px;border-radius:18px;background:#0b0b0c;color:#fff;border:1px solid rgba(215,25,32,.55)}
+.mlgp-fs .mlgp-fs__block strong{display:block;margin:0 0 8px!important;color:#fff!important;font-size:1.1rem!important;text-transform:none!important}
+.mlgp-fs .mlgp-fs__block p{margin:0 0 14px!important;color:rgba(255,255,255,.82)!important;font-size:.95rem!important;line-height:1.5!important}
+.mlgp-fs .mlgp-fs__block .mlgp-fs__consent{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px!important;color:#fff!important;font-size:.95rem!important}
+.mlgp-fs .mlgp-fs__block .mlgp-fs__btn--block{min-height:50px;padding:0 28px!important;border:0!important;border-radius:999px!important;background:#d71920!important;color:#fff!important;font-weight:700!important;text-transform:none!important;cursor:pointer}
+.mlgp-fs .mlgp-fs__block .mlgp-fs__btn--block[disabled]{opacity:.45;cursor:not-allowed}
+.mlgp-fs .mlgp-fs__block label,.mlgp-fs .mlgp-fs__block span{text-transform:none!important;letter-spacing:normal!important}
