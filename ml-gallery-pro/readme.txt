@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.32.0
+Stable tag: 0.33.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,14 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.33.0 =
+* Novo: a busca facial agora exige cadastro de assinante (usuario WordPress, role subscriber) com nome, e-mail, senha, data de nascimento, aceite do termo (LGPD), aceite opcional de mensagens e autorizacao do responsavel para menores de 18.
+* Novo: protecao antispam Cloudflare Turnstile (chaves em ML Gallery Pro > Assinantes), campo isca e e-mail de confirmacao para ativar a conta (link valido por 48 h). Conta nao ativada nao entra.
+* Novo: area do assinante abaixo da busca: fotos bloqueadas, codigo de bloqueio, botao de desbloquear e preferencia de mensagens. O bloqueio passa a ficar ligado a conta (substitui o codigo por nome/e-mail da 0.32.0).
+* Novo: aniversarios. Rotina diaria do WordPress envia parabens no dia e convite 7 dias antes (configuravel) so para quem aceitou, com link de cancelamento e uma vez por ano.
+* Novo: ML Gallery Pro > Assinantes lista cadastro, aceites, buscas, bloqueios e exporta CSV.
+* Seguranca: busca e bloqueio so para assinante ativo; senhas pelo WordPress; IP do aceite guardado como hash.
 
 = 0.32.0 =
 * Novo: desbloqueio pela propria pessoa. Ao bloquear, ela informa nome completo e e-mail e recebe um codigo de desbloqueio (mostrado na tela e enviado por e-mail). Com o codigo, "Ja bloqueou? Desbloqueie com o seu codigo" devolve as fotos a busca.

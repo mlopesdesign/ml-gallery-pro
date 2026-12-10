@@ -138,50 +138,6 @@
 			lb.appendChild(im); lb.appendChild(a); lb.appendChild(x); document.body.appendChild(lb); x.focus();
 		}
 
-		var ul = root.querySelector('.mlgp-fs__unlock-link');
-		if (ul) {
-			ul.addEventListener('click', function () {
-				if (root.querySelector('.mlgp-fs__unlock')) { root.querySelector('.mlgp-fs__unlock input').focus(); return; }
-				var f = document.createElement('form'); f.className = 'mlgp-fs__unlock';
-				var lb = document.createElement('label'); lb.textContent = 'Código de desbloqueio';
-				var inp = document.createElement('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.maxLength = 9; inp.placeholder = 'XXXX-XXXX'; inp.setAttribute('aria-label', 'Código de desbloqueio');
-				var bt = document.createElement('button'); bt.type = 'submit'; bt.className = 'mlgp-fs__btn mlgp-fs__btn--block'; bt.textContent = 'Desbloquear minhas fotos';
-				var lost = document.createElement('button'); lost.type = 'button'; lost.className = 'mlgp-fs__unlock-link'; lost.textContent = 'Perdi meu código';
-				f.appendChild(lb); f.appendChild(inp); f.appendChild(bt); f.appendChild(lost);
-				lost.addEventListener('click', function () {
-					if (f.querySelector('.mlgp-fs__lost')) { return; }
-					var w = document.createElement('div'); w.className = 'mlgp-fs__lost';
-					var ni = document.createElement('input'); ni.type = 'text'; ni.placeholder = 'Nome usado no bloqueio'; ni.setAttribute('aria-label', 'Nome usado no bloqueio'); w.appendChild(ni);
-					var ei = document.createElement('input'); ei.type = 'email'; ei.placeholder = 'E-mail usado no bloqueio'; ei.setAttribute('aria-label', 'E-mail usado no bloqueio');
-					var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'mlgp-fs__btn mlgp-fs__btn--block'; eb.textContent = 'Enviar código para o e-mail';
-					w.appendChild(ei); w.appendChild(eb); f.appendChild(w); ni.focus();
-					eb.addEventListener('click', function () {
-						if (ni.value.trim().length < 3 || !/^\S+@\S+\.\S+$/.test(ei.value.trim())) { say('Informe o nome e o e-mail usados no bloqueio.', true); msg.focus(); return; }
-						eb.disabled = true;
-						var fd = new FormData(); fd.append('action', 'mlgp_face_resend'); fd.append('email', ei.value.trim()); fd.append('name', ni.value.trim());
-						fetch(C.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-							eb.disabled = false;
-							say((r && r.data && r.data.message) || 'Não foi possível enviar agora.', !(r && r.success)); msg.focus();
-						}).catch(function () { eb.disabled = false; say('Falha de conexão. Tente de novo.', true); });
-					});
-				});
-				ul.parentNode.parentNode.insertBefore(f, ul.parentNode.nextSibling);
-				inp.focus();
-				f.addEventListener('submit', function (e) {
-					e.preventDefault();
-					if (!inp.value.trim()) { return; }
-					bt.disabled = true;
-					var fd = new FormData(); fd.append('action', 'mlgp_face_unblock'); fd.append('code', inp.value);
-					fetch(C.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-						bt.disabled = false;
-						if (r && r.success) { f.remove(); say('Pronto. ' + r.data.count + (r.data.count === 1 ? ' foto sua voltou' : ' fotos suas voltaram') + ' a aparecer na busca por rosto.'); }
-						else { say((r && r.data && r.data.message) || 'Não foi possível desbloquear agora.', true); }
-						msg.focus();
-					}).catch(function () { bt.disabled = false; say('Falha de conexão. Tente de novo.', true); });
-				});
-			});
-		}
-
 		function blockBox(b) {
 			var box = document.createElement('div'); box.className = 'mlgp-fs__block';
 			var h = document.createElement('strong'); h.textContent = 'Não quer aparecer nesta busca?';
@@ -190,35 +146,28 @@
 			var cb = document.createElement('input'); cb.type = 'checkbox';
 			var sp = document.createElement('span'); sp.textContent = 'Confirmo que sou eu nas fotos encontradas e quero bloqueá-las.';
 			lab.appendChild(cb); lab.appendChild(sp);
-			var el = document.createElement('label'); el.className = 'mlgp-fs__emaillab'; el.textContent = 'Seu e-mail (para recuperar o código)';
-			var em = document.createElement('input'); em.type = 'email'; em.required = true; em.autocomplete = 'email'; em.placeholder = 'voce@email.com'; em.className = 'mlgp-fs__email';
-			el.appendChild(em);
-			var nl = document.createElement('label'); nl.className = 'mlgp-fs__emaillab'; nl.textContent = 'Seu nome completo';
-			var nm = document.createElement('input'); nm.type = 'text'; nm.required = true; nm.autocomplete = 'name'; nm.placeholder = 'Nome e sobrenome'; nm.className = 'mlgp-fs__email';
-			nl.appendChild(nm);
 			var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mlgp-fs__btn mlgp-fs__btn--block'; bt.textContent = 'Bloquear minhas fotos'; bt.disabled = true;
-			function okb() { bt.disabled = !(cb.checked && nm.value.trim().length >= 3 && /^\S+@\S+\.\S+$/.test(em.value.trim())); }
-			cb.addEventListener('change', okb); em.addEventListener('input', okb); nm.addEventListener('input', okb);
+			function okb() { bt.disabled = !cb.checked; }
+			cb.addEventListener('change', okb);
 			bt.addEventListener('click', function () {
 				if (bt.disabled) { return; }
 				bt.disabled = true; bt.textContent = 'Bloqueando...';
-				var fd = new FormData(); fd.append('action', 'mlgp_face_block'); fd.append('token', b.token); fd.append('confirm', '1'); fd.append('email', em.value.trim()); fd.append('name', nm.value.trim());
+				var fd = new FormData(); fd.append('action', 'mlgp_face_block'); fd.append('token', b.token); fd.append('confirm', '1');
 				fetch(C.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
 					if (r && r.success) {
 						out.textContent = '';
 						say('Pronto. ' + r.data.count + (r.data.count === 1 ? ' foto sua não aparece' : ' fotos suas não aparecem') + ' mais na busca por rosto.');
 						var ck = document.createElement('div'); ck.className = 'mlgp-fs__block';
-						var ct = document.createElement('strong'); ct.textContent = 'Guarde este código para desbloquear depois';
-						var cc = document.createElement('p'); cc.className = 'mlgp-fs__code'; cc.textContent = r.data.code || '';
-						var cp = document.createElement('p'); cp.textContent = (r.data.mailed ? 'Também enviamos para o seu e-mail. ' : 'Não conseguimos enviar o e-mail agora, anote o código. ') + 'Se perder, use "Perdi meu código" para receber de novo. Com ele você desbloqueia suas fotos quando quiser, em "Já bloqueou? Desbloqueie com o seu código".';
-						ck.appendChild(ct); ck.appendChild(cc); ck.appendChild(cp); out.appendChild(ck);
+						var cp = document.createElement('p'); cp.textContent = 'Seu código de bloqueio é ' + (r.data.code || '') + '. Ele e o botão de desbloquear ficam na sua área, logo abaixo.';
+						var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'mlgp-fs__btn mlgp-fs__btn--block'; rb.textContent = 'Ver minha área'; rb.addEventListener('click', function () { window.location.hash = 'mlgp-conta'; window.location.reload(); });
+						ck.appendChild(cp); ck.appendChild(rb); out.appendChild(ck);
 						msg.focus();
 					} else {
 						say((r && r.data && r.data.message) || 'Não foi possível bloquear agora. Tente de novo.', true); okb(); bt.textContent = 'Bloquear minhas fotos'; msg.focus();
 					}
 				}).catch(function () { say('Falha de conexão. Tente de novo.', true); okb(); bt.textContent = 'Bloquear minhas fotos'; });
 			});
-			box.appendChild(h); box.appendChild(p); box.appendChild(lab); box.appendChild(nl); box.appendChild(el); box.appendChild(bt);
+			box.appendChild(h); box.appendChild(p); box.appendChild(lab); box.appendChild(bt);
 			return box;
 		}
 

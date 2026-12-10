@@ -10,6 +10,16 @@ with this file.
 
 ---
 
+## [0.33.0] - 2026-12-10
+
+### Adicionado
+- Cadastro de assinante obrigatorio para a busca facial (Turnstile, e-mail de ativacao, aceites LGPD, data de nascimento).
+- Area do assinante (bloqueio, codigo, desbloqueio, preferencias) e pagina de admin "Assinantes" com CSV.
+- Mensagens de aniversario (dia e 7 dias antes) por wp-cron, so para quem aceitou.
+
+### Alterado
+- Bloqueio ligado a conta; removido o fluxo de codigo por nome/e-mail da 0.32.0.
+
 ## [0.32.0] - 2026-12-10
 
 ### Adicionado
