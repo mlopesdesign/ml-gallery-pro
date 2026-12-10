@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.28.0
+Stable tag: 0.29.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,11 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.29.0 =
+* Novo: busca por rosto. O visitante envia de 1 a 3 selfies pelo shortcode [mlgp_face_search] e recebe, agrupadas por álbum, as fotos em que pode aparecer, da mais parecida para a menos parecida (o resultado nunca afirma identidade). Processamento local no servidor (YuNet + SFace, sem serviço pago): os vetores ficam em arquivos em wp-content/ml-gallery-faces (protegida) e não no banco de dados; nenhuma foto é copiada ou alterada.
+* Novo: painel ML Gallery Pro > Reconhecimento facial: preparar o motor, iniciar/pausar/parar a indexação em segundo plano (prioridade mínima, pausa se a carga do servidor subir), progresso, indexação diária só do que for novo, exclusão de álbuns ou fotos e contato de remoção.
+* Privacidade (LGPD): exige aceite do termo, a selfie é apagada logo após a busca, limite de buscas por visitante e no máximo 2 buscas simultâneas.
 
 = 0.28.0 =
 * Corrigido: galerias e álbuns abriam com 20 imagens por página mesmo com 500 ou 1000 nas Configurações, porque o modelo escolhido ao criar a galeria gravava um número fixo (20, 24, 18 ou 30) na própria galeria, e esse número vencia o das Configurações. Agora o padrão é 500 em todos os modelos e nas Configurações, e 500 é o mínimo: galerias e álbuns já salvos com menos passam a mostrar 500 por página sozinhos (valores maiores, até 5000, continuam valendo). Vale para galeria, álbum, shortcode e bloco.

@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.29.0] - 2026-12-09
+
+### Added
+- Face search module (`includes/Faces/Faces.php`, `engine/mlgp_faces.py`, `engine/setup.sh`): shortcode `[mlgp_face_search]`, admin page *Reconhecimento facial*, background indexer (YuNet + SFace through OpenCV, vectors in `wp-content/ml-gallery-faces/`, never in the database), daily incremental auto-index, exclusions, opt-out contact, consent, rate limit, selfie deleted right after the search.
+
 ## [0.28.0] - 2026-11-16
 
 ### Fixed

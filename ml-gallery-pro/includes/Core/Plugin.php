@@ -13,6 +13,7 @@ use MLGP\Blocks\GalleryBlock;
 use MLGP\Core\Updater;
 use MLGP\Database\Installer;
 use MLGP\Database\Repository;
+use MLGP\Faces\Faces;
 use MLGP\Frontend\Shortcodes;
 use MLGP\License\Manager;
 
@@ -106,6 +107,9 @@ final class Plugin {
 
 		$shortcodes = new Shortcodes( $this->repository );
 		$shortcodes->hooks();
+
+		$faces = new Faces( $this->repository );
+		$faces->hooks();
 
 		$block = new GalleryBlock( $this->repository, $shortcodes );
 		$block->hooks();
