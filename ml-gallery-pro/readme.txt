@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.31.0
+Stable tag: 0.32.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,11 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.32.0 =
+* Novo: desbloqueio pela propria pessoa. Ao bloquear, ela informa nome completo e e-mail e recebe um codigo de desbloqueio (mostrado na tela e enviado por e-mail). Com o codigo, "Ja bloqueou? Desbloqueie com o seu codigo" devolve as fotos a busca.
+* Novo: "Perdi meu codigo": informando o mesmo nome e e-mail do bloqueio, um novo codigo e enviado ao e-mail (o antigo deixa de valer). A resposta e sempre a mesma, para nao revelar quais e-mails existem.
+* Seguranca: o codigo e guardado so como hash; tentativas de desbloqueio e de reenvio tem limite por visitante.
 
 = 0.31.0 =
 * Novo: a propria pessoa bloqueia suas fotos. Depois de se achar na busca facial, ela marca "Confirmo que sou eu nas fotos encontradas" e clica em "Bloquear minhas fotos": as fotos de semelhanca alta e boa deixam de aparecer na busca por rosto (continuam nos albuns). Bloqueio so vale com o token da propria busca (uso unico, 1 hora).

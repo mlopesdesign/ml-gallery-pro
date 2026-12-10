@@ -131,3 +131,19 @@
 .mlgp-fs .mlgp-fs__block .mlgp-fs__btn--block{min-height:50px;padding:0 28px!important;border:0!important;border-radius:999px!important;background:#d71920!important;color:#fff!important;font-weight:700!important;text-transform:none!important;cursor:pointer}
 .mlgp-fs .mlgp-fs__block .mlgp-fs__btn--block[disabled]{opacity:.45;cursor:not-allowed}
 .mlgp-fs .mlgp-fs__block label,.mlgp-fs .mlgp-fs__block span{text-transform:none!important;letter-spacing:normal!important}
+
+/* 0.32.0 desbloqueio por codigo */
+.mlgp-fs .mlgp-fs__unlock-link{background:none!important;border:0!important;padding:0!important;margin:0 0 0 4px;color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-transform:none!important;letter-spacing:normal!important}
+.mlgp-fs .mlgp-fs__unlock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 4px 0}
+.mlgp-fs .mlgp-fs__unlock label{flex:1 0 100%;font-size:.85em;text-transform:none!important;letter-spacing:normal!important}
+.mlgp-fs .mlgp-fs__unlock input{flex:1 1 160px;min-width:0;padding:12px 14px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.08)!important;color:inherit!important;font-size:1em!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+.mlgp-fs .mlgp-fs__code{font-size:1.9em!important;font-weight:800!important;letter-spacing:.14em!important;margin:8px 0!important;text-transform:none!important;user-select:all}
+
+.mlgp-fs .mlgp-fs__emaillab{display:block;margin:12px 0;font-size:.9em;text-transform:none!important;letter-spacing:normal!important}
+.mlgp-fs .mlgp-fs__email,.mlgp-fs .mlgp-fs__lost input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.08)!important;color:inherit!important;font-size:1em!important}
+.mlgp-fs .mlgp-fs__lost{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:10px}
+.mlgp-fs .mlgp-fs__lost input{flex:1 1 100%;margin-top:0}
+.mlgp-fs .mlgp-fs__unlock button.mlgp-fs__btn,.mlgp-fs .mlgp-fs__lost button.mlgp-fs__btn{background:#d71920!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:12px 22px!important;font-weight:700!important;font-size:.95em!important;text-transform:none!important;letter-spacing:normal!important;cursor:pointer;box-shadow:none!important}
+.mlgp-fs .mlgp-fs__unlock button.mlgp-fs__btn:disabled{opacity:.5;cursor:not-allowed}
+.mlgp-fs .mlgp-fs__unlock input{text-transform:uppercase!important}
+.mlgp-fs .mlgp-fs__lost input{text-transform:none!important;letter-spacing:normal!important}
