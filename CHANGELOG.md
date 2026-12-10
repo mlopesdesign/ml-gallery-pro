@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.30.3] - 2026-12-10
+
+### Corrigido
+- "Ver album completo" nao achava a pagina do album quando ela usa `[ml_gallery type="album" id="N"]`; agora reconhece `ml_gallery`, `ml_album`, `mlgp_gallery` e `ml_gallery_pro`.
+- `[mlgp_face_highlight]` sem `url` nao achava a pagina da busca criada no ML Builder (layout em post meta); agora procura tambem no meta.
+
 ## [0.30.2] - 2026-12-10
 
 ### Corrigido

@@ -981,6 +981,10 @@ final class Faces {
 		$url  = esc_url( (string) $atts['url'] );
 		if ( '' === $url ) {
 			$id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'page' AND post_content LIKE '%[mlgp_face_search%' ORDER BY ID ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			if ( ! $id ) {
+				// Paginas do ML Builder guardam o layout em post meta, nao em post_content.
+				$id = (int) $wpdb->get_var( "SELECT p.ID FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_status = 'publish' AND p.post_type = 'page' AND m.meta_value LIKE '%mlgp_face_search%' ORDER BY p.ID ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			}
 			$url = $id ? (string) get_permalink( $id ) : '';
 		}
 		if ( '' === $url ) {
@@ -1024,13 +1028,18 @@ final class Faces {
 		static $pages = null;
 		if ( null === $pages ) {
 			$pages = [];
-			$rows  = $wpdb->get_results( "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND post_content LIKE '%[ml_album%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			$rows  = $wpdb->get_results( "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND ( post_content LIKE '%[ml_album%' OR post_content LIKE '%[ml_gallery%' OR post_content LIKE '%[mlgp_gallery%' OR post_content LIKE '%[ml_gallery_pro%' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
 			foreach ( (array) $rows as $r ) {
-				if ( preg_match_all( '/\[ml_album\b[^\]]*\bid=["\']?(\d+)/', (string) $r->post_content, $m ) ) {
-					foreach ( $m[1] as $aid ) {
-						if ( ! isset( $pages[ (int) $aid ] ) ) {
-							$pages[ (int) $aid ] = (int) $r->ID;
-						}
+				if ( ! preg_match_all( '/\[(ml_album|ml_gallery_pro|ml_gallery|mlgp_gallery)\b([^\]]*)\]/', (string) $r->post_content, $m, PREG_SET_ORDER ) ) {
+					continue;
+				}
+				foreach ( $m as $sc ) {
+					$at = shortcode_parse_atts( trim( $sc[2] ) );
+					$at = is_array( $at ) ? $at : [];
+					$is_album = 'ml_album' === $sc[1] || ( isset( $at['type'] ) && 'album' === $at['type'] );
+					$aid = isset( $at['id'] ) ? (int) $at['id'] : ( isset( $at['album'] ) ? (int) $at['album'] : 0 );
+					if ( $is_album && $aid > 0 && ! isset( $pages[ $aid ] ) ) {
+						$pages[ $aid ] = (int) $r->ID;
 					}
 				}
 			}
