@@ -79,9 +79,7 @@
 .mlgp-faces-bar{height:14px;border-radius:999px;background:#e5e5e5;overflow:hidden}
 .mlgp-faces-bar span{display:block;height:100%;width:0;background:#2271b1;transition:width .4s}
 @media (max-width:720px){
-.mlgp-fs{padding:0;margin-left:-16px;margin-right:-16px;max-width:none}
-.mlgp-fs[data-mlgp-face-search]{margin-top:-18px}
-.mlgp-fs.mlgp-mb{margin-left:-16px;margin-right:-16px}
+.mlgp-fs{padding:0;max-width:none}
 .mlgp-fs .mlgp-fs__stage + .mlgp-fs__optout{margin-top:18px!important}
 .mlgp-fs .mlgp-fs__optout{margin:18px 4px 0!important}
 .mlgp-fs__panel{padding:24px 20px}
