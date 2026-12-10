@@ -75,13 +75,15 @@ final class Faces {
 		if ( null !== $cached ) {
 			return $cached;
 		}
-		$saved = (string) get_option( 'mlgp_faces_dir', '' );
+		$saved = (string) get_option( 'mlgp_faces_dir2', '' );
 		if ( '' !== $saved ) {
 			$cached = $saved;
 			return $cached;
 		}
 		// Preferencia: fora da pasta publica (nginx ignora .htaccess). Fallback: wp-content com sufixo aleatorio.
-		$outside = dirname( untrailingslashit( ABSPATH ) ) . '/' . self::DIRNAME;
+		// Sufixo por site: varios sites do mesmo usuario (mesma pasta tmp/pai) nunca dividem indice nem fila.
+		$name    = self::DIRNAME . '-' . substr( md5( ABSPATH . '|' . home_url() ), 0, 12 );
+		$outside = dirname( untrailingslashit( ABSPATH ) ) . '/' . $name;
 		$dir     = '';
 		if ( is_dir( $outside ) || @mkdir( $outside, 0750 ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
 			if ( is_writable( $outside ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
@@ -89,9 +91,16 @@ final class Faces {
 			}
 		}
 		if ( '' === $dir ) {
+			// Hospedagem com open_basedir (Hestia): a pasta temporaria do usuario fica fora do site e e acessivel ao PHP.
+			$tmp = untrailingslashit( get_temp_dir() ) . '/' . $name;
+			if ( ( is_dir( $tmp ) || @mkdir( $tmp, 0750 ) ) && is_writable( $tmp ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
+				$dir = $tmp;
+			}
+		}
+		if ( '' === $dir ) {
 			$dir = trailingslashit( WP_CONTENT_DIR ) . self::DIRNAME . '-' . wp_generate_password( 24, false );
 		}
-		update_option( 'mlgp_faces_dir', $dir, false );
+		update_option( 'mlgp_faces_dir2', $dir, false );
 		$cached = $dir;
 		return $cached;
 	}
@@ -156,10 +165,14 @@ final class Faces {
 	 */
 	public function ensure_dirs(): bool {
 		$dir = $this->data_dir();
-		foreach ( [ $dir, $dir . '/idx', $dir . '/models', $dir . '/tmp' ] as $path ) {
+		foreach ( [ $dir, $dir . '/idx', $dir . '/models', $dir . '/tmp', $dir . '/queue' ] as $path ) {
 			if ( ! is_dir( $path ) && ! wp_mkdir_p( $path ) ) {
 				return false;
 			}
+		}
+		@chmod( $dir, 0700 ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( function_exists( 'posix_geteuid' ) && fileowner( $dir ) !== posix_geteuid() ) {
+			return false; // Pasta criada por outro usuario: nao confiar (o cron executa env.sh).
 		}
 		$guards = [
 			'.htaccess' => "Require all denied\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n",
@@ -209,6 +222,53 @@ final class Faces {
 		}
 		$disabled = array_map( 'trim', explode( ',', (string) ini_get( 'disable_functions' ) ) );
 		return ! in_array( 'proc_open', $disabled, true );
+	}
+
+	/**
+	 * True when PHP cannot run processes: the engine then runs from the server cron (runner.sh).
+	 *
+	 * @return bool
+	 */
+	public function queue_mode(): bool {
+		return ! $this->exec_available();
+	}
+
+	/**
+	 * Cron line that must exist in queue mode.
+	 *
+	 * @return string
+	 */
+	public function cron_line(): string {
+		return 'bash ' . escapeshellarg( MLGP_DIR . 'engine/runner.sh' ) . ' ' . escapeshellarg( $this->data_dir() );
+	}
+
+	/**
+	 * Whether the cron runner has run in the last 3 minutes.
+	 *
+	 * @return bool
+	 */
+	public function runner_ok(): bool {
+		$beat = $this->data_dir() . '/runner.beat';
+		return is_file( $beat ) && time() - (int) filemtime( $beat ) < 180;
+	}
+
+	/**
+	 * Writes env.sh (indexer limits) and the 'enabled' flag read by runner.sh.
+	 *
+	 * @return void
+	 */
+	private function sync_runtime_files(): void {
+		if ( ! $this->ensure_dirs() ) {
+			return;
+		}
+		$s = $this->settings();
+		file_put_contents( $this->data_dir() . '/env.sh', 'export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1' . "\nexport MLGP_FACES_THREADS=" . (int) $s['threads'] . "\nexport MLGP_FACES_MAXLOAD=" . (float) $s['max_load'] . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$flag = $this->data_dir() . '/enabled';
+		if ( ! empty( $s['enabled'] ) ) {
+			file_put_contents( $flag, '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		} elseif ( is_file( $flag ) ) {
+			@unlink( $flag ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		}
 	}
 
 	/**
@@ -367,6 +427,9 @@ final class Faces {
 		$e = $this->engine();
 		$this->ensure_dirs();
 		@unlink( $e['data'] . '/setup.fail' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( $this->queue_mode() ) {
+			return false !== file_put_contents( $e['data'] . '/cmd.setup', '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
 		return $this->spawn( 'nohup nice -n 19 bash ' . escapeshellarg( $e['setup'] ) . ' ' . escapeshellarg( $e['data'] ) . ' >/dev/null 2>&1' );
 	}
 
@@ -386,6 +449,10 @@ final class Faces {
 		}
 		if ( 0 === $this->write_manifest() ) {
 			return false;
+		}
+		$this->sync_runtime_files();
+		if ( $this->queue_mode() ) {
+			return false !== file_put_contents( $e['data'] . '/cmd.index', '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		}
 		$env = 'MLGP_FACES_THREADS=' . (int) $s['threads'] . ' MLGP_FACES_MAXLOAD=' . (float) $s['max_load'];
 		$cmd = $env . ' nohup nice -n 19 ' . ( $this->has_ionice() ? 'ionice -c3 ' : '' ) . escapeshellarg( $e['python'] ) . ' ' . escapeshellarg( $e['script'] ) . ' index --data ' . escapeshellarg( $e['data'] ) . ' >> ' . escapeshellarg( $e['data'] . '/index.log' ) . ' 2>&1';
@@ -408,6 +475,9 @@ final class Faces {
 	 */
 	public function cron_autoindex(): void {
 		$this->purge_tmp();
+		if ( $this->queue_mode() ) {
+			$this->sync_runtime_files(); // garante 'enabled'/env.sh tambem apos atualizar de versao anterior.
+		}
 		$s = $this->settings();
 		if ( empty( $s['auto_index'] ) || is_file( $this->data_dir() . '/admin.halt' ) || ! $this->engine_ready() || $this->index_running() ) {
 			return;
@@ -572,6 +642,9 @@ final class Faces {
 		$setting  = is_file( $data . '/setup.running' ) && ( time() - (int) filemtime( $data . '/setup.running' ) < 1800 );
 		return [
 			'exec'     => $this->exec_available(),
+			'queue'    => $this->queue_mode(),
+			'runner_ok' => $this->runner_ok(),
+			'cron'     => $this->cron_line(),
 			'ready'    => $this->engine_ready(),
 			'preparing' => $setting,
 			'setup_failed' => is_file( $data . '/setup.fail' ),
@@ -601,9 +674,6 @@ final class Faces {
 
 	public function ajax_admin_setup(): void {
 		$this->admin_guard();
-		if ( ! $this->exec_available() ) {
-			wp_send_json_error( [ 'message' => __( 'Este servidor nao permite executar o motor pelo PHP (proc_open desativado). Peca ao administrador do servidor para liberar.', 'ml-gallery-pro' ) ] );
-		}
 		$ok = $this->start_setup();
 		wp_send_json_success( [ 'message' => $ok ? __( 'Preparando o motor em segundo plano (alguns minutos).', 'ml-gallery-pro' ) : __( 'Falha ao iniciar a preparacao.', 'ml-gallery-pro' ) ] );
 	}
@@ -662,6 +732,7 @@ final class Faces {
 			wp_send_json_error( [ 'message' => __( 'Ativacao recusada: a pasta de dados faciais esta acessivel pela internet. Configure o servidor para bloquear a pasta ou mova-a para fora da pasta publica.', 'ml-gallery-pro' ) ] );
 		}
 		update_option( self::OPTION, $new, false );
+		$this->sync_runtime_files();
 		if ( $this->exec_available() && is_dir( $this->data_dir() ) && is_file( $this->data_dir() . '/manifest.json' ) ) {
 			$this->write_manifest();
 		}
@@ -769,7 +840,7 @@ final class Faces {
 	public function ajax_search(): void {
 		// Sem nonce de proposito: endpoint publico sem efeito de estado e a pagina pode estar em cache (nonce expiraria). A protecao e o limite por visitante + aceite.
 		$s = $this->settings();
-		if ( empty( $s['enabled'] ) || '' === $this->valid_contact() || ! $this->engine_ready() || ! $this->exec_available() ) {
+		if ( empty( $s['enabled'] ) || '' === $this->valid_contact() || ! $this->engine_ready() || ( $this->queue_mode() && ! $this->runner_ok() ) ) {
 			wp_send_json_error( [ 'message' => __( 'Busca indisponível no momento.', 'ml-gallery-pro' ) ], 503 );
 		}
 		if ( empty( $_POST['consent'] ) ) {
@@ -799,16 +870,19 @@ final class Faces {
 			wp_send_json_error( [ 'message' => __( 'Muitas pessoas buscando agora. Tente novamente em instantes.', 'ml-gallery-pro' ) ], 503 );
 		}
 
-		$e   = $this->engine();
-		$out = $e['data'] . '/tmp/out-' . wp_generate_password( 12, false ) . '.json';
-		$cmd = 'exec nice -n 10 ' . escapeshellarg( $e['python'] ) . ' ' . escapeshellarg( $e['script'] ) . ' search --data ' . escapeshellarg( $e['data'] ) . ' --out ' . escapeshellarg( $out ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $files ) );
-		$ran = $this->run_with_timeout( $cmd, 45 );
+		$e = $this->engine();
+		if ( $this->queue_mode() ) {
+			$json = $this->search_via_queue( $files, 40 );
+		} else {
+			$out = $e['data'] . '/tmp/out-' . wp_generate_password( 12, false ) . '.json';
+			$cmd = 'exec nice -n 10 ' . escapeshellarg( $e['python'] ) . ' ' . escapeshellarg( $e['script'] ) . ' search --data ' . escapeshellarg( $e['data'] ) . ' --out ' . escapeshellarg( $out ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $files ) );
+			$ran = $this->run_with_timeout( $cmd, 45 );
+			$json = ( $ran && is_file( $out ) ) ? json_decode( (string) file_get_contents( $out ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			@unlink( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		}
 
 		$this->cleanup( $files );
 		$this->release_slot( $slot );
-
-		$json = ( $ran && is_file( $out ) ) ? json_decode( (string) file_get_contents( $out ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		@unlink( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 
 		if ( ! is_array( $json ) ) {
 			wp_send_json_error( [ 'message' => __( 'Não foi possível processar agora. Tente novamente.', 'ml-gallery-pro' ) ], 500 );
@@ -902,6 +976,38 @@ final class Faces {
 	private function release_slot( $fh ): void {
 		flock( $fh, LOCK_UN );
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+
+	/**
+	 * Sends the search to the resident engine (queue/*.req.json) and waits for the answer.
+	 *
+	 * @param string[] $files   Selfie paths.
+	 * @param int      $seconds Timeout.
+	 * @return array<string,mixed>|null
+	 */
+	private function search_via_queue( array $files, int $seconds ): ?array {
+		$dir = $this->data_dir() . '/queue';
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return null;
+		}
+		$id  = wp_generate_password( 16, false );
+		$tmp = $dir . '/' . $id . '.tmp';
+		$req = $dir . '/' . $id . '.req.json';
+		$res = $dir . '/' . $id . '.res.json';
+		file_put_contents( $tmp, wp_json_encode( [ 'files' => $files, 'floor' => 0.38, 'limit' => 400 ] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		rename( $tmp, $req ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+		$end = time() + $seconds;
+		while ( time() < $end ) {
+			if ( is_file( $res ) ) {
+				$json = json_decode( (string) file_get_contents( $res ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				@unlink( $res ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+				return is_array( $json ) ? $json : null;
+			}
+			usleep( 200000 );
+		}
+		@unlink( $req ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		@unlink( $res ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		return null;
 	}
 
 	/**
