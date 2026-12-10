@@ -83,8 +83,13 @@
 			if (!data.groups.length) { say('Não encontramos fotos parecidas. Sua selfie foi apagada. Tente outra, de frente e bem iluminada.'); msg.focus(); return; }
 			var total = data.groups.reduce(function (n, g) { return n + g.photos.length; }, 0);
 			say(total + ' possíveis fotos em ' + data.groups.length + (data.groups.length === 1 ? ' álbum.' : ' álbuns.') + ' Sua selfie foi apagada do servidor.');
+			var cnt = { alta: 0, boa: 0, possivel: 0 };
+			data.groups.forEach(function (g) { g.photos.forEach(function (p) { cnt[p.level] = (cnt[p.level] || 0) + 1; }); });
+			var sum = document.createElement('p'); sum.className = 'mlgp-fs__summary';
+			sum.textContent = 'Alta semelhança: ' + Math.round(100 * cnt.alta / total) + '% (' + cnt.alta + ') · Boa: ' + Math.round(100 * cnt.boa / total) + '% (' + cnt.boa + ') · Possível: ' + Math.round(100 * cnt.possivel / total) + '% (' + cnt.possivel + ')';
+			out.appendChild(sum);
 			var note = document.createElement('p'); note.className = 'mlgp-fs__note';
-			note.textContent = 'Resultados por semelhança, do mais parecido ao menos parecido. Pessoas parecidas podem aparecer: confira cada foto antes de considerar que é você.';
+			note.textContent = 'O percentual em cada foto é a semelhança com a sua selfie, não a certeza de que é você. Quanto maior, mais provável; quanto menor, maior a chance de erro, e pessoas parecidas podem aparecer. Confira cada foto antes de considerar que é você.';
 			out.appendChild(note);
 			data.groups.forEach(function (g) {
 				var sec = document.createElement('section'); sec.className = 'mlgp-fs__group';
@@ -97,9 +102,9 @@
 				function more() {
 					g.photos.slice(shown, shown + 12).forEach(function (p) {
 						var b = document.createElement('button'); b.type = 'button'; b.className = 'mlgp-fs__ph';
-						b.setAttribute('aria-label', 'Ampliar foto de ' + g.title + ' - ' + LABEL[p.level]);
+						b.setAttribute('aria-label', 'Ampliar foto de ' + g.title + ' - ' + LABEL[p.level] + ', ' + Math.round(p.score * 100) + '% de semelhança');
 						var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = p.thumb;
-						var t = document.createElement('span'); t.className = 'mlgp-fs__tag mlgp-fs__tag--' + p.level; t.textContent = LABEL[p.level];
+						var t = document.createElement('span'); t.className = 'mlgp-fs__tag mlgp-fs__tag--' + p.level; t.textContent = LABEL[p.level] + ' · ' + Math.round(p.score * 100) + '%';
 						b.appendChild(im); b.appendChild(t); b.addEventListener('click', function () { lightbox(p, g, b); }); grid.appendChild(b);
 					});
 					shown += 12;

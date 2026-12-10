@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.29.1
+Stable tag: 0.29.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.29.2 =
+* Busca por selfie: cada foto mostra o percentual de semelhança e o resultado traz o resumo de alta/boa/possível em %, com aviso claro de margem de erro.
 
 = 0.29.1 =
 * Busca por rosto agora funciona em hospedagens que bloqueiam a execução de processos pelo PHP (como o Hestia com open_basedir): o motor roda por um agendamento do servidor (engine/runner.sh, 1x por minuto) e a busca usa uma fila de arquivos. A pasta de dados passa a ficar na pasta temporária do usuário, fora do site. O painel mostra o comando exato do agendamento.

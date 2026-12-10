@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.29.2] - 2026-12-09
+
+### Changed
+- Face search results show per-photo similarity % and a summary by level with an error-margin notice.
+
 ## [0.29.1] - 2026-12-09
 
 ### Added
