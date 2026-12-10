@@ -177,3 +177,4 @@
 .mlgp-mb button.mlgp-mb__btn,.mlgp-mb .mlgp-fs__btn{min-height:46px!important;line-height:1.2!important;font-size:1em!important}
 .mlgp-mb .mlgp-fs__code{font-size:clamp(1.3em,7vw,1.9em)!important;white-space:nowrap}
 @media(max-width:600px){.mlgp-mb .mlgp-mb__box{text-align:center!important}.mlgp-mb--area .mlgp-mb__box{text-align:left!important}.mlgp-mb .mlgp-mb__actions{flex-direction:column;align-items:stretch}.mlgp-mb .mlgp-mb__go{width:100%;min-width:0}.mlgp-mb--area button.mlgp-mb__btn{width:100%!important}}
+.mlgp-mb .mlgp-mb__box p.mlgp-mb__beta{display:inline-block;margin:8px 0 0!important;padding:6px 12px;border-radius:8px;background:rgba(255,193,7,.16);border:1px solid #ffc107;font-size:.85em!important;line-height:1.3}
