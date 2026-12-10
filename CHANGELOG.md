@@ -10,6 +10,13 @@ with this file.
 
 ---
 
+## [0.32.0] - 2026-12-10
+
+### Adicionado
+- Desbloqueio pela propria pessoa com codigo (mostrado na tela e enviado por e-mail); bloqueio agora exige nome completo e e-mail.
+- "Perdi meu codigo": nome + e-mail iguais aos do bloqueio geram novo codigo enviado ao e-mail.
+- Codigo guardado so como hash; limite de tentativas por visitante.
+
 ## [0.31.0] - 2026-12-10
 
 ### Adicionado

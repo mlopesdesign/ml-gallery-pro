@@ -21,6 +21,7 @@ final class Faces {
 
 	/** Option com as fotos bloqueadas pelos proprios visitantes ('galeria:arquivo' => timestamp). */
 	const BLOCK_OPT = 'mlgp_faces_blocked';
+	const UNLOCK_OPT = 'mlgp_faces_unlock';
 
 	public const OPTION   = 'mlgp_faces_settings';
 	public const DIRNAME  = 'ml-gallery-faces';
@@ -51,6 +52,10 @@ final class Faces {
 		add_shortcode( 'mlgp_face_highlight', [ $this, 'render_highlight' ] );
 		add_action( 'wp_ajax_mlgp_face_block', [ $this, 'ajax_block' ] );
 		add_action( 'wp_ajax_nopriv_mlgp_face_block', [ $this, 'ajax_block' ] );
+		add_action( 'wp_ajax_mlgp_face_unblock', [ $this, 'ajax_unblock' ] );
+		add_action( 'wp_ajax_nopriv_mlgp_face_unblock', [ $this, 'ajax_unblock' ] );
+		add_action( 'wp_ajax_mlgp_face_resend', [ $this, 'ajax_resend' ] );
+		add_action( 'wp_ajax_nopriv_mlgp_face_resend', [ $this, 'ajax_resend' ] );
 		add_action( 'wp_ajax_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_ajax_nopriv_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_front_assets' ] );
@@ -837,7 +842,7 @@ final class Faces {
 					<p><?php esc_html_e( 'Procurando você nas fotos...', 'ml-gallery-pro' ); ?></p>
 				</div>
 			</div>
-			<p class="mlgp-fs__optout"><?php esc_html_e( 'Não quer ser encontrado(a)? Faça a busca com a sua selfie e, ao ver as fotos, bloqueie-as você mesmo(a).', 'ml-gallery-pro' ); ?></p>
+			<p class="mlgp-fs__optout"><?php esc_html_e( 'Não quer ser encontrado(a)? Faça a busca com a sua selfie e, ao ver as fotos, bloqueie-as você mesmo(a).', 'ml-gallery-pro' ); ?> <button type="button" class="mlgp-fs__unlock-link"><?php esc_html_e( 'Já bloqueou? Desbloqueie com o seu código.', 'ml-gallery-pro' ); ?></button></p>
 			<p class="mlgp-fs__msg" role="status"></p>
 			<div class="mlgp-fs__results"></div>
 		</div>
@@ -1029,6 +1034,14 @@ final class Faces {
 		if ( empty( $_POST['confirm'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			wp_send_json_error( [ 'message' => __( 'Confirme que é você nas fotos para bloquear.', 'ml-gallery-pro' ) ], 400 );
 		}
+		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! is_email( $email ) ) {
+			wp_send_json_error( [ 'message' => __( 'Informe um e-mail válido. Ele serve para você recuperar o código de desbloqueio.', 'ml-gallery-pro' ) ], 400 );
+		}
+		$name  = isset( $_POST['name'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['name'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( mb_strlen( $name ) < 3 ) {
+			wp_send_json_error( [ 'message' => __( 'Informe seu nome completo.', 'ml-gallery-pro' ) ], 400 );
+		}
 		$list  = '' !== $token ? get_transient( 'mlgp_fsb_' . $token ) : false;
 		if ( ! is_array( $list ) || ! $list ) {
 			wp_send_json_error( [ 'message' => __( 'Esta busca expirou. Faça uma nova busca para bloquear suas fotos.', 'ml-gallery-pro' ) ], 410 );
@@ -1039,7 +1052,125 @@ final class Faces {
 			$cur[ (string) $ref ] = time();
 		}
 		update_option( self::BLOCK_OPT, $cur, false );
-		wp_send_json_success( [ 'count' => count( $list ) ] );
+
+		// Codigo de desbloqueio: mostrado uma unica vez; so o hash fica guardado.
+		$alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+		$code     = '';
+		for ( $i = 0; $i < 8; $i++ ) {
+			$code .= $alphabet[ random_int( 0, strlen( $alphabet ) - 1 ) ];
+		}
+		$unlock                          = (array) get_option( self::UNLOCK_OPT, [] );
+		$unlock[ hash( 'sha256', $code ) ] = [ 'refs' => array_values( array_map( 'strval', $list ) ), 't' => time(), 'email' => $email, 'name' => $name ];
+		update_option( self::UNLOCK_OPT, $unlock, false );
+
+		$fmt  = substr( $code, 0, 4 ) . '-' . substr( $code, 4 );
+		$sent = $this->mail_codes( $email, [ $fmt => count( $list ) ] );
+		wp_send_json_success( [ 'count' => count( $list ), 'code' => $fmt, 'mailed' => $sent ] );
+	}
+
+	/**
+	 * Normaliza nome para comparar (sem acento, minusculas, espacos unicos).
+	 *
+	 * @param string $n Nome.
+	 * @return string
+	 */
+	private function norm_name( string $n ): string {
+		$n = remove_accents( $n );
+		$n = strtolower( preg_replace( '/\s+/', ' ', trim( $n ) ) );
+		return (string) $n;
+	}
+
+	/**
+	 * Envia por e-mail o(s) codigo(s) de desbloqueio.
+	 *
+	 * @param string          $email Destino.
+	 * @param array<string,int> $codes Codigo => numero de fotos.
+	 * @return bool
+	 */
+	private function mail_codes( string $email, array $codes ): bool {
+		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$body = "Você bloqueou suas fotos na busca por rosto de {$site}.\n\n";
+		foreach ( $codes as $c => $n ) {
+			$body .= "Código de desbloqueio: {$c} ({$n} " . ( 1 === $n ? 'foto' : 'fotos' ) . ")\n";
+		}
+		$body .= "\nPara desbloquear, abra a busca por rosto do site e use \"Já bloqueou? Desbloqueie com o seu código\".\nSe não foi você, ignore este e-mail.\n";
+		return (bool) wp_mail( $email, '[' . $site . '] Seu código de desbloqueio', $body );
+	}
+
+	/**
+	 * Perdeu o codigo: gera novo codigo para cada bloqueio daquele e-mail e envia.
+	 * Resposta sempre igual, para nao revelar quais e-mails existem.
+	 *
+	 * @return void
+	 */
+	public function ajax_resend(): void {
+		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ip  = (string) apply_filters( 'mlgp_faces_client_ip', $ip );
+		$key = 'mlgp_fsr_' . md5( $ip );
+		$n   = (int) get_transient( $key );
+		if ( $n >= 3 ) {
+			wp_send_json_error( [ 'message' => __( 'Muitas tentativas. Aguarde alguns minutos e tente de novo.', 'ml-gallery-pro' ) ], 429 );
+		}
+		set_transient( $key, $n + 1, 15 * MINUTE_IN_SECONDS );
+		$email = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$name = isset( $_POST['name'] ) ? $this->norm_name( sanitize_text_field( wp_unslash( $_POST['name'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! is_email( $email ) || strlen( $name ) < 3 ) {
+			wp_send_json_error( [ 'message' => __( 'Informe o nome e o e-mail usados no bloqueio.', 'ml-gallery-pro' ) ], 400 );
+		}
+		$unlock = (array) get_option( self::UNLOCK_OPT, [] );
+		$new    = [];
+		$codes  = [];
+		foreach ( $unlock as $h => $e ) {
+			if ( ! empty( $e['email'] ) && strtolower( (string) $e['email'] ) === $email && $this->norm_name( (string) ( $e['name'] ?? '' ) ) === $name ) {
+				$alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+				$code     = '';
+				for ( $i = 0; $i < 8; $i++ ) {
+					$code .= $alphabet[ random_int( 0, strlen( $alphabet ) - 1 ) ];
+				}
+				$new[ hash( 'sha256', $code ) ] = $e;
+				$codes[ substr( $code, 0, 4 ) . '-' . substr( $code, 4 ) ] = count( (array) $e['refs'] );
+				unset( $unlock[ $h ] );
+			}
+		}
+		if ( $codes ) {
+			update_option( self::UNLOCK_OPT, array_merge( $unlock, $new ), false );
+			$this->mail_codes( $email, $codes );
+		}
+		wp_send_json_success( [ 'message' => __( 'Se nome e e-mail conferirem com um bloqueio, enviamos o código para esse e-mail.', 'ml-gallery-pro' ) ] );
+	}
+
+	/**
+	 * Desbloqueio feito pela propria pessoa com o codigo recebido ao bloquear.
+	 * Limite de tentativas por visitante para impedir adivinhacao.
+	 *
+	 * @return void
+	 */
+	public function ajax_unblock(): void {
+		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ip  = (string) apply_filters( 'mlgp_faces_client_ip', $ip );
+		$key = 'mlgp_fsu_' . md5( $ip );
+		$n   = (int) get_transient( $key );
+		if ( $n >= 8 ) {
+			wp_send_json_error( [ 'message' => __( 'Muitas tentativas. Aguarde alguns minutos e tente de novo.', 'ml-gallery-pro' ) ], 429 );
+		}
+		set_transient( $key, $n + 1, 15 * MINUTE_IN_SECONDS );
+
+		$code = isset( $_POST['code'] ) ? strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['code'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$unlock = (array) get_option( self::UNLOCK_OPT, [] );
+		$h      = hash( 'sha256', $code );
+		if ( 8 !== strlen( $code ) || empty( $unlock[ $h ]['refs'] ) ) {
+			wp_send_json_error( [ 'message' => __( 'Código não encontrado. Confira e tente de novo.', 'ml-gallery-pro' ) ], 404 );
+		}
+		$cur = (array) get_option( self::BLOCK_OPT, [] );
+		foreach ( (array) $unlock[ $h ]['refs'] as $ref ) {
+			unset( $cur[ (string) $ref ] );
+		}
+		update_option( self::BLOCK_OPT, $cur, false );
+		$count = count( (array) $unlock[ $h ]['refs'] );
+		unset( $unlock[ $h ] );
+		update_option( self::UNLOCK_OPT, $unlock, false );
+		delete_transient( $key );
+		wp_send_json_success( [ 'count' => $count ] );
 	}
 
 	/**
