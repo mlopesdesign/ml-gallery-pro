@@ -65,7 +65,9 @@
 			dropShot(); blobs = [blob]; shot.src = URL.createObjectURL(blob);
 			shot.parentNode.classList.toggle('is-mirror', !!mirror);
 			show('review'); say('');
-			shot.parentNode.focus();
+			shot.parentNode.focus({ preventScroll: true });
+			// celular: leva a foto + caixa de concordancia para a tela
+			try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e1) { form.scrollIntoView(); }
 		}
 
 		function openCam() {
@@ -215,7 +217,14 @@
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
 			if (!blobs.length) { show('intro'); say('Tire uma selfie para continuar.', true); msg.focus(); return; }
-			if (!form.consent.checked) { say('Marque a concordância para continuar.', true); msg.focus(); return; }
+			if (!form.consent.checked) {
+				var lbl = form.consent.parentNode;
+				say('Marque a caixa de concordância para continuar.', true);
+				lbl.classList.remove('is-error'); void lbl.offsetWidth; lbl.classList.add('is-error');
+				try { lbl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) { lbl.scrollIntoView(); }
+				form.consent.focus({ preventScroll: true });
+				return;
+			}
 			var fd = new FormData();
 			fd.append('action', 'mlgp_face_search'); fd.append('consent', '1');
 			blobs.forEach(function (b, i) { fd.append('selfie[]', b, 'selfie' + i + '.jpg'); });
@@ -223,7 +232,7 @@
 			fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: fd })
 				.then(function (r) { return r.json(); })
 				.then(function (r) {
-					dropShot(); form.consent.checked = false; show('intro');
+					dropShot(); form.consent.checked = false; form.consent.parentNode.classList.remove('is-error'); show('intro');
 					if (r && r.success) { render(r.data); } else { say((r && r.data && r.data.message) || 'Erro na busca.', true); msg.focus(); }
 				})
 				.catch(function () { show('review'); say('Falha de conexão. Tente novamente.', true); msg.focus(); })

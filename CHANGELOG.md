@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.2] - 2026-12-10
+
+### Fixed
+- Busca por selfie no celular: concordancia destacada (caixa 26 px, borda, verde ao marcar, erro vermelho com shake e scroll); foto+form rolam para a tela ao abrir a revisao. Layout mobile: card alinhado ao titulo (sem padding duplicado), espacos verticais padronizados, mensagem vazia oculta.
+
 ## [0.35.1] - 2026-12-10
 
 ### Fixed

@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.1
+Stable tag: 0.35.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.2 =
+* Corrigido: busca por selfie no celular. A caixa de concordancia agora e grande, destacada e a tela rola ate ela; se nao marcada, ela balanca em vermelho e recebe foco. Layout mobile sem margens duplas (card na largura da pagina), espacamentos acertados e sem bloco vazio.
 
 = 0.35.1 =
 * Corrigido (critico): o filtro login_url do cadastro/login nativo chamava a si mesmo em recursao infinita, deixando as paginas do admin com ~20 s de atraso e causando o 'erro critico' intermitente. A URL de login nativa agora e obtida sem passar pelo proprio filtro.
