@@ -328,10 +328,14 @@ final class Faces {
 		}
 		$this->ensure_dirs();
 		file_put_contents( $this->data_dir() . '/manifest.json', wp_json_encode( $list ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		if ( $list ) {
-			$this->purge_orphans( array_map( static function ( $g ) {
-				return $g['id'];
-			}, $list ) );
+		// Apaga vetores so de galerias excluidas ou que nao existem mais (nunca por falha momentanea de pasta).
+		$exist = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$tables['galleries']}" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ex    = $this->exclusions();
+		$keep  = array_values( array_filter( $exist, static function ( $id ) use ( $ex ) {
+			return ! isset( $ex['galleries'][ $id ] );
+		} ) );
+		if ( $exist ) {
+			$this->purge_orphans( $keep );
 		}
 		return count( $list );
 	}
@@ -765,7 +769,7 @@ final class Faces {
 	public function ajax_search(): void {
 		// Sem nonce de proposito: endpoint publico sem efeito de estado e a pagina pode estar em cache (nonce expiraria). A protecao e o limite por visitante + aceite.
 		$s = $this->settings();
-		if ( empty( $s['enabled'] ) || ! $this->engine_ready() || ! $this->exec_available() ) {
+		if ( empty( $s['enabled'] ) || '' === $this->valid_contact() || ! $this->engine_ready() || ! $this->exec_available() ) {
 			wp_send_json_error( [ 'message' => __( 'Busca indisponível no momento.', 'ml-gallery-pro' ) ], 503 );
 		}
 		if ( empty( $_POST['consent'] ) ) {
