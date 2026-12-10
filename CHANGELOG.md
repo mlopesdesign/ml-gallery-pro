@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.34.1] - 2026-12-10
+
+### Corrigido
+- Destaque da home no celular: icone, textos e botao centralizados e simetricos.
+
 ## [0.34.0] - 2026-12-10
 
 ### Corrigido

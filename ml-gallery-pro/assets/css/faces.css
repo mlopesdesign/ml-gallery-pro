@@ -121,7 +121,7 @@
 .mlgp-hl__art i:nth-of-type(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
 @keyframes mlgp-hl-scan{0%,100%{top:18%}50%{top:78%}}
 @media(prefers-reduced-motion:reduce){.mlgp-hl__art em{animation:none;top:50%}}
-@media(max-width:720px){.mlgp-hl__box{grid-template-columns:1fr;text-align:left}.mlgp-hl__art{width:150px;order:-1;margin:0}.mlgp-hl a.mlgp-hl__cta{width:100%}}
+@media(max-width:720px){.mlgp-hl__box{grid-template-columns:1fr;text-align:center!important}.mlgp-hl__copy,.mlgp-hl .mlgp-hl__title,.mlgp-hl .mlgp-hl__lead,.mlgp-hl .mlgp-hl__note{text-align:center!important}.mlgp-hl .mlgp-hl__lead{margin-left:auto!important;margin-right:auto!important}.mlgp-hl__row{flex-direction:column;justify-content:center;align-items:stretch;gap:14px}.mlgp-hl__art{width:150px;order:-1;margin:0 auto}.mlgp-hl a.mlgp-hl__cta{width:100%}}
 
 /* Bloqueio feito pela propria pessoa */
 .mlgp-fs__block{margin:18px 0;padding:20px 22px;border-radius:18px;background:#0b0b0c;color:#fff;border:1px solid rgba(215,25,32,.55)}
