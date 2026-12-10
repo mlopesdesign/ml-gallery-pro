@@ -67,6 +67,8 @@ final class Faces {
 		if ( is_admin() ) {
 			add_action( 'admin_menu', [ $this, 'register_menu' ], 30 );
 			add_action( 'admin_enqueue_scripts', [ $this, 'admin_assets' ] );
+			add_action( 'admin_post_mlgp_faces_export', [ $this, 'handle_export' ] );
+			add_action( 'admin_post_mlgp_faces_import', [ $this, 'handle_import' ] );
 			foreach ( [ 'status', 'setup', 'start', 'stop', 'pause', 'save' ] as $action ) {
 				add_action( 'wp_ajax_mlgp_faces_' . $action, [ $this, 'ajax_admin_' . $action ] );
 			}
@@ -597,6 +599,27 @@ final class Faces {
 				<p class="description" id="mlgp-faces-msg"></p>
 			</div>
 
+			<div class="mlgp-faces-card" id="mlgp-faces-io">
+				<h2><?php esc_html_e( 'Indexar no seu computador', 'ml-gallery-pro' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'O servidor não precisa indexar: gere a lista de álbuns e fotos, indexe no seu computador e importe o resultado. A busca por selfie continua rodando aqui, com baixa prioridade.', 'ml-gallery-pro' ); ?></p>
+				<?php
+				// phpcs:disable WordPress.Security.NonceVerification.Recommended
+				if ( isset( $_GET['mlgp_imp'] ) ) {
+					$imp = sanitize_text_field( wp_unslash( $_GET['mlgp_imp'] ) );
+					echo '<div class="notice notice-info inline"><p>' . esc_html( rawurldecode( $imp ) ) . '</p></div>';
+				}
+				// phpcs:enable
+				?>
+				<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mlgp_faces_export' ), 'mlgp_faces_export' ) ); ?>"><?php esc_html_e( 'Baixar galerias.json', 'ml-gallery-pro' ); ?></a></p>
+				<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="mlgp_faces_import">
+					<?php wp_nonce_field( 'mlgp_faces_import', 'mlgp_imp_nonce' ); ?>
+					<p><input type="file" name="mlgp_index_zip" accept=".zip"> <span class="description"><?php echo esc_html( sprintf( /* translators: %s size */ __( 'Limite de envio: %s. Para arquivos maiores, coloque o .zip na pasta "import" do diretório de dados e envie sem escolher arquivo.', 'ml-gallery-pro' ), size_format( wp_max_upload_size() ) ) ); ?></span></p>
+					<p><label><input type="checkbox" name="mlgp_replace" value="1"> <?php esc_html_e( 'Apagar o índice antigo antes de importar (recomendado na primeira importação)', 'ml-gallery-pro' ); ?></label></p>
+					<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Importar índice (.zip)', 'ml-gallery-pro' ); ?></button></p>
+				</form>
+			</div>
+
 			<form class="mlgp-faces-card" id="mlgp-faces-form">
 				<h2><?php esc_html_e( 'Configuracoes', 'ml-gallery-pro' ); ?></h2>
 				<table class="form-table" role="presentation">
@@ -617,6 +640,238 @@ final class Faces {
 			</form>
 		</div>
 		<?php
+	}
+
+	/* ---------------------------------------------------------------- export / import do indice */
+
+	/**
+	 * Envia galerias.json: cada galeria publicada e os nomes de arquivo que a busca usa.
+	 *
+	 * @return void
+	 */
+	public function handle_export(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sem permissao.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( 'mlgp_faces_export' );
+		global $wpdb;
+		$tables = Installer::get_tables();
+		$ids    = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$tables['galleries']} WHERE status IN ('publish','published') ORDER BY id" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="galerias.json"' );
+		echo '{"gerado_em":' . wp_json_encode( gmdate( 'c' ) ) . ',"galerias":['; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$first = true;
+		foreach ( $ids as $gid ) {
+			if ( $this->is_gallery_excluded( $gid ) ) {
+				continue;
+			}
+			$g     = $wpdb->get_row( $wpdb->prepare( "SELECT id, title, slug FROM {$tables['galleries']} WHERE id = %d", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$items = $wpdb->get_results( $wpdb->prepare( "SELECT original_name, file_name, large_path, file_path FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1 ORDER BY sort_order, id", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$fotos = [];
+			foreach ( (array) $items as $it ) {
+				$src     = '' !== (string) $it->large_path ? (string) $it->large_path : (string) $it->file_path;
+				$fotos[] = [
+					'arquivo'  => strtolower( basename( $src ) ),
+					'original' => (string) $it->original_name,
+					'nome'     => (string) $it->file_name,
+				];
+			}
+			echo ( $first ? '' : ',' ) . wp_json_encode( [ 'id' => (int) $gid, 'titulo' => (string) ( $g->title ?? '' ), 'slug' => (string) ( $g->slug ?? '' ), 'fotos' => $fotos ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$first = false;
+		}
+		echo ']}';
+		exit;
+	}
+
+	/**
+	 * Valida o cabecalho de um .npy dentro de um .npz (sem pickle).
+	 *
+	 * @param string $head Primeiros bytes do arquivo .npy.
+	 * @return array{descr:string,shape:int[]}|null
+	 */
+	private function npy_header( string $head ): ?array {
+		if ( strlen( $head ) < 12 || "\x93NUMPY" !== substr( $head, 0, 6 ) ) {
+			return null;
+		}
+		$major = ord( $head[6] );
+		if ( 1 === $major ) {
+			$len = unpack( 'v', substr( $head, 8, 2 ) )[1];
+			$off = 10;
+		} elseif ( 2 === $major || 3 === $major ) {
+			$len = unpack( 'V', substr( $head, 8, 4 ) )[1];
+			$off = 12;
+		} else {
+			return null;
+		}
+		$txt = substr( $head, $off, $len );
+		if ( strlen( $txt ) < $len || ! preg_match( "/'descr':\s*'([^']+)'/", $txt, $d ) || ! preg_match( "/'fortran_order':\s*False/", $txt ) || ! preg_match( "/'shape':\s*\(([0-9,\s]*)\)/", $txt, $sh ) ) {
+			return null;
+		}
+		$shape = array_values( array_filter( array_map( 'trim', explode( ',', $sh[1] ) ), 'strlen' ) );
+		return [ 'descr' => $d[1], 'shape' => array_map( 'intval', $shape ) ];
+	}
+
+	/**
+	 * Confere um <id>.npz: entradas e/r/a/p, tipos e formatos esperados.
+	 *
+	 * @param string $file Caminho do .npz.
+	 * @return bool
+	 */
+	private function npz_ok( string $file ): bool {
+		$z = new \ZipArchive();
+		if ( true !== $z->open( $file ) ) {
+			return false;
+		}
+		$ok  = true;
+		$n   = null;
+		foreach ( [ 'e', 'r', 'a', 'p' ] as $k ) {
+			$st = $z->statName( $k . '.npy' );
+			if ( ! $st || $st['size'] > 200 * 1024 * 1024 ) {
+				$ok = false;
+				break;
+			}
+			$h = $this->npy_header( (string) $z->getFromName( $k . '.npy', 512 ) );
+			if ( ! $h ) {
+				$ok = false;
+				break;
+			}
+			if ( 'e' === $k ) {
+				$ok = '<f2' === $h['descr'] && 2 === count( $h['shape'] ) && 128 === $h['shape'][1];
+				$n  = $h['shape'][0] ?? null;
+			} elseif ( 'r' === $k ) {
+				$ok = '<f4' === $h['descr'] && 2 === count( $h['shape'] ) && 15 === $h['shape'][1] && ( $h['shape'][0] ?? -1 ) === $n;
+			} elseif ( 'a' === $k ) {
+				$ok = 0 === strpos( $h['descr'], '<U' ) && 1 === count( $h['shape'] ) && ( $h['shape'][0] ?? -1 ) === $n;
+			} else {
+				$ok = 0 === strpos( $h['descr'], '<U' ) && 1 === count( $h['shape'] );
+			}
+			if ( ! $ok ) {
+				break;
+			}
+		}
+		$z->close();
+		return $ok;
+	}
+
+	/**
+	 * Importa um .zip com idx/<id>.npz gerado no computador.
+	 *
+	 * @return void
+	 */
+	public function handle_import(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sem permissao.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( 'mlgp_faces_import', 'mlgp_imp_nonce' );
+		$back = admin_url( 'admin.php?page=mlgp-faces' );
+		$go   = static function ( string $msg ) use ( $back ): void {
+			wp_safe_redirect( add_query_arg( 'mlgp_imp', rawurlencode( $msg ), $back ) . '#mlgp-faces-io' );
+			exit;
+		};
+		if ( ! class_exists( '\ZipArchive' ) ) {
+			$go( __( 'ZipArchive não está disponível neste servidor.', 'ml-gallery-pro' ) );
+		}
+		if ( ! $this->ensure_dirs() ) {
+			$go( __( 'Não foi possível preparar a pasta de dados.', 'ml-gallery-pro' ) );
+		}
+		$dir  = $this->data_dir();
+		$zipf = '';
+		$from = '';
+		if ( ! empty( $_FILES['mlgp_index_zip']['tmp_name'] ) && is_uploaded_file( $_FILES['mlgp_index_zip']['tmp_name'] ) && UPLOAD_ERR_OK === (int) $_FILES['mlgp_index_zip']['error'] ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$zipf = $_FILES['mlgp_index_zip']['tmp_name']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		} else {
+			$cand = glob( $dir . '/import/*.zip' );
+			if ( $cand ) {
+				usort( $cand, static function ( $a, $b ) {
+					return filemtime( $b ) <=> filemtime( $a );
+				} );
+				$zipf = $cand[0];
+				$from = 'folder';
+			}
+		}
+		if ( '' === $zipf ) {
+			$go( __( 'Nenhum arquivo .zip enviado nem encontrado na pasta import.', 'ml-gallery-pro' ) );
+		}
+		$z = new \ZipArchive();
+		if ( true !== $z->open( $zipf ) ) {
+			$go( __( 'Não foi possível abrir o .zip.', 'ml-gallery-pro' ) );
+		}
+		$tmp = $dir . '/tmp/imp-' . wp_generate_password( 8, false );
+		wp_mkdir_p( $tmp );
+		$tmp_ok   = 0;
+		$bad      = 0;
+		$total    = 0;
+		$ex       = $this->exclusions();
+		$accepted = [];
+		for ( $i = 0; $i < $z->numFiles; $i++ ) {
+			$st = $z->statIndex( $i );
+			if ( ! $st || '/' === substr( $st['name'], -1 ) ) {
+				continue;
+			}
+			$base = basename( str_replace( '\\', '/', $st['name'] ) );
+			if ( ! preg_match( '/^(\d{1,12})\.npz$/', $base, $m ) ) {
+				++$bad;
+				continue;
+			}
+			$total += (int) $st['size'];
+			if ( $st['size'] > 200 * 1024 * 1024 || $total > 2 * 1024 * 1024 * 1024 || isset( $ex['galleries'][ (int) $m[1] ] ) ) {
+				++$bad;
+				continue;
+			}
+			$dest = $tmp . '/' . $m[1] . '.npz';
+			$in   = $z->getStream( $st['name'] );
+			$out  = $in ? fopen( $dest, 'wb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( ! $in || ! $out ) {
+				++$bad;
+				continue;
+			}
+			stream_copy_to_stream( $in, $out );
+			fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( $this->npz_ok( $dest ) ) {
+				$accepted[ (int) $m[1] ] = $dest;
+			} else {
+				@unlink( $dest ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+				++$bad;
+			}
+		}
+		$z->close();
+		if ( ! $accepted ) {
+			$this->rm_tree( $tmp );
+			$go( __( 'Nenhum índice válido no .zip (esperado: <id>.npz com e, r, a, p).', 'ml-gallery-pro' ) );
+		}
+		if ( ! empty( $_POST['mlgp_replace'] ) ) {
+			foreach ( (array) glob( $dir . '/idx/*.npz' ) as $old ) {
+				@unlink( $old ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+			}
+		}
+		foreach ( $accepted as $id => $file ) {
+			if ( rename( $file, $dir . '/idx/' . $id . '.npz' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+				++$tmp_ok;
+			}
+		}
+		$this->rm_tree( $tmp );
+		if ( 'folder' === $from ) {
+			@unlink( $zipf ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+		$go( sprintf( /* translators: 1 imported 2 rejected */ __( 'Importados %1$d álbuns. Rejeitados: %2$d.', 'ml-gallery-pro' ), $tmp_ok, $bad ) );
+	}
+
+	/**
+	 * Remove uma pasta temporaria (so dentro da pasta de dados).
+	 *
+	 * @param string $path Pasta.
+	 * @return void
+	 */
+	private function rm_tree( string $path ): void {
+		if ( 0 !== strpos( wp_normalize_path( $path ), wp_normalize_path( $this->data_dir() ) . '/tmp/imp-' ) ) {
+			return;
+		}
+		foreach ( (array) glob( $path . '/*' ) as $f ) {
+			@unlink( $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+		@rmdir( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 	}
 
 	/**
