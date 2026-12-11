@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.35.7] - 2026-12-10
+
+### Changed
+- `assets/css/faces-login.css` (novo) + `Members::login_assets()`: visual premium do wp-login (login, cadastro, senha) escopo `body.login`; logo do site, `login_headerurl`/`login_headertext`.
+- Textos de aceite usam `get_bloginfo('name')` em vez de nome fixo.
+
 ## [0.35.6] - 2026-12-10
 
 ### Fixed
