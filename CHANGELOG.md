@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.9] - 2026-12-10
+
+### Corrigido
+- E-mail de criar senha perdido quando o SMTP recusa temporariamente (421 4.3.0): reenvio imediato (2x) e por cron (2/5/10/20 min) para contas pendentes; aviso no pop-up.
+
 ## [0.35.8] - 2026-12-10
 
 ### Added
