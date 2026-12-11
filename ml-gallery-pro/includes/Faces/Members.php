@@ -51,6 +51,9 @@ final class Members {
 		add_filter( 'registration_redirect', [ $this, 'registration_redirect' ] );
 		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
 		add_action( 'delete_user', [ $this, 'user_deleted' ] );
+		// 0.35.9: SMTP recusa de forma temporaria (ex.: 421 4.3.0) -> o cadastro nao pode ficar sem e-mail.
+		add_action( 'wp_mail_failed', [ $this, 'mail_failed' ] );
+		add_action( 'mlgp_resend_activation', [ $this, 'resend_activation' ], 10, 1 );
 		foreach ( [ 'login', 'register', 'lost' ] as $a ) {
 			add_action( 'wp_ajax_nopriv_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
 			add_action( 'wp_ajax_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
@@ -404,9 +407,24 @@ final class Members {
 		$login = isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ? sanitize_user( wp_unslash( $_POST['user_login'] ), true ) : '';
 		$mail  = isset( $_POST['user_email'] ) && is_string( $_POST['user_email'] ) ? sanitize_email( wp_unslash( $_POST['user_email'] ) ) : '';
 		// phpcs:enable
-		$r = register_new_user( $login, $mail );
+		$this->mail_failed_flag = false;
+		$r                      = register_new_user( $login, $mail );
 		if ( is_wp_error( $r ) ) {
 			wp_send_json_error( [ 'message' => $this->err_text( $r ) ] );
+		}
+		// Se o SMTP recusou o envio, tenta de novo na hora (ate 2x); persistindo, o cron reenvia (mail_failed).
+		for ( $i = 0; $i < 2 && $this->mail_failed_flag; $i++ ) {
+			sleep( 2 );
+			$this->mail_failed_flag = false;
+			wp_new_user_notification( (int) $r, null, 'user' );
+		}
+		if ( $this->mail_failed_flag ) {
+			wp_send_json_success(
+				[
+					/* translators: %s: e-mail */
+					'message' => sprintf( __( 'Cadastro feito. O envio do e-mail para %s está demorando; vamos tentar de novo automaticamente nos próximos minutos. Olhe também o spam.', 'ml-gallery-pro' ), $mail ),
+				]
+			);
 		}
 		wp_send_json_success(
 			[
@@ -414,6 +432,50 @@ final class Members {
 				'message' => sprintf( __( 'Enviamos um e-mail para %s com o link para criar sua senha e ativar a conta. Se não chegar em alguns minutos, olhe o spam.', 'ml-gallery-pro' ), $mail ),
 			]
 		);
+	}
+
+	/** @var bool Houve falha de envio (wp_mail_failed) na requisicao atual. */
+	private $mail_failed_flag = false;
+
+	/**
+	 * Falha de envio: se o destinatario e uma conta pendente, agenda reenvio (ate 4 tentativas, a cada 2/5/10/20 min).
+	 *
+	 * @param \WP_Error $err Erro do wp_mail.
+	 * @return void
+	 */
+	public function mail_failed( $err ): void {
+		$this->mail_failed_flag = true;
+		if ( ! $err instanceof \WP_Error ) {
+			return;
+		}
+		$data = $err->get_error_data();
+		$to   = is_array( $data ) && ! empty( $data['to'] ) ? $data['to'] : [];
+		foreach ( (array) $to as $addr ) {
+			$u = get_user_by( 'email', is_string( $addr ) ? $addr : '' );
+			if ( ! $u || '1' !== (string) get_user_meta( $u->ID, 'mlgp_pending', true ) ) {
+				continue;
+			}
+			$try = (int) get_user_meta( $u->ID, 'mlgp_mail_try', true );
+			if ( $try >= 4 || wp_next_scheduled( 'mlgp_resend_activation', [ $u->ID ] ) ) {
+				continue;
+			}
+			$wait = [ 120, 300, 600, 1200 ][ $try ];
+			update_user_meta( $u->ID, 'mlgp_mail_try', $try + 1 );
+			wp_schedule_single_event( time() + $wait, 'mlgp_resend_activation', [ (int) $u->ID ] );
+		}
+	}
+
+	/**
+	 * Reenvia o e-mail de criar senha para conta ainda pendente.
+	 *
+	 * @param int $uid Usuario.
+	 * @return void
+	 */
+	public function resend_activation( $uid ): void {
+		$uid = (int) $uid;
+		if ( $uid && get_userdata( $uid ) && '1' === (string) get_user_meta( $uid, 'mlgp_pending', true ) ) {
+			wp_new_user_notification( $uid, null, 'user' );
+		}
 	}
 
 	/**

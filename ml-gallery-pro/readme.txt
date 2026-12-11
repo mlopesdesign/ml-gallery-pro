@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.8
+Stable tag: 0.35.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.9 =
+* Corrigido (critico): quando o servidor SMTP recusa o envio de forma temporaria (ex.: erro 421 4.3.0 da Locaweb), o e-mail de criar senha do cadastro se perdia. Agora o cadastro tenta de novo na hora (2x) e, se persistir, reenvia automaticamente (2, 5, 10 e 20 min). O pop-up avisa a pessoa quando o envio esta demorando.
 
 = 0.35.8 =
 * Novo: entrar, criar conta e esqueci a senha abrem num pop-up pequeno em cima da pagina da busca (AJAX), sem sair da pagina; aviso claro de que a senha e criada pelo link enviado por e-mail.
