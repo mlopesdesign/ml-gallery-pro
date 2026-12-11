@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.9
+Stable tag: 0.35.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.10 =
+* Cadastro pelo pop-up agora pede a senha (minimo 8 caracteres) e a conta ja nasce ativa e logada, sem e-mail de confirmacao (o SMTP do host estava recusando envios).
 
 = 0.35.9 =
 * Corrigido (critico): quando o servidor SMTP recusa o envio de forma temporaria (ex.: erro 421 4.3.0 da Locaweb), o e-mail de criar senha do cadastro se perdia. Agora o cadastro tenta de novo na hora (2x) e, se persistir, reenvia automaticamente (2, 5, 10 e 20 min). O pop-up avisa a pessoa quando o envio esta demorando.
