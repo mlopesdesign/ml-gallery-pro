@@ -41,6 +41,8 @@ final class Members {
 		add_filter( 'registration_errors', [ $this, 'register_validate' ], 10, 3 );
 		add_action( 'user_register', [ $this, 'register_save' ], 10, 1 );
 		add_action( 'login_enqueue_scripts', [ $this, 'login_assets' ] );
+		add_filter( 'login_headerurl', [ $this, 'login_header_url' ] );
+		add_filter( 'login_headertext', [ $this, 'login_header_text' ] );
 		add_action( 'after_password_reset', [ $this, 'activated' ], 10, 1 );
 		add_filter( 'login_redirect', [ $this, 'login_redirect' ], 10, 3 );
 		add_filter( 'wp_new_user_notification_email', [ $this, 'mail_links' ], 20 );
@@ -331,7 +333,7 @@ final class Members {
 					<input type="hidden" name="action" value="mlgp_member_prefs">
 					<input type="hidden" name="mlgp_back" value="<?php echo esc_url( $back ); ?>">
 					<?php wp_nonce_field( 'mlgp_member_pref', 'mlgp_nonce' ); ?>
-					<label class="mlgp-mb__chk"><input type="checkbox" name="comms" value="1" <?php checked( $comms ); ?>><span><?php esc_html_e( 'Receber mensagens de aniversário e convites do Cacique de Ramos por e-mail.', 'ml-gallery-pro' ); ?></span></label>
+					<label class="mlgp-mb__chk"><input type="checkbox" name="comms" value="1" <?php checked( $comms ); ?>><span><?php /* translators: %s: nome do site */ echo esc_html( sprintf( __( 'Receber mensagens de aniversário e convites de %s por e-mail.', 'ml-gallery-pro' ), get_bloginfo( 'name' ) ) ); ?></span></label>
 					<button type="submit" class="mlgp-fs__btn mlgp-mb__btn"><?php esc_html_e( 'Salvar', 'ml-gallery-pro' ); ?></button>
 				</form>
 				<p class="mlgp-mb__small"><a href="<?php echo esc_url( $this->logout_url( $back ) ); ?>"><?php esc_html_e( 'Sair', 'ml-gallery-pro' ); ?></a> · <?php esc_html_e( 'Para excluir seus dados, peça pela página de contato do site.', 'ml-gallery-pro' ); ?></p>
@@ -375,14 +377,40 @@ final class Members {
 	 * @return void
 	 */
 	public function login_assets(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_REQUEST['action'] ) && 'register' === $_REQUEST['action'] ) {
-			wp_add_inline_style( 'login', '.login form input[type=date]{width:100%;box-sizing:border-box;font-size:24px;padding:3px 8px;margin:2px 6px 16px 0}.login form .cf-turnstile{max-width:100%;overflow:hidden}.login form .mlgp-chk{display:flex;gap:8px;align-items:flex-start;line-height:1.4;min-height:44px}.login form .mlgp-chk input{margin-top:3px;flex:0 0 auto}' );
+		// 0.35.7: visual premium em toda a tela nativa (login, cadastro, senha). Folha propria, escopo body.login.
+		wp_enqueue_style( 'mlgp-faces-login', MLGP_URL . 'assets/css/faces-login.css', [ 'login' ], MLGP_VERSION );
+		$logo = '';
+		$id   = (int) get_theme_mod( 'custom_logo' );
+		if ( $id ) {
+			$logo = (string) wp_get_attachment_image_url( $id, 'medium' );
+		}
+		if ( '' === $logo ) {
+			$logo = (string) get_site_icon_url( 256 );
+		}
+		if ( '' !== $logo ) {
+			// Logo do proprio site no lugar do logo do WordPress.
+			wp_add_inline_style( 'mlgp-faces-login', 'body.login #login h1 a{font-size:0;line-height:0;min-height:96px;background:url("' . esc_url( $logo ) . '") center/contain no-repeat!important;width:100%!important}' );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_REQUEST['action'] ) && 'register' === $_REQUEST['action'] && $this->turnstile_ready() ) {
 			wp_enqueue_script( 'mlgp-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', [], null, [ 'strategy' => 'defer' ] ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		}
+	}
+
+	/**
+	 * Logo da tela de login aponta para o site e mostra o nome dele (em vez de "Powered by WordPress").
+	 *
+	 * @return string
+	 */
+	public function login_header_url(): string {
+		return home_url( '/' );
+	}
+
+	/**
+	 * @return string
+	 */
+	public function login_header_text(): string {
+		return get_bloginfo( 'name' );
 	}
 
 	/**
@@ -408,7 +436,7 @@ final class Members {
 			<input type="date" name="mlgp_birth" id="mlgp_birth" class="input" value="<?php echo $v( 'mlgp_birth' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" autocomplete="bday" required>
 		</p>
 		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_terms" value="1" required><?php esc_html_e( 'Concordo com o uso dos meus dados para a busca por rosto e a gestão do meu cadastro. Minha selfie é usada só para comparar rostos e apagada logo depois (dado biométrico, LGPD).', 'ml-gallery-pro' ); ?></label></p>
-		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_comms" value="1"><?php esc_html_e( 'Quero receber mensagens de aniversário e convites do Cacique de Ramos por e-mail (opcional).', 'ml-gallery-pro' ); ?></label></p>
+		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_comms" value="1"><?php /* translators: %s: nome do site */ echo esc_html( sprintf( __( 'Quero receber mensagens de aniversário e convites de %s por e-mail (opcional).', 'ml-gallery-pro' ), get_bloginfo( 'name' ) ) ); ?></label></p>
 		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_guardian" value="1"><?php esc_html_e( 'Tenho menos de 18 anos e meu responsável autoriza este cadastro.', 'ml-gallery-pro' ); ?></label></p>
 		<?php if ( $this->turnstile_ready() ) : ?>
 			<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( (string) $s['ts_site'] ); ?>" data-language="pt-br" data-size="flexible" style="margin:0 0 16px"></div>

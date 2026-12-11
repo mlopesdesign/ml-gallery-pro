@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.6
+Stable tag: 0.35.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.7 =
+* Melhorado: tela nativa de login, cadastro e senha com visual premium (fundo escuro, cartao, campos grandes, botao vermelho, logo e nome do proprio site, Turnstile sem corte, responsivo). So em sites com o recurso ligado.
+* Corrigido: textos de aceite usavam o nome fixo 'Cacique de Ramos'; agora usam o nome do site.
 
 = 0.35.6 =
 * Corrigido: cadastro no celular recusava o nome de usuario com 'caracteres nao permitidos' quando o teclado deixava espaco (ou caractere invisivel) no fim do nome de usuario ou do e-mail. Agora esses espacos sao removidos antes da validacao.
