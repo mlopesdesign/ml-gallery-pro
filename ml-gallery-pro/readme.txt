@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.5
+Stable tag: 0.35.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.6 =
+* Corrigido: cadastro no celular recusava o nome de usuario com 'caracteres nao permitidos' quando o teclado deixava espaco (ou caractere invisivel) no fim do nome de usuario ou do e-mail. Agora esses espacos sao removidos antes da validacao.
 
 = 0.35.5 =
 * Alterado: em sites que nao usam o reconhecimento facial (busca desligada e sem chaves Turnstile) o plugin nao aplica mais nenhum filtro de login, cadastro, perfil ou e-mail, nem cria pastas pelo cron. O menu Assinantes continua para configurar.

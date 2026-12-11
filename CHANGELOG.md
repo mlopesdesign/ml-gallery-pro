@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.6] - 2026-12-10
+
+### Fixed
+- `Members::trim_register_fields()` (login_form_register): remove espacos/invisiveis nas pontas de user_login e user_email. O core valida o valor cru com `validate_username()` e recusava 'ronaldo ' (espaco do teclado do celular).
+
 ## [0.35.5] - 2026-12-10
 
 ### Changed
