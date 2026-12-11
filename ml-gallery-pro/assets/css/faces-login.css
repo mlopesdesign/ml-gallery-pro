@@ -1,47 +1,50 @@
-/* ML Gallery Pro - visual premium do login/cadastro/senha nativos do WordPress (so em sites com o recurso ligado). Escopo body.login */
-body.login{--lg-red:#d71920;--lg-ink:#0b0b0c;--lg-line:rgba(255,255,255,.16);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;box-sizing:border-box;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#2a0d10 0%,var(--lg-ink) 60%) fixed;font-family:inherit}
-body.login *{box-sizing:border-box}
-body.login #login{width:100%;max-width:440px;margin:0 auto;padding:0}
-body.login #login h1{margin:0 0 22px;text-align:center}
-body.login #login h1 a{display:block;width:auto;height:auto;min-height:0;margin:0 auto;padding:0;background:none;text-indent:0;overflow:visible;color:#fff;font-size:1.5rem;font-weight:800;line-height:1.15;letter-spacing:-.01em;text-decoration:none;box-shadow:none}
-body.login #login h1 a.mlgp-lg__logo{max-width:200px}
-body.login #login h1 a img{display:block;max-width:100%;max-height:96px;width:auto;height:auto;margin:0 auto}
-body.login #login h1 a:focus{outline:3px solid #fff;outline-offset:4px;box-shadow:none}
-body.login .message,body.login .notice,body.login #login_error,body.login .success{margin:0 0 18px;padding:14px 16px;border:1px solid var(--lg-line);border-left:4px solid var(--lg-red);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;box-shadow:none;font-size:.95rem;line-height:1.5}
+/* ML Gallery Pro - login/cadastro/senha nativos do WordPress (so em sites com o recurso ligado). Escopo body.login.
+   Visual plano: sem molduras, sem cantos arredondados, sem sombras. Hierarquia por tipografia, espaco e cor. */
+html{background:#0b0b0c!important;background-image:none!important}
+body.login::before,body.login::after,body.login #login::before,body.login #login::after{display:none!important;content:none!important;background:none!important}
+body.login{--lg-red:#d71920;--lg-ink:#0b0b0c;--lg-mute:rgba(255,255,255,.66);--lg-field:rgba(255,255,255,.08);min-height:100vh;display:flex;align-items:center;justify-content:center;margin:0;padding:40px 24px;box-sizing:border-box;color:#fff;background:var(--lg-ink)!important;background-image:none!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;-webkit-font-smoothing:antialiased}
+body.login *{box-sizing:border-box;font-family:inherit;border-radius:0}
+body.login #login{width:100%;max-width:400px;margin:0 auto;padding:0}
+body.login #login h1{margin:0 0 40px;text-align:center}
+body.login #login h1 a{display:block;width:auto;height:auto;min-height:0;margin:0 auto;padding:0;background:none;text-indent:0;overflow:visible;color:#fff;font-size:1.4rem;font-weight:800;line-height:1.15;letter-spacing:.01em;text-decoration:none;box-shadow:none}
+body.login #login h1 a:focus-visible{outline:3px solid #fff;outline-offset:6px;box-shadow:none}
+body.login .message,body.login .notice,body.login #login_error,body.login .success{margin:0 0 28px;padding:0 0 0 14px;border:0;border-left:3px solid var(--lg-red);background:transparent;color:#fff;box-shadow:none;font-size:.95rem;line-height:1.55}
 body.login .success{border-left-color:#3ecf6e}
 body.login #login_error a,body.login .message a,body.login .notice a{color:#fff;text-decoration:underline}
-body.login form{margin:0;padding:clamp(24px,6vw,36px);border:1px solid var(--lg-line);border-radius:24px;background:rgba(255,255,255,.06);box-shadow:0 24px 60px -24px rgba(0,0,0,.6);overflow:visible}
-body.login form p{margin:0 0 20px}
-body.login form label{display:block;margin:0 0 8px;color:rgba(255,255,255,.88);font-size:.92rem;font-weight:600;line-height:1.3}
-body.login form .input,body.login form input[type=text],body.login form input[type=password],body.login form input[type=email],body.login form input[type=date]{display:block;width:100%;min-height:54px;margin:0;padding:0 16px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(0,0,0,.35);color:#fff;font-family:inherit;font-size:1rem;line-height:1.4;box-shadow:none;color-scheme:dark}
-body.login form input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 1000px #1a1a1d inset}
-body.login form .input:focus,body.login form input[type=text]:focus,body.login form input[type=password]:focus,body.login form input[type=email]:focus,body.login form input[type=date]:focus{border-color:#fff;outline:3px solid rgba(255,255,255,.35);outline-offset:2px;box-shadow:none}
-body.login form input::placeholder{color:rgba(255,255,255,.45)}
+body.login form{margin:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+body.login form p{margin:0 0 28px}
+body.login form label{display:block;margin:0 0 6px;color:var(--lg-mute);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.3}
+body.login form .input,body.login form input[type=text],body.login form input[type=password],body.login form input[type=email],body.login form input[type=date]{display:block;width:100%;min-height:56px;margin:0;padding:0 14px;border:0;border-bottom:2px solid rgba(255,255,255,.4);background:var(--lg-field);color:#fff;font-size:1.05rem;line-height:1.4;box-shadow:none;color-scheme:dark;outline:0}
+body.login form input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 1000px #1c1c1f inset}
+body.login form .input:focus,body.login form input[type=text]:focus,body.login form input[type=password]:focus,body.login form input[type=email]:focus,body.login form input[type=date]:focus{border-bottom-color:var(--lg-red);background:rgba(255,255,255,.12);box-shadow:none;outline:0}
+body.login form input::placeholder{color:rgba(255,255,255,.4)}
 body.login .wp-pwd{position:relative}
-body.login .wp-pwd .button.wp-hide-pw{position:absolute;top:0;right:0;height:54px;min-width:54px;margin:0;border:0;background:transparent;color:rgba(255,255,255,.8)}
+body.login .wp-pwd .button.wp-hide-pw{position:absolute;top:0;right:0;height:56px;min-width:56px;margin:0;border:0;background:transparent;color:var(--lg-mute);box-shadow:none}
 body.login .wp-pwd input{padding-right:56px}
-body.login form .mlgp-chk{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px 16px;border:1px solid var(--lg-line);border-radius:12px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.85);font-size:.86rem;font-weight:400;line-height:1.5;cursor:pointer}
-body.login form .mlgp-chk:has(input:checked){border-color:#3ecf6e;background:rgba(62,207,110,.1)}
-body.login form .mlgp-chk input{flex:none;width:24px;height:24px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--lg-red);cursor:pointer}
-body.login form .mlgp-chk input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-body.login form .forgetmenot{float:none;margin:0 0 20px}
-body.login form .forgetmenot label{display:flex;align-items:center;gap:10px;margin:0;font-weight:400}
+body.login form .mlgp-chk{display:flex;gap:14px;align-items:flex-start;margin:0;padding:0;border:0;background:transparent;color:rgba(255,255,255,.82);font-size:.9rem;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.55;cursor:pointer}
+body.login form .mlgp-chk input{flex:none;width:24px;height:24px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--lg-red);cursor:pointer;background:transparent;border:0}
+body.login form .mlgp-chk input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body.login form .forgetmenot{float:none;margin:0 0 28px}
+body.login form .forgetmenot label{display:flex;align-items:center;gap:12px;margin:0;color:rgba(255,255,255,.82);font-size:.9rem;font-weight:400;letter-spacing:0;text-transform:none}
 body.login form .forgetmenot input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--lg-red)}
-body.login form .cf-turnstile{width:100%;min-height:65px;margin:0 0 20px;overflow:visible}
+body.login form .cf-turnstile{width:100%;min-height:65px;margin:0 0 28px;overflow:visible}
 body.login form .cf-turnstile iframe{max-width:100%}
-body.login #registerform>p:not(.submit):not(:has(input,.cf-turnstile)){margin:0 0 20px;color:rgba(255,255,255,.7);font-size:.88rem;line-height:1.5}
-body.login form .submit{margin:4px 0 0;float:none}
-body.login form .button-primary,body.login form #wp-submit{float:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0;padding:0 24px;border:0;border-radius:999px;background:var(--lg-red);color:#fff;font:inherit;font-size:1.05rem;font-weight:700;text-shadow:none;box-shadow:0 12px 28px -10px rgba(215,25,32,.7);cursor:pointer;transition:transform .12s,filter .12s}
-body.login form .button-primary:hover{transform:translateY(-1px);filter:brightness(1.08);background:var(--lg-red)}
+body.login #reg_passmail{display:none}
+body.login .mlgp-lg__mail{display:flex;gap:14px;align-items:flex-start;margin:0 0 28px;padding:0 0 0 14px;border:0;border-left:3px solid var(--lg-red);background:transparent;color:#fff;font-size:.92rem;line-height:1.55}
+body.login .mlgp-lg__mail strong{display:block;margin:0 0 2px;font-size:1rem}
+body.login .mlgp-lg__mail svg{display:none}
+body.login form .submit{margin:0;float:none}
+body.login form .button-primary,body.login form #wp-submit{float:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:0;padding:0 24px;border:0;background:var(--lg-red);color:#fff;font-size:1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;box-shadow:none;cursor:pointer;transition:filter .12s}
+body.login form .button-primary:hover{filter:brightness(1.12);background:var(--lg-red)}
 body.login form .button-primary:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:none}
-body.login #nav,body.login #backtoblog{margin:18px 0 0;padding:0 4px;text-align:center;font-size:.92rem}
-body.login #nav a,body.login #backtoblog a,body.login .privacy-policy-page-link a{color:rgba(255,255,255,.82);text-decoration:underline;text-underline-offset:3px}
-body.login #nav a:hover,body.login #backtoblog a:hover{color:#fff}
-body.login #nav a:focus,body.login #backtoblog a:focus{outline:3px solid #fff;outline-offset:3px;box-shadow:none;border-radius:4px}
-body.login .privacy-policy-page-link{margin:14px 0 0;text-align:center}
+body.login #nav,body.login #backtoblog{margin:28px 0 0;padding:0;text-align:center;font-size:.92rem}
+body.login #nav a,body.login #backtoblog a,body.login .privacy-policy-page-link a{color:var(--lg-mute);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
+body.login #nav a:hover,body.login #backtoblog a:hover,body.login .privacy-policy-page-link a:hover{color:#fff;border-bottom-color:#fff}
+body.login #nav a:focus-visible,body.login #backtoblog a:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:none}
+body.login .privacy-policy-page-link{margin:16px 0 0;text-align:center;font-size:.8rem}
 body.login .language-switcher{display:none}
-body.login #pass-strength-result{margin:10px 0 0;border:1px solid var(--lg-line);border-radius:10px;background:rgba(255,255,255,.07);color:#fff}
+body.login #pass-strength-result{margin:10px 0 0;border:0;background:rgba(255,255,255,.08);color:#fff}
 body.login .pw-weak,body.login .pw-checkbox{color:rgba(255,255,255,.85)}
-body.login .login-action-rp .button.wp-generate-pw,body.login .button.wp-generate-pw{width:100%;min-height:50px;border-radius:999px}
-@media (max-width:480px){body.login{align-items:flex-start;padding:24px 16px}body.login #login h1 a{font-size:1.3rem}}
+body.login .button.wp-generate-pw{width:100%;min-height:50px;border:0;background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+@media (max-width:480px){body.login{align-items:flex-start;padding:32px 20px}body.login #login h1{margin-bottom:32px}}
 @media (prefers-reduced-motion:reduce){body.login form .button-primary{transition:none}}

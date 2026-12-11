@@ -10,6 +10,14 @@ with this file.
 
 ---
 
+## [0.35.8] - 2026-12-10
+
+### Added
+- Pop-up (`assets/js/faces-modal.js`, `Members::ajax_login/ajax_register/ajax_lost`): entrar, criar conta e esqueci a senha por AJAX na propria pagina; reaproveita `register_new_user()` (registration_errors, user_register, e-mail nativo).
+
+### Changed
+- Visual plano sem molduras/cantos arredondados; `faces-login.css` reescrito (sans-serif, sem card).
+
 ## [0.35.7] - 2026-12-10
 
 ### Changed

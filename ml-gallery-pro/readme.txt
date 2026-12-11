@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.7
+Stable tag: 0.35.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.8 =
+* Novo: entrar, criar conta e esqueci a senha abrem num pop-up pequeno em cima da pagina da busca (AJAX), sem sair da pagina; aviso claro de que a senha e criada pelo link enviado por e-mail.
+* Melhorado: visual plano (sem molduras e sem cantos arredondados) no pop-up, no bloco de acesso e na tela nativa do WordPress; fonte sans-serif na tela nativa.
 
 = 0.35.7 =
 * Melhorado: tela nativa de login, cadastro e senha com visual premium (fundo escuro, cartao, campos grandes, botao vermelho, logo e nome do proprio site, Turnstile sem corte, responsivo). So em sites com o recurso ligado.

@@ -51,6 +51,10 @@ final class Members {
 		add_filter( 'registration_redirect', [ $this, 'registration_redirect' ] );
 		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
 		add_action( 'delete_user', [ $this, 'user_deleted' ] );
+		foreach ( [ 'login', 'register', 'lost' ] as $a ) {
+			add_action( 'wp_ajax_nopriv_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
+			add_action( 'wp_ajax_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
+		}
 		add_action( 'admin_post_mlgp_member_unblock', [ $this, 'handle_unblock' ] );
 		add_action( 'admin_post_mlgp_member_prefs', [ $this, 'handle_prefs' ] );
 		// Campos no perfil nativo do WP (Meu perfil / Usuarios > Editar).
@@ -262,6 +266,10 @@ final class Members {
 	 */
 	public function gate(): string {
 		wp_enqueue_style( 'mlgp-faces' );
+		wp_enqueue_script( 'mlgp-faces-modal', MLGP_URL . 'assets/js/faces-modal.js', [], MLGP_VERSION, true );
+		if ( $this->turnstile_ready() ) {
+			wp_enqueue_script( 'mlgp-turnstile-ex', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', [], null, [ 'strategy' => 'defer', 'in_footer' => true ] ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+		}
 		$back  = $this->current_url();
 		$base  = $this->login_base();
 		$login = add_query_arg( 'redirect_to', $back, $base );
@@ -278,9 +286,9 @@ final class Members {
 				<p class="mlgp-fs__lead"><?php esc_html_e( 'Para buscar suas fotos nos álbuns, entre na sua conta de assinante ou crie uma conta gratuita.', 'ml-gallery-pro' ); ?></p>
 				<?php if ( '' !== $note ) : ?><p class="mlgp-mb__note" role="status"><?php echo esc_html( $note ); ?></p><?php endif; ?>
 				<div class="mlgp-mb__actions">
-					<a class="mlgp-mb__go mlgp-mb__go--main" href="<?php echo esc_url( $login ); ?>"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></a>
+					<a class="mlgp-mb__go mlgp-mb__go--main" data-mlgp-open="login" href="<?php echo esc_url( $login ); ?>"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></a>
 					<?php if ( $can ) : ?>
-						<a class="mlgp-mb__go" href="<?php echo esc_url( $reg ); ?>"><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></a>
+						<a class="mlgp-mb__go" data-mlgp-open="register" href="<?php echo esc_url( $reg ); ?>"><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></a>
 					<?php endif; ?>
 				</div>
 				<p class="mlgp-mb__small"><?php esc_html_e( 'Entre com seu usuário ou e-mail. Para criar a conta você confirma o e-mail e define sua senha pelo link que enviamos.', 'ml-gallery-pro' ); ?></p>
@@ -289,8 +297,136 @@ final class Members {
 				<?php endif; ?>
 			</div>
 		</div>
+		<div class="mlgp-md" hidden data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-back="<?php echo esc_url( $back ); ?>" data-ts="<?php echo $can ? esc_attr( (string) $this->settings()['ts_site'] ) : ''; ?>">
+			<div class="mlgp-md__shade" data-mlgp-close></div>
+			<div class="mlgp-md__box" role="dialog" aria-modal="true" aria-labelledby="mlgp-md-t" tabindex="-1">
+				<button type="button" class="mlgp-md__x" data-mlgp-close aria-label="<?php esc_attr_e( 'Fechar', 'ml-gallery-pro' ); ?>">&times;</button>
+				<div class="mlgp-md__tabs" role="tablist">
+					<button type="button" role="tab" data-mlgp-tab="login"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></button>
+					<?php if ( $can ) : ?><button type="button" role="tab" data-mlgp-tab="register"><?php esc_html_e( 'Criar conta', 'ml-gallery-pro' ); ?></button><?php endif; ?>
+				</div>
+				<form class="mlgp-md__p" data-mlgp-panel="login" novalidate>
+					<h3 id="mlgp-md-t"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></h3>
+					<label><?php esc_html_e( 'Usuário ou e-mail', 'ml-gallery-pro' ); ?><input type="text" name="log" autocomplete="username" required></label>
+					<label><?php esc_html_e( 'Senha', 'ml-gallery-pro' ); ?><input type="password" name="pwd" autocomplete="current-password" required></label>
+					<label class="mlgp-md__chk"><input type="checkbox" name="rememberme" value="forever"><span><?php esc_html_e( 'Lembrar de mim', 'ml-gallery-pro' ); ?></span></label>
+					<p class="mlgp-md__msg" role="alert"></p>
+					<button type="submit" class="mlgp-md__go"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></button>
+					<p class="mlgp-md__alt"><a href="#" data-mlgp-tab="lost"><?php esc_html_e( 'Esqueci a senha', 'ml-gallery-pro' ); ?></a></p>
+				</form>
+				<?php if ( $can ) : ?>
+				<form class="mlgp-md__p" data-mlgp-panel="register" novalidate>
+					<h3><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></h3>
+					<p class="mlgp-md__note"><strong><?php esc_html_e( 'Você não cria a senha agora.', 'ml-gallery-pro' ); ?></strong> <?php esc_html_e( 'Depois de enviar, mandamos um e-mail com o link para criar sua senha e ativar a conta.', 'ml-gallery-pro' ); ?></p>
+					<input type="hidden" name="mlgp_back" value="<?php echo esc_url( $back ); ?>">
+					<p class="mlgp-hp" aria-hidden="true"><label>Site<input type="text" name="mlgp_hp" tabindex="-1" autocomplete="off"></label></p>
+					<label><?php esc_html_e( 'Nome completo', 'ml-gallery-pro' ); ?><input type="text" name="mlgp_name" autocomplete="name" required></label>
+					<label><?php esc_html_e( 'E-mail', 'ml-gallery-pro' ); ?><input type="email" name="user_email" autocomplete="email" required></label>
+					<label><?php esc_html_e( 'Nome de usuário', 'ml-gallery-pro' ); ?><input type="text" name="user_login" autocomplete="username" required></label>
+					<label><?php esc_html_e( 'Data de nascimento', 'ml-gallery-pro' ); ?><input type="date" name="mlgp_birth" autocomplete="bday" required></label>
+					<label class="mlgp-md__chk"><input type="checkbox" name="mlgp_terms" value="1"><span><?php esc_html_e( 'Concordo com o uso dos meus dados para a busca por rosto e a gestão do meu cadastro. Minha selfie é usada só para comparar rostos e apagada logo depois (dado biométrico, LGPD).', 'ml-gallery-pro' ); ?></span></label>
+					<label class="mlgp-md__chk"><input type="checkbox" name="mlgp_comms" value="1"><span><?php /* translators: %s: nome do site */ echo esc_html( sprintf( __( 'Quero receber mensagens de aniversário e convites de %s por e-mail (opcional).', 'ml-gallery-pro' ), get_bloginfo( 'name' ) ) ); ?></span></label>
+					<label class="mlgp-md__chk"><input type="checkbox" name="mlgp_guardian" value="1"><span><?php esc_html_e( 'Tenho menos de 18 anos e meu responsável autoriza este cadastro.', 'ml-gallery-pro' ); ?></span></label>
+					<div class="mlgp-md__ts"></div>
+					<p class="mlgp-md__msg" role="alert"></p>
+					<button type="submit" class="mlgp-md__go"><?php esc_html_e( 'Criar conta', 'ml-gallery-pro' ); ?></button>
+				</form>
+				<?php endif; ?>
+				<form class="mlgp-md__p" data-mlgp-panel="lost" novalidate>
+					<h3><?php esc_html_e( 'Esqueci a senha', 'ml-gallery-pro' ); ?></h3>
+					<p class="mlgp-md__note"><?php esc_html_e( 'Informe seu usuário ou e-mail. Enviamos um link para criar uma nova senha.', 'ml-gallery-pro' ); ?></p>
+					<label><?php esc_html_e( 'Usuário ou e-mail', 'ml-gallery-pro' ); ?><input type="text" name="user_login" autocomplete="username" required></label>
+					<p class="mlgp-md__msg" role="alert"></p>
+					<button type="submit" class="mlgp-md__go"><?php esc_html_e( 'Enviar link', 'ml-gallery-pro' ); ?></button>
+					<p class="mlgp-md__alt"><a href="#" data-mlgp-tab="login"><?php esc_html_e( 'Voltar', 'ml-gallery-pro' ); ?></a></p>
+				</form>
+				<div class="mlgp-md__p mlgp-md__done" data-mlgp-panel="done">
+					<h3><?php esc_html_e( 'Confira seu e-mail', 'ml-gallery-pro' ); ?></h3>
+					<p class="mlgp-md__note"></p>
+					<button type="button" class="mlgp-md__go" data-mlgp-close><?php esc_html_e( 'Fechar', 'ml-gallery-pro' ); ?></button>
+				</div>
+			</div>
+		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Pop-up de entrar / criar conta (AJAX, sem sair da pagina)          */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Texto simples de um WP_Error (sem HTML e sem o prefixo "Erro:").
+	 *
+	 * @param \WP_Error $e Erro.
+	 * @return string
+	 */
+	private function err_text( \WP_Error $e ): string {
+		$out = [];
+		foreach ( $e->get_error_messages() as $m ) {
+			$m = trim( preg_replace( '/^\s*(Erro|Error)\s*:\s*/iu', '', wp_strip_all_tags( $m ) ) );
+			if ( '' !== $m ) {
+				$out[] = $m;
+			}
+		}
+		return implode( ' ', array_unique( $out ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function ajax_login(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$login = isset( $_POST['log'] ) && is_string( $_POST['log'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['log'] ) ) ) : '';
+		$pass  = isset( $_POST['pwd'] ) && is_string( $_POST['pwd'] ) ? wp_unslash( $_POST['pwd'] ) : '';
+		if ( '' === $login || '' === $pass ) {
+			wp_send_json_error( [ 'message' => __( 'Informe usuário e senha.', 'ml-gallery-pro' ) ] );
+		}
+		$u = wp_signon( [ 'user_login' => $login, 'user_password' => $pass, 'remember' => ! empty( $_POST['rememberme'] ) ], is_ssl() );
+		// phpcs:enable
+		if ( is_wp_error( $u ) ) {
+			wp_send_json_error( [ 'message' => $this->err_text( $u ) ] );
+		}
+		wp_send_json_success( [ 'message' => 'ok' ] );
+	}
+
+	/**
+	 * Cadastro: reaproveita o registro nativo (registration_errors, user_register, e-mail de senha).
+	 *
+	 * @return void
+	 */
+	public function ajax_register(): void {
+		if ( ! get_option( 'users_can_register' ) || ! $this->turnstile_ready() ) {
+			wp_send_json_error( [ 'message' => __( 'Cadastro indisponível no momento.', 'ml-gallery-pro' ) ] );
+		}
+		$this->trim_register_fields();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput
+		$login = isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ? sanitize_user( wp_unslash( $_POST['user_login'] ), true ) : '';
+		$mail  = isset( $_POST['user_email'] ) && is_string( $_POST['user_email'] ) ? sanitize_email( wp_unslash( $_POST['user_email'] ) ) : '';
+		// phpcs:enable
+		$r = register_new_user( $login, $mail );
+		if ( is_wp_error( $r ) ) {
+			wp_send_json_error( [ 'message' => $this->err_text( $r ) ] );
+		}
+		wp_send_json_success(
+			[
+				/* translators: %s: e-mail */
+				'message' => sprintf( __( 'Enviamos um e-mail para %s com o link para criar sua senha e ativar a conta. Se não chegar em alguns minutos, olhe o spam.', 'ml-gallery-pro' ), $mail ),
+			]
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function ajax_lost(): void {
+		require_once ABSPATH . 'wp-includes/user.php';
+		$r = retrieve_password();
+		if ( is_wp_error( $r ) && ! in_array( $r->get_error_code(), [ 'invalidcombo', 'invalid_email', 'invalid_username' ], true ) ) {
+			wp_send_json_error( [ 'message' => $this->err_text( $r ) ] );
+		}
+		// Mesma resposta exista ou nao a conta (nao revela cadastros).
+		wp_send_json_success( [ 'message' => __( 'Se existir uma conta com esses dados, enviamos o link para criar uma nova senha. Olhe também o spam.', 'ml-gallery-pro' ) ] );
 	}
 
 	/**
@@ -438,6 +574,9 @@ final class Members {
 		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_terms" value="1" required><?php esc_html_e( 'Concordo com o uso dos meus dados para a busca por rosto e a gestão do meu cadastro. Minha selfie é usada só para comparar rostos e apagada logo depois (dado biométrico, LGPD).', 'ml-gallery-pro' ); ?></label></p>
 		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_comms" value="1"><?php /* translators: %s: nome do site */ echo esc_html( sprintf( __( 'Quero receber mensagens de aniversário e convites de %s por e-mail (opcional).', 'ml-gallery-pro' ), get_bloginfo( 'name' ) ) ); ?></label></p>
 		<p><label class="mlgp-chk"><input type="checkbox" name="mlgp_guardian" value="1"><?php esc_html_e( 'Tenho menos de 18 anos e meu responsável autoriza este cadastro.', 'ml-gallery-pro' ); ?></label></p>
+		<div class="mlgp-lg__mail" role="note">
+			<span><strong><?php esc_html_e( 'Você não cria a senha agora.', 'ml-gallery-pro' ); ?></strong><?php esc_html_e( 'Depois de enviar, mandamos um e-mail com um link para você criar sua senha e ativar a conta. Se não chegar, olhe também o spam.', 'ml-gallery-pro' ); ?></span>
+		</div>
 		<?php if ( $this->turnstile_ready() ) : ?>
 			<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( (string) $s['ts_site'] ); ?>" data-language="pt-br" data-size="flexible" style="margin:0 0 16px"></div>
 		<?php endif; ?>
