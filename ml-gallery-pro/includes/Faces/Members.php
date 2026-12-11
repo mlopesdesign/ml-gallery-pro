@@ -320,12 +320,13 @@ final class Members {
 				<?php if ( $can ) : ?>
 				<form class="mlgp-md__p" data-mlgp-panel="register" novalidate>
 					<h3><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></h3>
-					<p class="mlgp-md__note"><strong><?php esc_html_e( 'Você não cria a senha agora.', 'ml-gallery-pro' ); ?></strong> <?php esc_html_e( 'Depois de enviar, mandamos um e-mail com o link para criar sua senha e ativar a conta.', 'ml-gallery-pro' ); ?></p>
+					
 					<input type="hidden" name="mlgp_back" value="<?php echo esc_url( $back ); ?>">
 					<p class="mlgp-hp" aria-hidden="true"><label>Site<input type="text" name="mlgp_hp" tabindex="-1" autocomplete="off"></label></p>
 					<label><?php esc_html_e( 'Nome completo', 'ml-gallery-pro' ); ?><input type="text" name="mlgp_name" autocomplete="name" required></label>
 					<label><?php esc_html_e( 'E-mail', 'ml-gallery-pro' ); ?><input type="email" name="user_email" autocomplete="email" required></label>
 					<label><?php esc_html_e( 'Nome de usuário', 'ml-gallery-pro' ); ?><input type="text" name="user_login" autocomplete="username" required></label>
+					<label><?php esc_html_e( 'Crie sua senha (mínimo 8 caracteres)', 'ml-gallery-pro' ); ?><input type="password" name="mlgp_pass" autocomplete="new-password" minlength="8" required></label>
 					<label><?php esc_html_e( 'Data de nascimento', 'ml-gallery-pro' ); ?><input type="date" name="mlgp_birth" autocomplete="bday" required></label>
 					<label class="mlgp-md__chk"><input type="checkbox" name="mlgp_terms" value="1"><span><?php esc_html_e( 'Concordo com o uso dos meus dados para a busca por rosto e a gestão do meu cadastro. Minha selfie é usada só para comparar rostos e apagada logo depois (dado biométrico, LGPD).', 'ml-gallery-pro' ); ?></span></label>
 					<label class="mlgp-md__chk"><input type="checkbox" name="mlgp_comms" value="1"><span><?php /* translators: %s: nome do site */ echo esc_html( sprintf( __( 'Quero receber mensagens de aniversário e convites de %s por e-mail (opcional).', 'ml-gallery-pro' ), get_bloginfo( 'name' ) ) ); ?></span></label>
@@ -407,75 +408,28 @@ final class Members {
 		$login = isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ? sanitize_user( wp_unslash( $_POST['user_login'] ), true ) : '';
 		$mail  = isset( $_POST['user_email'] ) && is_string( $_POST['user_email'] ) ? sanitize_email( wp_unslash( $_POST['user_email'] ) ) : '';
 		// phpcs:enable
-		$this->mail_failed_flag = false;
-		$r                      = register_new_user( $login, $mail );
+		$pass = isset( $_POST['mlgp_pass'] ) && is_string( $_POST['mlgp_pass'] ) ? wp_unslash( $_POST['mlgp_pass'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput
+		if ( strlen( $pass ) < 8 ) {
+			wp_send_json_error( [ 'message' => __( 'A senha precisa ter pelo menos 8 caracteres.', 'ml-gallery-pro' ) ] );
+		}
+		// 0.35.10: senha escolhida no cadastro, sem e-mail de confirmacao (o SMTP do host recusa envios).
+		add_filter( 'wp_send_new_user_notification_to_user', '__return_false' );
+		$r = register_new_user( $login, $mail );
 		if ( is_wp_error( $r ) ) {
 			wp_send_json_error( [ 'message' => $this->err_text( $r ) ] );
 		}
-		// Se o SMTP recusou o envio, tenta de novo na hora (ate 2x); persistindo, o cron reenvia (mail_failed).
-		for ( $i = 0; $i < 2 && $this->mail_failed_flag; $i++ ) {
-			sleep( 2 );
-			$this->mail_failed_flag = false;
-			wp_new_user_notification( (int) $r, null, 'user' );
-		}
-		if ( $this->mail_failed_flag ) {
-			wp_send_json_success(
-				[
-					/* translators: %s: e-mail */
-					'message' => sprintf( __( 'Cadastro feito. O envio do e-mail para %s está demorando; vamos tentar de novo automaticamente nos próximos minutos. Olhe também o spam.', 'ml-gallery-pro' ), $mail ),
-				]
-			);
-		}
+		$uid = (int) $r;
+		wp_set_password( $pass, $uid );
+		delete_user_meta( $uid, 'mlgp_pending' );
+		update_user_meta( $uid, 'mlgp_activated', time() );
+		wp_set_current_user( $uid );
+		wp_set_auth_cookie( $uid, true );
 		wp_send_json_success(
 			[
-				/* translators: %s: e-mail */
-				'message' => sprintf( __( 'Enviamos um e-mail para %s com o link para criar sua senha e ativar a conta. Se não chegar em alguns minutos, olhe o spam.', 'ml-gallery-pro' ), $mail ),
+				'message' => __( 'Cadastro feito! Você já está dentro.', 'ml-gallery-pro' ),
+				'reload'  => true,
 			]
 		);
-	}
-
-	/** @var bool Houve falha de envio (wp_mail_failed) na requisicao atual. */
-	private $mail_failed_flag = false;
-
-	/**
-	 * Falha de envio: se o destinatario e uma conta pendente, agenda reenvio (ate 4 tentativas, a cada 2/5/10/20 min).
-	 *
-	 * @param \WP_Error $err Erro do wp_mail.
-	 * @return void
-	 */
-	public function mail_failed( $err ): void {
-		$this->mail_failed_flag = true;
-		if ( ! $err instanceof \WP_Error ) {
-			return;
-		}
-		$data = $err->get_error_data();
-		$to   = is_array( $data ) && ! empty( $data['to'] ) ? $data['to'] : [];
-		foreach ( (array) $to as $addr ) {
-			$u = get_user_by( 'email', is_string( $addr ) ? $addr : '' );
-			if ( ! $u || '1' !== (string) get_user_meta( $u->ID, 'mlgp_pending', true ) ) {
-				continue;
-			}
-			$try = (int) get_user_meta( $u->ID, 'mlgp_mail_try', true );
-			if ( $try >= 4 || wp_next_scheduled( 'mlgp_resend_activation', [ $u->ID ] ) ) {
-				continue;
-			}
-			$wait = [ 120, 300, 600, 1200 ][ $try ];
-			update_user_meta( $u->ID, 'mlgp_mail_try', $try + 1 );
-			wp_schedule_single_event( time() + $wait, 'mlgp_resend_activation', [ (int) $u->ID ] );
-		}
-	}
-
-	/**
-	 * Reenvia o e-mail de criar senha para conta ainda pendente.
-	 *
-	 * @param int $uid Usuario.
-	 * @return void
-	 */
-	public function resend_activation( $uid ): void {
-		$uid = (int) $uid;
-		if ( $uid && get_userdata( $uid ) && '1' === (string) get_user_meta( $uid, 'mlgp_pending', true ) ) {
-			wp_new_user_notification( $uid, null, 'user' );
-		}
 	}
 
 	/**

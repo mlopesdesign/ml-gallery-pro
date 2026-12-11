@@ -93,7 +93,7 @@
 						if (name === 'register' && window.turnstile && tsId !== null) { window.turnstile.reset(tsId); }
 						return;
 					}
-					if (name === 'login') { window.location.reload(); return; }
+					if (name === 'login' || (d && d.reload)) { window.location.reload(); return; }
 					var done = panel('done');
 					done.querySelector('.mlgp-md__note').textContent = d.message || '';
 					show('done');

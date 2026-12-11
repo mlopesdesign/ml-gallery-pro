@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.10] - 2026-12-10
+
+### Alterado
+- Cadastro pelo pop-up pede a senha e ativa/loga na hora, sem e-mail de confirmacao.
+
 ## [0.35.9] - 2026-12-10
 
 ### Corrigido
