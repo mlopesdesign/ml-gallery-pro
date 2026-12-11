@@ -36,6 +36,7 @@ final class Members {
 			return; // Site sem o recurso: nenhum filtro de login/cadastro/perfil/e-mail e nenhum cron.
 		}
 		// Cadastro e login 100% nativos do WordPress (wp-login.php?action=register).
+		add_action( 'login_form_register', [ $this, 'trim_register_fields' ] );
 		add_action( 'register_form', [ $this, 'register_fields' ] );
 		add_filter( 'registration_errors', [ $this, 'register_validate' ], 10, 3 );
 		add_action( 'user_register', [ $this, 'register_save' ], 10, 1 );
@@ -413,6 +414,23 @@ final class Members {
 			<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( (string) $s['ts_site'] ); ?>" data-language="pt-br" data-size="flexible" style="margin:0 0 16px"></div>
 		<?php endif; ?>
 		<?php
+	}
+
+	/**
+	 * Teclado do celular costuma deixar espaco no fim do nome de usuario/e-mail; o core compara o valor
+	 * cru com a versao sanitizada (validate_username) e recusa com 'caracteres nao permitidos'.
+	 * Remove espacos e caracteres invisiveis nas pontas antes do core validar.
+	 *
+	 * @return void
+	 */
+	public function trim_register_fields(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput
+		foreach ( [ 'user_login', 'user_email' ] as $k ) {
+			if ( isset( $_POST[ $k ] ) && is_string( $_POST[ $k ] ) ) {
+				$_POST[ $k ] = addslashes( trim( preg_replace( '/^[\s\x{200B}-\x{200D}\x{FEFF}\x{00A0}]+|[\s\x{200B}-\x{200D}\x{FEFF}\x{00A0}]+$/u', '', stripslashes( $_POST[ $k ] ) ) ) );
+			}
+		}
+		// phpcs:enable
 	}
 
 	/**
