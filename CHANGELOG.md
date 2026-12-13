@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.11] - 2026-12-13
+
+### Corrigido
+- Albuns: o botao x da estrutura do album nao removia o primeiro item (indice 0 virava -1 em `removeAlbumItem`).
+
 ## [0.35.10] - 2026-12-10
 
 ### Alterado

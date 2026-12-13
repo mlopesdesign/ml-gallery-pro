@@ -2949,7 +2949,7 @@ if (root || config.isPostEditor) {
 	}
 
 	function removeAlbumItem(index) {
-		state.albumEditor.items = (state.albumEditor.items || []).filter((item, itemIndex) => itemIndex !== Number(index || -1));
+		state.albumEditor.items = (state.albumEditor.items || []).filter((item, itemIndex) => itemIndex !== Number(index));
 		markAlbumItemsDirty();
 		renderAlbums();
 	}
