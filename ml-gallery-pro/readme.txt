@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.10
+Stable tag: 0.35.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.11 =
+* Corrigido: o botao x da estrutura do album nao removia o primeiro item da lista. Agora remove qualquer item; grave com Salvar alteracoes.
 
 = 0.35.10 =
 * Cadastro pelo pop-up agora pede a senha (minimo 8 caracteres) e a conta ja nasce ativa e logada, sem e-mail de confirmacao (o SMTP do host estava recusando envios).
