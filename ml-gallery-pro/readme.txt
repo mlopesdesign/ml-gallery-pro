@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.11
+Stable tag: 0.35.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.12 =
+* Corrigido: a busca por rosto nao mostrava os albuns antigos. Galerias com fotos da biblioteca de midia (sem caminho em disco) saiam do indice sem aviso. Agora cada foto e indexada pelo proprio arquivo; reindexe em Configuracoes do reconhecimento facial para incluir os albuns antigos.
 
 = 0.35.11 =
 * Corrigido: o botao x da estrutura do album nao removia o primeiro item da lista. Agora remove qualquer item; grave com Salvar alteracoes.

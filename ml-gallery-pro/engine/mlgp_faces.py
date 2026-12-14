@@ -102,7 +102,8 @@ def _cmd_index(a):
     for n, g in enumerate(manifest, 1):
         gid, folder = str(g['id']), g['dir']
         dest = os.path.join(idx_dir, gid + '.npz')
-        photos = list_photos(folder)
+        # 'files' = fotos exatas do manifesto (inclui anexos da biblioteca fora da pasta). Sem 'files': varredura da pasta (formato antigo).
+        photos = [os.path.relpath(p, folder) for p in g['files']] if g.get('files') else list_photos(folder)
         E = np.zeros((0, 128), np.float16); R = np.zeros((0, 15), np.float32); A = np.array([], dtype='<U1')
         known = set()
         if os.path.exists(dest):
@@ -137,7 +138,7 @@ def _cmd_index(a):
                     st['status'] = 'waiting_load'; st['updated'] = int(time.time()); write_json(state_path, st)
                     time.sleep(10)
                 for e, r in faces_of(cv2, det, rec, np, os.path.join(folder, f)):
-                    newE.append(e.astype(np.float16)); newR.append(r.astype(np.float32)); newA.append(f)
+                    newE.append(e.astype(np.float16)); newR.append(r.astype(np.float32)); newA.append(os.path.basename(f))
             except Exception:
                 st['errors'] += 1
             processed.append(f)

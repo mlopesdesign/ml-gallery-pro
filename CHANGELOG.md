@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.12] - 2026-12-14
+
+### Corrigido
+- Busca por rosto: albuns antigos com fotos da biblioteca de midia (anexos, sem caminho em disco) saiam do indice. `write_manifest()` usava `MIN(large_path)`/`MIN(large_url)` por galeria, que viravam vazios, e descartava a galeria inteira (`includes/Faces/Faces.php`). Agora o manifesto lista cada foto visivel (arquivo local ou original do anexo) e o motor indexa essa lista (`engine/mlgp_faces.py`, `_cmd_index`). A busca resolve as URLs dos anexos (`build_results`).
+
 ## [0.35.11] - 2026-12-13
 
 ### Corrigido

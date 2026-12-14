@@ -358,6 +358,18 @@ final class Faces {
 	 * @return string
 	 */
 	private function resolve_dir( string $path, string $url ): string {
+		$file = $this->resolve_file( $path, $url );
+		return '' !== $file ? dirname( $file ) : '';
+	}
+
+	/**
+	 * Absolute file of one photo with local storage (large_path, or large_url under the content dir).
+	 *
+	 * @param string $path Stored large_path.
+	 * @param string $url  Stored large_url.
+	 * @return string Absolute file path, or '' when it is not on disk.
+	 */
+	private function resolve_file( string $path, string $url ): string {
 		$candidates = [];
 		if ( '' !== $path ) {
 			$candidates[] = $path;
@@ -372,10 +384,29 @@ final class Faces {
 		}
 		foreach ( $candidates as $file ) {
 			if ( is_file( $file ) ) {
-				return dirname( $file );
+				return $file;
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Absolute file of one visible photo: local file first, then the media library original (attachment storage).
+	 *
+	 * @param string $path          Stored large_path.
+	 * @param string $url           Stored large_url.
+	 * @param int    $attachment_id Attachment id (0 for local storage).
+	 * @return string Absolute file path, or ''.
+	 */
+	private function item_file( string $path, string $url, int $attachment_id ): string {
+		$file = $this->resolve_file( $path, $url );
+		if ( '' === $file && $attachment_id > 0 ) {
+			$orig = (string) get_attached_file( $attachment_id );
+			if ( '' !== $orig && is_file( $orig ) ) {
+				$file = $orig;
+			}
+		}
+		return $file;
 	}
 
 	/**
@@ -386,19 +417,34 @@ final class Faces {
 	public function write_manifest(): int {
 		global $wpdb;
 		$tables = Installer::get_tables();
-		$rows   = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT g.id, MIN(i.large_path) AS lp, MIN(i.large_url) AS lu
+		// Uma linha por foto visivel, na ordem do album. Antes, MIN() por galeria: uma foto sem caminho em disco
+		// (anexo da biblioteca) zerava o caminho e a galeria inteira saia do indice, sem aviso.
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT g.id AS gid, i.attachment_id, i.large_path, i.large_url
 			 FROM {$tables['galleries']} g
 			 INNER JOIN {$tables['gallery_items']} i ON i.gallery_id = g.id AND i.is_visible = 1
 			 WHERE g.status IN ('publish','published')
-			 GROUP BY g.id ORDER BY g.id DESC"
+			 ORDER BY g.id DESC, i.sort_order, i.id"
 		);
-		$list = [];
+		$skip = [];
+		$by   = [];
 		foreach ( (array) $rows as $row ) {
-			$dir = $this->resolve_dir( (string) $row->lp, (string) $row->lu );
-			if ( '' !== $dir && ! $this->is_gallery_excluded( (int) $row->id ) ) {
-				$list[] = [ 'id' => (int) $row->id, 'dir' => $dir ];
+			$gid = (int) $row->gid;
+			if ( ! isset( $skip[ $gid ] ) ) {
+				$skip[ $gid ] = $this->is_gallery_excluded( $gid );
 			}
+			if ( $skip[ $gid ] ) {
+				continue;
+			}
+			$file = $this->item_file( (string) $row->large_path, (string) $row->large_url, (int) $row->attachment_id );
+			if ( '' !== $file ) {
+				$by[ $gid ][] = $file;
+			}
+		}
+		$list = [];
+		foreach ( $by as $gid => $files ) {
+			// 'files' traz o caminho absoluto de cada foto: o motor indexa exatamente essas fotos.
+			$list[] = [ 'id' => (int) $gid, 'dir' => dirname( $files[0] ), 'files' => array_values( array_unique( $files ) ) ];
 		}
 		$this->ensure_dirs();
 		file_put_contents( $this->data_dir() . '/manifest.json', wp_json_encode( $list ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
@@ -1513,10 +1559,22 @@ final class Faces {
 			if ( ! $gal ) {
 				continue;
 			}
-			$items = $wpdb->get_results( $wpdb->prepare( "SELECT large_path, large_url, medium_url, thumb_url FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$items = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, large_path, large_url, medium_url, thumb_url FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$map   = [];
 			foreach ( (array) $items as $it ) {
-				$map[ strtolower( basename( (string) ( $it->large_path ?: $it->large_url ) ) ) ] = $it;
+				// Mesma regra do manifesto: a chave e o nome do arquivo que o motor indexou.
+				$file = $this->item_file( (string) $it->large_path, (string) $it->large_url, (int) $it->attachment_id );
+				if ( '' === $file ) {
+					continue;
+				}
+				$aid = (int) $it->attachment_id;
+				if ( $aid > 0 ) {
+					// Anexo da biblioteca: o banco guarda so o id; as URLs vem do WordPress.
+					$it->large_url  = (string) ( wp_get_attachment_image_url( $aid, 'large' ) ?: wp_get_attachment_url( $aid ) );
+					$it->medium_url = (string) ( wp_get_attachment_image_url( $aid, 'medium' ) ?: $it->large_url );
+					$it->thumb_url  = (string) ( wp_get_attachment_image_url( $aid, 'thumbnail' ) ?: $it->medium_url );
+				}
+				$map[ strtolower( basename( $file ) ) ] = $it;
 			}
 			$photos = [];
 			foreach ( $list as $row ) {
