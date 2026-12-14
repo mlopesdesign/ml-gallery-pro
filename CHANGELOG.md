@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.35.14] - 2026-12-14
+
+### Adicionado
+- Reconhecimento facial: a pagina mostra a versao do plugin no cabecalho.
+- Indexacao: progresso real. `engine/mlgp_faces.py` conta o total de fotos antes de comecar e grava a cada foto (no maximo 1 s), com fotos feitas, percentual, album atual de N, velocidade e tempo restante. Pausa e carga alta ficam fora da conta de velocidade. `assets/js/faces-admin.js` atualiza a tela a cada 2 s durante a indexacao.
+
 ## [0.35.13] - 2026-12-14
 
 ### Corrigido

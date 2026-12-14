@@ -635,12 +635,14 @@ final class Faces {
 		$s = $this->settings();
 		?>
 		<div class="wrap mlgp-faces-admin">
-			<h1><?php esc_html_e( 'ML Gallery Pro - Reconhecimento facial', 'ml-gallery-pro' ); ?></h1>
+			<h1><?php esc_html_e( 'ML Gallery Pro - Reconhecimento facial', 'ml-gallery-pro' ); ?> <span class="mlgp-faces-ver"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span></h1>
 			<p class="description"><?php esc_html_e( 'Permite que o visitante envie uma selfie e encontre suas fotos em todos os albuns. O processamento e local (sem servico pago), os vetores ficam em arquivos e nao no banco de dados.', 'ml-gallery-pro' ); ?></p>
 
 			<div class="mlgp-faces-card" id="mlgp-faces-status">
 				<h2><?php esc_html_e( 'Estado', 'ml-gallery-pro' ); ?></h2>
-				<div class="mlgp-faces-bar"><span id="mlgp-faces-bar-fill"></span></div>
+				<div class="mlgp-faces-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="<?php esc_attr_e( 'Progresso da indexacao', 'ml-gallery-pro' ); ?>"><span id="mlgp-faces-bar-fill"></span></div>
+					<p class="mlgp-faces-pct" id="mlgp-faces-pct"></p>
+					<dl class="mlgp-faces-prog" id="mlgp-faces-prog"></dl>
 				<p id="mlgp-faces-line"><?php esc_html_e( 'Carregando...', 'ml-gallery-pro' ); ?></p>
 				<p class="mlgp-faces-actions">
 					<button type="button" class="button" data-faces-act="setup"><?php esc_html_e( 'Preparar motor', 'ml-gallery-pro' ); ?></button>
@@ -971,6 +973,7 @@ final class Faces {
 			'setup_failed' => is_file( $data . '/setup.fail' ),
 			'public_dir' => $this->dir_is_public(),
 			'running'  => $this->index_running(),
+			'now'      => time(),
 			'state'    => $st,
 			'index_mb' => $this->index_size_mb(),
 			'enabled'  => ! empty( $this->settings()['enabled'] ),

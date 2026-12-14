@@ -95,15 +95,45 @@ def _cmd_index(a):
     idx_dir = os.path.join(data, 'idx'); os.makedirs(idx_dir, exist_ok=True)
     state_path = os.path.join(data, 'state.json')
     max_load = float(os.environ.get('MLGP_FACES_MAXLOAD', '4'))
+    # Lista as fotos de todos os albuns antes de comecar: o total de fotos e o denominador do progresso.
+    # 'files' = fotos exatas do manifesto (inclui anexos da biblioteca fora da pasta). Sem 'files': varredura da pasta (formato antigo).
+    plan = []
+    for g in manifest:
+        plan.append([os.path.relpath(p, g['dir']) for p in g['files']] if g.get('files') else list_photos(g['dir']))
+    t0 = time.time()
+    pause_t = [0.0]   # segundos parados (pausa manual ou carga alta): fora da conta de velocidade
+    last_write = [0.0]
     st = {'status': 'running', 'total': len(manifest), 'done': 0, 'photos': 0, 'faces': 0,
-          'current': '', 'started': int(time.time()), 'updated': int(time.time()), 'pid': os.getpid(), 'errors': 0}
-    write_json(state_path, st)
+          'albums_total': len(manifest), 'album_index': 0,
+          'photos_total': sum(len(p) for p in plan), 'photos_done': 0,
+          'current': '', 'started': int(t0), 'updated': int(t0), 'pid': os.getpid(), 'errors': 0,
+          'rate_per_min': 0.0, 'eta_sec': None, 'active_sec': 0}
+
+    def save(force=False):
+        now = time.time()
+        if not force and now - last_write[0] < 1.0:
+            return
+        active = max(now - t0 - pause_t[0], 1e-6)
+        st['updated'] = int(now)
+        st['active_sec'] = int(active)
+        st['rate_per_min'] = round(st['photos'] * 60.0 / active, 1)
+        rest = st['photos_total'] - st['photos_done']
+        if rest <= 0:
+            st['eta_sec'] = 0
+        elif st['photos']:
+            st['eta_sec'] = int(rest * active / st['photos'])
+        else:
+            st['eta_sec'] = None
+        write_json(state_path, st)
+        last_write[0] = now
+
+    save(True)
     stop = os.path.join(data, 'stop'); pause = os.path.join(data, 'pause')
     for n, g in enumerate(manifest, 1):
         gid, folder = str(g['id']), g['dir']
         dest = os.path.join(idx_dir, gid + '.npz')
-        # 'files' = fotos exatas do manifesto (inclui anexos da biblioteca fora da pasta). Sem 'files': varredura da pasta (formato antigo).
-        photos = [os.path.relpath(p, folder) for p in g['files']] if g.get('files') else list_photos(folder)
+        photos = plan[n - 1]
+        st['album_index'] = n; st['current'] = gid; save(True)
         E = np.zeros((0, 128), np.float16); R = np.zeros((0, 15), np.float32); A = np.array([], dtype='<U1')
         known = set()
         if os.path.exists(dest):
@@ -114,8 +144,9 @@ def _cmd_index(a):
             except Exception:
                 known = set()
         todo = [p for p in photos if p not in known]
+        st['photos_done'] += len(photos) - len(todo)   # fotos ja indexadas em rodada anterior contam no progresso
         if not todo and os.path.exists(dest):
-            st['done'] += 1; continue
+            st['done'] += 1; save(True); continue
         newE, newR, newA, processed = [], [], [], []
 
         def flush():
@@ -130,32 +161,31 @@ def _cmd_index(a):
         last_flush = time.time()
         for f in todo:
             while os.path.exists(pause) and not os.path.exists(stop):
-                st['status'] = 'paused'; st['updated'] = int(time.time()); write_json(state_path, st); time.sleep(5)
+                p0 = time.time(); st['status'] = 'paused'; save(True)
+                time.sleep(5); pause_t[0] += time.time() - p0
             if os.path.exists(stop):
                 break
             try:
                 while os.getloadavg()[0] > max_load and not os.path.exists(stop):
-                    st['status'] = 'waiting_load'; st['updated'] = int(time.time()); write_json(state_path, st)
-                    time.sleep(10)
+                    w0 = time.time(); st['status'] = 'waiting_load'; save(True)
+                    time.sleep(10); pause_t[0] += time.time() - w0
                 for e, r in faces_of(cv2, det, rec, np, os.path.join(folder, f)):
                     newE.append(e.astype(np.float16)); newR.append(r.astype(np.float32)); newA.append(os.path.basename(f))
             except Exception:
                 st['errors'] += 1
             processed.append(f)
-            st['photos'] += 1
+            st['photos'] += 1; st['photos_done'] += 1
             st['status'] = 'running'
-            if st['photos'] % 25 == 0:
-                st.update(current=gid, updated=int(time.time())); write_json(state_path, st)
+            save()
             if len(processed) % 200 == 0 or time.time() - last_flush > 120:
                 flush(); last_flush = time.time()
         flush()
         st['faces'] += len(newE)
         if os.path.exists(stop):
             break
-        st['done'] += 1; st['current'] = gid; st['updated'] = int(time.time())
-        write_json(state_path, st)
+        st['done'] += 1; save(True)
     st['status'] = 'stopped' if os.path.exists(stop) else 'finished'
-    st['updated'] = int(time.time()); write_json(state_path, st)
+    save(True)
     for f in (stop, ):
         try: os.remove(f)
         except OSError: pass
