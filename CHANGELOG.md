@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.15] - 2026-12-14
+
+### Corrigido
+- Seguranca: o motor de reconhecimento facial (`engine/mlgp_faces.py`) deixou de ficar na pasta publica do plugin. O codigo agora vive em `engine/mlgp_faces.php` (guarda que encerra a requisicao HTTP) e e copiado para a pasta de dados ao usar o motor (`bin/mlgp_faces.py`). Os scripts `runner.sh` e `setup.sh` continuam em `engine/` porque o agendamento do servidor aponta para eles.
+
 ## [0.35.14] - 2026-12-14
 
 ### Adicionado

@@ -285,6 +285,38 @@ final class Faces {
 		}
 	}
 
+		/**
+	 * Copies the Python engine out of the public plugin folder into the data dir.
+	 * The source is engine/mlgp_faces.php (guard line exits when requested over HTTP),
+	 * so the web server never returns the .py as text. The copy is rewritten only when its content changes.
+	 *
+	 * @return void
+	 */
+	private function sync_engine_copy(): void {
+	$raw = @file_get_contents( MLGP_DIR . 'engine/mlgp_faces.php' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+	if ( false === $raw ) {
+	return;
+	}
+	$nl = strpos( $raw, "\n" );
+	if ( false === $nl ) {
+	return;
+	}
+	$py  = substr( $raw, $nl + 1 );
+	$bin = $this->data_dir() . '/bin';
+	if ( ! is_dir( $bin ) && ! wp_mkdir_p( $bin ) ) {
+	return;
+	}
+	$dst = $bin . '/mlgp_faces.py';
+	if ( is_file( $dst ) && md5_file( $dst ) === md5( $py ) ) {
+	return;
+	}
+	$tmp = $dst . '.part';
+	if ( false === file_put_contents( $tmp, $py ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	return;
+	}
+	rename( $tmp, $dst ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+	}
+
 	/**
 	 * Engine files location.
 	 *
@@ -292,8 +324,9 @@ final class Faces {
 	 */
 	private function engine(): array {
 		$data = $this->data_dir();
+			$this->sync_engine_copy();
 		return [
-			'script' => MLGP_DIR . 'engine/mlgp_faces.py',
+			'script' => $data . '/bin/mlgp_faces.py',
 			'setup'  => MLGP_DIR . 'engine/setup.sh',
 			'python' => $data . '/venv/bin/python',
 			'data'   => $data,

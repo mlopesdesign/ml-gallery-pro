@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.14
+Stable tag: 0.35.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.15 =
+* Corrigido: o motor de reconhecimento facial (engine/mlgp_faces.py) podia ser baixado pelo navegador de qualquer pessoa, pelo endereco do site. Agora o codigo fica guardado em arquivo PHP e e copiado para a pasta de dados fora do site ao usar o motor. Nada muda para quem usa o plugin.
 
 = 0.35.14 =
 * Novo: a pagina Reconhecimento facial mostra a versao do plugin no cabecalho.

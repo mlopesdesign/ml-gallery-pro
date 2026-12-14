@@ -17,14 +17,14 @@ if [ -f "$D/cmd.setup" ]; then
 fi
 if [ -f "$D/cmd.index" ] && [ -x "$PY" ]; then
   rm -f "$D/cmd.index"
-  nohup nice -n 19 $IONICE "$PY" "$SELF/mlgp_faces.py" index --data "$D" >> "$D/index.log" 2>&1 8>&- &
+  nohup nice -n 19 $IONICE "$PY" "$D/bin/mlgp_faces.py" index --data "$D" >> "$D/index.log" 2>&1 8>&- &
 fi
 if [ -f "$D/enabled" ] && [ -f "$D/setup.ok" ] && [ -x "$PY" ]; then
   # So sobe o serve se ninguem segura serve.lock; backoff de 60 s apos falha.
   if flock -n 9 9>"$D/serve.lock"; then
     if [ ! -f "$D/serve.fail" ] || [ $(( $(date +%s) - $(stat -c %Y "$D/serve.fail") )) -ge 60 ]; then
       rm -f "$D/serve.fail"
-      ( nohup nice -n 10 "$PY" "$SELF/mlgp_faces.py" serve --data "$D" >> "$D/serve.log" 2>&1 8>&- || touch "$D/serve.fail" ) >/dev/null 2>&1 8>&- &
+      ( nohup nice -n 10 "$PY" "$D/bin/mlgp_faces.py" serve --data "$D" >> "$D/serve.log" 2>&1 8>&- || touch "$D/serve.fail" ) >/dev/null 2>&1 8>&- &
     fi
   fi
 fi

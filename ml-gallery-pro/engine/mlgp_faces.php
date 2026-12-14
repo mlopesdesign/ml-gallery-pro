@@ -1,3 +1,4 @@
+<?php exit; ?>
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """ML Gallery Pro - motor de reconhecimento facial (YuNet + SFace via OpenCV).
