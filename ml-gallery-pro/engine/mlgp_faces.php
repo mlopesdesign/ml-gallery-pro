@@ -27,10 +27,11 @@ def load_models(data):
 
 
 def faces_of(cv2, det, rec, np, path):
-    """Retorna lista de (embedding L2, linha YuNet reescalada p/ tamanho original)."""
+    """Retorna lista de (embedding L2, linha YuNet reescalada p/ tamanho original).
+    None quando a foto nao abre (arquivo ausente ou formato que o OpenCV nao le)."""
     img = cv2.imread(path)
     if img is None:
-        return []
+        return None
     h, w = img.shape[:2]
     sc = min(1.0, MAX_SIDE / max(h, w))
     im = cv2.resize(img, (int(w * sc), int(h * sc))) if sc < 1 else img
@@ -108,7 +109,8 @@ def _cmd_index(a):
           'albums_total': len(manifest), 'album_index': 0,
           'photos_total': sum(len(p) for p in plan), 'photos_done': 0,
           'current': '', 'started': int(t0), 'updated': int(t0), 'pid': os.getpid(), 'errors': 0,
-          'rate_per_min': 0.0, 'eta_sec': None, 'active_sec': 0}
+          'rate_per_min': 0.0, 'eta_sec': None, 'active_sec': 0,
+          'unreadable': 0, 'nofaces': 0, 'unreadable_examples': []}
 
     def save(force=False):
         now = time.time()
@@ -170,7 +172,14 @@ def _cmd_index(a):
                 while os.getloadavg()[0] > max_load and not os.path.exists(stop):
                     w0 = time.time(); st['status'] = 'waiting_load'; save(True)
                     time.sleep(10); pause_t[0] += time.time() - w0
-                for e, r in faces_of(cv2, det, rec, np, os.path.join(folder, f)):
+                res = faces_of(cv2, det, rec, np, os.path.join(folder, f))
+                if res is None:
+                    st['unreadable'] += 1
+                    if len(st['unreadable_examples']) < 5:
+                        st['unreadable_examples'].append(os.path.join(folder, f))
+                elif not res:
+                    st['nofaces'] += 1
+                for e, r in (res or []):
                     newE.append(e.astype(np.float16)); newR.append(r.astype(np.float32)); newA.append(os.path.basename(f))
             except Exception:
                 st['errors'] += 1

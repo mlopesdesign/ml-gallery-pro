@@ -81,6 +81,11 @@
 				rows.push(['Tempo restante', running ? dur(s.eta_sec) : (st === 'finished' ? 'concluido' : '-')]);
 				rows.push(['Rostos encontrados', num(s.faces)]);
 				rows.push(['Fotos com erro', num(s.errors)]);
+				rows.push(['Fotos sem leitura (arquivo nao abre)', num(s.unreadable || 0)]);
+				rows.push(['Fotos sem rosto', num(s.nofaces || 0)]);
+				var sc = d.scan || {};
+				rows.push(['Itens de galeria fora da indexacao', sc.items !== undefined ? num(sc.no_file || 0) + ' sem arquivo no disco' + ((sc.excluded || 0) ? ', ' + num(sc.excluded) + ' em galerias excluidas' : '') : '-']);
+				rows.push(['Itens cadastrados no banco', sc.all_items !== undefined ? num(sc.all_items) + ' (visiveis e publicados: ' + num(sc.items || 0) + ')' : '-']);
 				rows.push(['Ultima atividade', age ? 'ha ' + dur(age) : '-']);
 				setRows(rows);
 			} else {

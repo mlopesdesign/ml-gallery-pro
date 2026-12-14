@@ -21,6 +21,7 @@ final class Faces {
 
 	/** Option com as fotos bloqueadas pelos proprios visitantes ('galeria:arquivo' => timestamp). */
 	const BLOCK_OPT = 'mlgp_faces_blocked';
+	const SCAN_OPT  = 'mlgp_faces_scan';
 	/** @var Members */
 	private $members;
 
@@ -460,16 +461,26 @@ final class Faces {
 			 ORDER BY g.id DESC, i.sort_order, i.id"
 		);
 		$skip = [];
+		$scan = [ 'items' => 0, 'excluded' => 0, 'no_file' => 0, 'examples' => [] ];
+		$scan['all_items'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['gallery_items']}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$by   = [];
 		foreach ( (array) $rows as $row ) {
 			$gid = (int) $row->gid;
 			if ( ! isset( $skip[ $gid ] ) ) {
 				$skip[ $gid ] = $this->is_gallery_excluded( $gid );
 			}
+			$scan['items']++;
 			if ( $skip[ $gid ] ) {
+				$scan['excluded']++;
 				continue;
 			}
 			$file = $this->item_file( (string) $row->large_path, (string) $row->large_url, (int) $row->attachment_id );
+			if ( '' === $file ) {
+				$scan['no_file']++;
+				if ( count( $scan['examples'] ) < 5 ) {
+					$scan['examples'][] = [ 'gallery' => $gid, 'attachment' => (int) $row->attachment_id, 'path' => (string) $row->large_path, 'url' => (string) $row->large_url ];
+				}
+			}
 			if ( '' !== $file ) {
 				$by[ $gid ][] = $file;
 			}
@@ -480,6 +491,7 @@ final class Faces {
 			$list[] = [ 'id' => (int) $gid, 'dir' => dirname( $files[0] ), 'files' => array_values( array_unique( $files ) ) ];
 		}
 		$this->ensure_dirs();
+		$scan['galleries'] = count( $list ); $scan['at'] = time(); update_option( self::SCAN_OPT, $scan, false );
 		file_put_contents( $this->data_dir() . '/manifest.json', wp_json_encode( $list ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		// Apaga vetores so de galerias excluidas ou que nao existem mais (nunca por falha momentanea de pasta).
 		$exist = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$tables['galleries']}" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -1009,6 +1021,7 @@ final class Faces {
 			'now'      => time(),
 			'state'    => $st,
 			'index_mb' => $this->index_size_mb(),
+			'scan'     => get_option( self::SCAN_OPT, [] ),
 			'enabled'  => ! empty( $this->settings()['enabled'] ),
 		];
 	}

@@ -10,6 +10,14 @@ with this file.
 
 ---
 
+## [0.35.16] - 2026-12-14
+
+### Adicionado
+- Reconhecimento facial: diagnostico da indexacao na tela: fotos sem leitura, fotos sem rosto, itens sem arquivo no disco e itens em galerias excluidas, com o total cadastrado no banco.
+
+### Corrigido
+- Fotos que o OpenCV nao abre eram descartadas sem aviso; agora sao contadas.
+
 ## [0.35.15] - 2026-12-14
 
 ### Corrigido
