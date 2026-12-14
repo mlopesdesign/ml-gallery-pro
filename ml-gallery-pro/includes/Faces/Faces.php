@@ -1249,7 +1249,8 @@ final class Faces {
 			wp_send_json_error( [ 'message' => __( 'Não encontramos um rosto nítido na foto. Use uma selfie de frente, bem iluminada.', 'ml-gallery-pro' ) ], 422 );
 		}
 
-		wp_send_json_success( $this->build_results( $json ) );
+		$order = ( isset( $_POST['order'] ) && 'asc' === sanitize_key( wp_unslash( $_POST['order'] ) ) ) ? 'asc' : 'desc'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			wp_send_json_success( $this->build_results( $json, $order ) );
 	}
 
 	/**
@@ -1534,7 +1535,7 @@ final class Faces {
 	 * @param array<string,mixed> $json Engine output.
 	 * @return array<string,mixed>
 	 */
-	private function build_results( array $json ): array {
+	private function build_results( array $json, string $order = 'desc' ): array {
 		global $wpdb;
 		$tables = Installer::get_tables();
 		$ex     = $this->exclusions();
@@ -1555,7 +1556,7 @@ final class Faces {
 		$groups = [];
 		$block  = [];
 		foreach ( $by_gallery as $gid => $list ) {
-			$gal = $wpdb->get_row( $wpdb->prepare( "SELECT id, title, slug FROM {$tables['galleries']} WHERE id = %d AND status IN ('publish','published')", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$gal = $wpdb->get_row( $wpdb->prepare( "SELECT id, title, slug, published_at, created_at FROM {$tables['galleries']} WHERE id = %d AND status IN ('publish','published')", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			if ( ! $gal ) {
 				continue;
 			}
@@ -1595,15 +1596,26 @@ final class Faces {
 			if ( ! $photos ) {
 				continue;
 			}
-			$groups[] = [
+			// Data do album: publicacao; sem ela, criacao. 0 = sem data (vai para o fim da lista).
+				$raw_date = (string) ( $gal->published_at ?: $gal->created_at );
+				$ts       = ( '' !== $raw_date && '0000-00-00 00:00:00' !== $raw_date ) ? (int) mysql2date( 'U', $raw_date ) : 0;
+				$groups[] = [
 				'id'     => (int) $gal->id,
 				'title'  => (string) $gal->title,
 				'url'    => $this->album_view_url( (int) $gal->id, (string) $gal->slug ),
-				'best'   => $photos[0]['score'],
+				'ts'     => $ts,
+					'date'   => $ts ? date_i18n( 'd/m/Y', $ts ) : '',
+					'best'   => $photos[0]['score'],
 				'photos' => $photos,
 			];
 		}
-		usort( $groups, static function ( $a, $b ) {
+		$asc = ( 'asc' === $order ); // Ordem cronologica pela data do album; sem data fica no fim.
+			usort( $groups, static function ( $a, $b ) use ( $asc ) {
+				if ( ! $a['ts'] || ! $b['ts'] ) {
+					return ( $a['ts'] ? 0 : 1 ) - ( $b['ts'] ? 0 : 1 ) ?: ( $b['best'] <=> $a['best'] );
+				}
+				$c = $asc ? ( $a['ts'] <=> $b['ts'] ) : ( $b['ts'] <=> $a['ts'] );
+				return $c ?: ( $b['best'] <=> $a['best'] );
 			return $b['best'] <=> $a['best'];
 		} );
 
@@ -1615,7 +1627,7 @@ final class Faces {
 
 		return [
 			'block'     => [ 'token' => $token, 'count' => count( array_unique( $block ) ) ],
-			'groups'    => array_slice( $groups, 0, 60 ),
+			'groups'    => $groups,
 			'galleries' => (int) ( $json['galleries'] ?? 0 ),
 			'faces'     => (int) ( $json['faces'] ?? 0 ),
 		];

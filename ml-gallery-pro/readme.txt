@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.12
+Stable tag: 0.35.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.13 =
+* Corrigido: a busca por rosto trazia so cerca de 60 albuns e cortava os antigos. O limite de 400 fotos era global e ordenado por semelhanca, entao albuns com semelhanca menor sumiam. Agora o limite vale por album e nao ha corte de albuns.
+* Novo: cada album mostra a data. Os albuns saem do mais novo para o mais antigo, com filtro para escolher a ordem inversa.
 
 = 0.35.12 =
 * Corrigido: a busca por rosto nao mostrava os albuns antigos. Galerias com fotos da biblioteca de midia (sem caminho em disco) saiam do indice sem aviso. Agora cada foto e indexada pelo proprio arquivo; reindexe em Configuracoes do reconhecimento facial para incluir os albuns antigos.

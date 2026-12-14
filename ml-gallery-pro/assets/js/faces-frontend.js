@@ -190,7 +190,18 @@
 			return box;
 		}
 
-		function render(data) {
+		// Ordena os albuns pela data (ts). Sem data vai para o fim, em qualquer ordem.
+			function sortGroups(list, asc) {
+				return list.slice().sort(function (a, b) {
+					if (!a.ts || !b.ts) { return (a.ts ? 0 : 1) - (b.ts ? 0 : 1) || b.best - a.best; }
+					var c = asc ? a.ts - b.ts : b.ts - a.ts;
+					return c || b.best - a.best;
+				});
+			}
+
+			function render(data) {
+				var asc = render.asc === true;
+				data.groups = sortGroups(data.groups, asc);
 			out.textContent = '';
 			if (!data.groups.length) { say('Não encontramos fotos parecidas. Sua selfie foi apagada. Tente outra, de frente e bem iluminada.'); msg.focus(); return; }
 			var total = data.groups.reduce(function (n, g) { return n + g.photos.length; }, 0);
@@ -203,11 +214,20 @@
 			var note = document.createElement('p'); note.className = 'mlgp-fs__note';
 			note.textContent = 'O percentual em cada foto é a semelhança com a sua selfie, não a certeza de que é você. Quanto maior, mais provável; quanto menor, maior a chance de erro, e pessoas parecidas podem aparecer. Confira cada foto antes de considerar que é você.';
 			out.appendChild(note);
-			if (data.block && data.block.token && data.block.count) { out.appendChild(blockBox(data.block)); }
+			var ordBox = document.createElement('div'); ordBox.className = 'mlgp-fs__order';
+				var ordLbl = document.createElement('label'); ordLbl.textContent = 'Ordem dos álbuns: ';
+				var ordSel = document.createElement('select'); ordSel.className = 'mlgp-fs__select';
+				[['desc', 'Mais novos primeiro'], ['asc', 'Mais antigos primeiro']].forEach(function (o) {
+					var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1];
+					op.selected = (o[0] === 'asc') === asc; ordSel.appendChild(op);
+				});
+				ordSel.addEventListener('change', function () { render.asc = ordSel.value === 'asc'; render(data); });
+				ordLbl.appendChild(ordSel); ordBox.appendChild(ordLbl); out.appendChild(ordBox);
+				if (data.block && data.block.token && data.block.count) { out.appendChild(blockBox(data.block)); }
 			data.groups.forEach(function (g) {
 				var sec = document.createElement('section'); sec.className = 'mlgp-fs__group';
 				var h = document.createElement('h4'), l = document.createElement('a'); l.href = g.url; l.textContent = g.title;
-				var c = document.createElement('small'); c.textContent = g.photos.length + (g.photos.length === 1 ? ' foto' : ' fotos');
+				var c = document.createElement('small'); c.textContent = g.photos.length + (g.photos.length === 1 ? ' foto' : ' fotos') + (g.date ? ' · ' + g.date : '');
 				h.appendChild(l); h.appendChild(c); sec.appendChild(h);
 				var grid = document.createElement('div'); grid.className = 'mlgp-fs__grid'; sec.appendChild(grid);
 				var shown = 0;

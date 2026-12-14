@@ -199,7 +199,15 @@ def search_core(data, cv2, det, rec, np, files, floor, limit):
             sc = float(m[i])
             if key not in best or sc > best[key][0]:
                 best[key] = (sc, [round(float(v), 1) for v in rows[i][:4]])
-    top = sorted(best.items(), key=lambda kv: -kv[1][0])[:int(limit)]
+    # Limite por ALBUM (nao global): antes, um corte global de 'limit' fotos por score
+    # apagava os albuns antigos (scores mais baixos). Cada album guarda suas melhores 'limit'.
+    por_album = {}
+    for kv in best.items():
+        por_album.setdefault(kv[0][0], []).append(kv)
+    top = []
+    for lst in por_album.values():
+        lst.sort(key=lambda kv: -kv[1][0])
+        top.extend(lst[:int(limit)])
     return {'ok': True, 'galleries': n_gal, 'faces': n_faces, 'selfies': len(Q),
             'results': [{'gallery_id': k[0], 'file': k[1], 'score': round(v[0], 4), 'box': v[1]} for k, v in top]}
 

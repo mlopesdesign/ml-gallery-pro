@@ -10,6 +10,14 @@ with this file.
 
 ---
 
+## [0.35.13] - 2026-12-14
+
+### Corrigido
+- Busca por rosto: o limite de 400 fotos era global e ordenado por semelhanca, o que cortava os albuns antigos (scores menores). Agora o limite e por album (`engine/mlgp_faces.py`, `search_core`) e `build_results` nao corta mais em 60 albuns (`includes/Faces/Faces.php`).
+
+### Adicionado
+- Busca por rosto: cada album mostra a data (publicacao ou criacao). Os albuns saem do mais novo para o mais antigo, com filtro "Ordem dos albuns" para a ordem inversa (`assets/js/faces-frontend.js`). Albuns sem data vao para o fim.
+
 ## [0.35.12] - 2026-12-14
 
 ### Corrigido
