@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.16
+Stable tag: 0.35.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.17 =
+* Corrigido: o contador "Rostos encontrados" mostrava 0 quando a indexacao so confirmava fotos ja indexadas. Agora mostra o total de rostos guardados no indice.
 
 = 0.35.16 =
 * Novo: a tela de Reconhecimento facial mostra quantas fotos nao abriram, quantas nao tem rosto e quantos itens da galeria ficaram fora da indexacao (sem arquivo no disco, ou em galeria excluida), com o total cadastrado no banco.

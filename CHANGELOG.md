@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.17] - 2026-12-14
+
+### Corrigido
+- Reconhecimento facial: "Rostos encontrados" mostrava 0 numa rodada que nao processava fotos novas. Agora o contador soma os rostos ja guardados no indice.
+
 ## [0.35.16] - 2026-12-14
 
 ### Adicionado

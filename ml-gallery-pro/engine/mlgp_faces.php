@@ -82,6 +82,20 @@ def cmd_index(a):
         raise
 
 
+def indexed_faces(manifest, idx_dir):
+    """Total de rostos ja guardados no indice dos albuns do manifesto (contador acumulado entre rodadas)."""
+    import numpy as np
+    total = 0
+    for g in manifest:
+        p = os.path.join(idx_dir, str(g["id"]) + ".npz")
+        if os.path.exists(p):
+            try:
+                total += int(np.load(p, allow_pickle=False)["e"].shape[0])
+            except Exception:
+                pass
+    return total
+
+
 def _cmd_index(a):
     import numpy as np
     data = a.data
@@ -105,7 +119,7 @@ def _cmd_index(a):
     t0 = time.time()
     pause_t = [0.0]   # segundos parados (pausa manual ou carga alta): fora da conta de velocidade
     last_write = [0.0]
-    st = {'status': 'running', 'total': len(manifest), 'done': 0, 'photos': 0, 'faces': 0,
+    st = {'status': 'running', 'total': len(manifest), 'done': 0, 'photos': 0, 'faces': indexed_faces(manifest, idx_dir),
           'albums_total': len(manifest), 'album_index': 0,
           'photos_total': sum(len(p) for p in plan), 'photos_done': 0,
           'current': '', 'started': int(t0), 'updated': int(t0), 'pid': os.getpid(), 'errors': 0,
