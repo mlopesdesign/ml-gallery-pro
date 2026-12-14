@@ -136,8 +136,23 @@ in this order:
 
 Always ship the first one. Only these exact names are accepted: there is no
 fallback to any other ZIP or to the tag source archive (zipball). Every release
-must be published in `ml-gallery-pro-releases` (CI does it when the
-`GH_RELEASE_TOKEN` secret exists).
+must be published in `ml-gallery-pro-releases`. The CI does NOT do this (no
+`GH_RELEASE_TOKEN` secret; the step was removed). Publish it by hand, from the
+PC, with the existing `gh` login: see "Publicar no repositorio de releases".
+
+### Publicar no repositorio de releases (manual, a cada versao)
+
+Feito pela sessao no PC do Marcio, com o login `gh` que ja existe. Nenhum token novo.
+
+1. Esperar o CI da tag `vX.Y.Z` ficar verde: `gh run list -R mlopesdesign/ml-gallery-pro -L 1`.
+2. Baixar o ZIP gerado pelo CI (nao gerar outro): `gh release download vX.Y.Z -R mlopesdesign/ml-gallery-pro -D <pasta> -p '*.zip'`.
+3. Conferir SHA-256 do ZIP baixado com o SHA-256 escrito no corpo do release (`gh release view vX.Y.Z -R mlopesdesign/ml-gallery-pro --json body`). Tem de ser igual.
+4. Publicar no repositorio de releases, marcado como Latest:
+   `gh release create vX.Y.Z <zip> -R mlopesdesign/ml-gallery-pro-releases --target main --title "ML Gallery Pro vX.Y.Z" --latest --notes "<SHA-256 e notas>"`.
+5. Conferir: `gh release list -R mlopesdesign/ml-gallery-pro-releases -L 1` mostra vX.Y.Z como Latest, e o asset baixado de la tem o mesmo SHA-256 do passo 3.
+6. Registrar a versao e o SHA-256 no `ESTADO.md` e no `REGISTRO_ACOES.md`.
+
+Nunca publicar um ZIP diferente do gerado pelo CI, nem versao sem CI verde.
 
 ---
 
