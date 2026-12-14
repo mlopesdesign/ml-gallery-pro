@@ -320,7 +320,9 @@ final class Repository {
 		$slug     = isset( $data['slug'] ) ? sanitize_title( wp_unslash( (string) $data['slug'] ) ) : '';
 		// Galeria nova nasce Publicada (Rascunho deixava a galeria fora do carrossel); edição sem status mantém o atual.
 		$existing = $id ? $this->get_gallery( $id ) : null;
-		$status   = $this->sanitize_status( $data['status'] ?? ( $existing['status'] ?? 'publish' ) );
+		// Status vazio (campo nao enviado) nao e rascunho: cai no atual ou em publicado. Antes '' virava draft e a galeria saia do indice.
+		$raw_status = isset( $data['status'] ) ? (string) $data['status'] : '';
+		$status   = $this->sanitize_status( '' !== $raw_status ? $raw_status : ( $existing['status'] ?? 'publish' ) );
 		$settings = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : [];
 
 		if ( '' === $title ) {
@@ -1365,7 +1367,9 @@ final class Repository {
 		$slug     = isset( $data['slug'] ) ? sanitize_title( wp_unslash( (string) $data['slug'] ) ) : '';
 		// Álbum novo nasce Publicado; edição sem status mantém o atual.
 		$existing = $id ? $this->get_album( $id ) : null;
-		$status   = $this->sanitize_status( $data['status'] ?? ( $existing['status'] ?? 'publish' ) );
+		// Status vazio (campo nao enviado) nao e rascunho: cai no atual ou em publicado. Antes '' virava draft e a galeria saia do indice.
+		$raw_status = isset( $data['status'] ) ? (string) $data['status'] : '';
+		$status   = $this->sanitize_status( '' !== $raw_status ? $raw_status : ( $existing['status'] ?? 'publish' ) );
 		$settings = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : [];
 
 		if ( '' === $title ) {

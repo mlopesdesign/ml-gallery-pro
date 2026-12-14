@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.17
+Stable tag: 0.35.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,13 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.19 =
+* Corrigido (critico): galeria ou album salvo sem status informado virava Rascunho e saia do indice facial e do site. Agora mantem o status atual, ou Publicado para novo.
+
+= 0.35.18 =
+* Corrigido (critico): fotos com erro na leitura de rostos eram marcadas como concluidas e nunca mais tentadas. Agora ficam pendentes e sao reprocessadas na proxima rodada.
+* Corrigido: fotos cadastradas so com caminho local (file_path) eram descartadas do indice sem aviso. Agora entram na indexacao.
 
 = 0.35.17 =
 * Corrigido: o contador "Rostos encontrados" mostrava 0 quando a indexacao so confirmava fotos ja indexadas. Agora mostra o total de rostos guardados no indice.

@@ -196,7 +196,10 @@ def _cmd_index(a):
                 for e, r in (res or []):
                     newE.append(e.astype(np.float16)); newR.append(r.astype(np.float32)); newA.append(os.path.basename(f))
             except Exception:
+                # Foto com erro nao entra em 'processed': fica pendente e e tentada de novo na proxima rodada.
                 st['errors'] += 1
+                save()
+                continue
             processed.append(f)
             st['photos'] += 1; st['photos_done'] += 1
             st['status'] = 'running'

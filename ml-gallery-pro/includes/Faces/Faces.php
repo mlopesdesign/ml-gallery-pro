@@ -454,7 +454,7 @@ final class Faces {
 		// Uma linha por foto visivel, na ordem do album. Antes, MIN() por galeria: uma foto sem caminho em disco
 		// (anexo da biblioteca) zerava o caminho e a galeria inteira saia do indice, sem aviso.
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT g.id AS gid, i.attachment_id, i.large_path, i.large_url
+			"SELECT g.id AS gid, i.attachment_id, i.large_path, i.large_url, i.file_path
 			 FROM {$tables['galleries']} g
 			 INNER JOIN {$tables['gallery_items']} i ON i.gallery_id = g.id AND i.is_visible = 1
 			 WHERE g.status IN ('publish','published')
@@ -475,6 +475,10 @@ final class Faces {
 				continue;
 			}
 			$file = $this->item_file( (string) $row->large_path, (string) $row->large_url, (int) $row->attachment_id );
+			// Foto local cadastrada so com file_path (sem large_path) era descartada em silencio: usa-o como ultimo recurso.
+			if ( '' === $file && '' !== (string) $row->file_path ) {
+				$file = $this->resolve_file( (string) $row->file_path, '' );
+			}
 			if ( '' === $file ) {
 				$scan['no_file']++;
 				if ( count( $scan['examples'] ) < 5 ) {

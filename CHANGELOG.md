@@ -10,6 +10,17 @@ with this file.
 
 ---
 
+## [0.35.19] - 2026-12-14
+
+### Corrigido
+- Critico: galeria ou album salvo sem status informado virava Rascunho e saia do indice facial e do site. Agora mantem o status atual, ou Publicado para novo.
+
+## [0.35.18] - 2026-12-14
+
+### Corrigido
+- Critico: fotos com erro na leitura de rostos eram marcadas como concluidas e nunca mais tentadas. Agora ficam pendentes e sao reprocessadas na proxima rodada.
+- Fotos cadastradas so com caminho local (file_path) eram descartadas do indice sem aviso. Agora entram na indexacao.
+
 ## [0.35.17] - 2026-12-14
 
 ### Corrigido
