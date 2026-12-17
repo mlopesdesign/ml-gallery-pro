@@ -19,3 +19,7 @@ scratch/
 zip_audit/
 v30_clean/
 Auditoria Completa_ ML Gallery Pro (v0.23.17)
+
+# Arquivos internos de trabalho (nao publicar)
+/AGENTS.md
+/REGISTRO_ACOES.md
