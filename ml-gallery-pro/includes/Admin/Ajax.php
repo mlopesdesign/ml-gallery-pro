@@ -148,6 +148,11 @@ final class Ajax {
 			return;
 		}
 
+		// 0.35.20: rosto e assinantes seguem funcionando enquanto a licença comprada é revalidada.
+		if ( $this->is_face_action( $action ) && $this->license_manager->in_grace() ) {
+			return;
+		}
+
 		$message = __( 'Ative a licença do ML Gallery Pro (ou comece o teste grátis) para criar e editar galerias. As galerias publicadas continuam no ar.', 'ml-gallery-pro' );
 
 		if ( ! $is_ajax ) {
@@ -169,6 +174,21 @@ final class Ajax {
 			],
 			403
 		);
+	}
+
+	/**
+	 * Ações do reconhecimento facial e dos assinantes (status, busca por selfie, indexação, cadastro).
+	 *
+	 * @param string $action Ação AJAX.
+	 * @return bool
+	 */
+	private function is_face_action( string $action ): bool {
+		foreach ( [ 'mlgp_face_', 'mlgp_faces_', 'mlgp_m_' ] as $prefix ) {
+			if ( 0 === strpos( $action, $prefix ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

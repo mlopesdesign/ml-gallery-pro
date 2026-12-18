@@ -10,6 +10,14 @@ with this file.
 
 ---
 
+## [0.35.20] - 2026-12-17
+
+### Corrigido
+- Licenca: "Conferir agora" aparece tambem com a licenca travada.
+- Reconhecimento facial e assinantes seguem funcionando por ate 30 dias quando o comprovante de uma licenca comprada vence e a renovacao falha.
+- Licenca: falha da renovacao diaria (inclusive sem conexao) fica gravada e visivel na tela de licenca.
+- Inclui as correcoes criticas das versoes 0.35.18 e 0.35.19, ainda nao publicadas.
+
 ## [0.35.19] - 2026-12-14
 
 ### Corrigido

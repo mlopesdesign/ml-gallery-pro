@@ -121,6 +121,9 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 					// Sem internet: mantém o token atual até ele vencer (até 7 dias).
 					if ( 'offline' !== $resp->get_error_code() ) {
 						$this->save_error( (string) $saved['license_key'], 'license', $resp->get_error_code(), $resp->get_error_message() );
+					} else {
+						// 0.35.20: a falha de rede também fica registrada (sem apagar o token) para aparecer na tela de licença.
+						$this->note_refresh_error( $resp );
 					}
 					return $resp;
 				}
@@ -128,7 +131,11 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 			}
 
 			if ( 'trial' === $mode ) {
-				return $this->start_trial();
+				$trial = $this->start_trial();
+				if ( is_wp_error( $trial ) && 'offline' === $trial->get_error_code() ) {
+					$this->note_refresh_error( $trial );
+				}
+				return $trial;
 			}
 
 			return $this->state();
@@ -167,6 +174,7 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 			$trial_used = ! empty( $saved['trial_used'] ) || 'trial' === $mode;
 			$masked     = ! empty( $saved['license_key'] ) ? substr( (string) $saved['license_key'], 0, 3 ) . '•••••-' . substr( (string) $saved['license_key'], -5 ) : '';
 			$payload    = ! empty( $saved['token'] ) ? $this->verify( (string) $saved['token'] ) : null;
+			$refresh_error = ( isset( $saved['refresh_error'] ) && is_array( $saved['refresh_error'] ) ) ? $saved['refresh_error'] : null;
 
 			if ( ! $payload ) {
 				$status = (string) ( $saved['error'] ?? ( '' === $mode ? 'none' : 'needs_check' ) );
@@ -180,6 +188,8 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 					'key_masked' => $masked,
 					'trial_used' => $trial_used,
 					'message'    => (string) ( $saved['message'] ?? '' ),
+					'expired_at' => 0,
+					'refresh_error' => $refresh_error,
 				);
 			}
 
@@ -203,6 +213,8 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 				'key_masked' => $masked,
 				'trial_used' => $trial_used,
 				'message'    => $active ? '' : 'Não foi possível confirmar a licença nos últimos dias. Conecte o site à internet ou verifique a chave.',
+				'expired_at' => $active ? 0 : (int) ( $payload['exp'] ?? 0 ),
+				'refresh_error' => $refresh_error,
 			);
 		}
 
@@ -215,6 +227,20 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 		private function saved(): array {
 			$v = get_option( $this->option, array() );
 			return is_array( $v ) ? $v : array();
+		}
+
+		/** 0.35.20: guarda a última falha de renovação sem mexer no token nem na chave. */
+		private function note_refresh_error( WP_Error $error ): void {
+			$saved = $this->saved();
+			if ( empty( $saved ) ) {
+				return;
+			}
+			$saved['refresh_error'] = array(
+				'code'    => (string) $error->get_error_code(),
+				'message' => (string) $error->get_error_message(),
+				'time'    => time(),
+			);
+			update_option( $this->option, $saved, false );
 		}
 
 		private function save_error( string $key, string $mode, string $code, string $message ): void {

@@ -2379,6 +2379,9 @@ if (root || config.isPostEditor) {
 			actions += `<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-check-license>Conferir agora</button>`;
 			actions += `<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-deactivate-license>${escapeHtml(config.strings.licenseDeactivate || "Liberar este site")}</button>`;
 		}
+		if (!active && hasKey && payload.mode === "license") {
+			actions += `<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-check-license>Conferir agora</button>`;
+		}
 		if (!active || isTrial) {
 			actions += `<a class="mlgp-button mlgp-button--ghost" href="${escapeHtml(payload.buy_url || "https://tools.mlopesdesign.com.br/produtos/")}" target="_blank" rel="noopener">Comprar licença</a>`;
 		}

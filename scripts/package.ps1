@@ -66,6 +66,7 @@ New-Item -ItemType Directory -Force -Path $stagePlugin | Out-Null
 # Exclusion patterns applied relative to the staging root.
 $exclude = @(
     '\.git(/|\\|$)',
+    '\.omc(/|\\|$)',
     '\.DS_Store$',
     'Thumbs\.db$',
     'Desktop\.ini$',

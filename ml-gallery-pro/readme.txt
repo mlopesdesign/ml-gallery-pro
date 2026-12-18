@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.19
+Stable tag: 0.35.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,12 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.20 =
+* Licenca: o botao "Conferir agora" agora aparece tambem quando a licenca esta travada (comprovante vencido).
+* Reconhecimento facial e assinantes continuam funcionando por ate 30 dias quando o comprovante de uma licenca comprada vence e a renovacao falha. Criar e editar galerias segue travado.
+* Licenca: a falha da renovacao diaria (inclusive "sem conexao") passa a ser gravada e aparece na tela de licenca, sem apagar o token nem a chave.
+* Inclui as correcoes criticas das versoes 0.35.18 e 0.35.19, que nao tinham sido publicadas.
 
 = 0.35.19 =
 * Corrigido (critico): galeria ou album salvo sem status informado virava Rascunho e saia do indice facial e do site. Agora mantem o status atual, ou Publicado para novo.
