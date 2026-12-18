@@ -144,12 +144,13 @@ final class Ajax {
 			return;
 		}
 
-		if ( ! $this->license_manager->is_locked() ) {
+		// 0.35.21: reconhecimento facial e assinantes são públicos e NUNCA travam por licença.
+		// A licença só trava criar/editar galerias, álbuns e enviar fotos.
+		if ( $this->is_face_action( $action ) ) {
 			return;
 		}
 
-		// 0.35.20: rosto e assinantes seguem funcionando enquanto a licença comprada é revalidada.
-		if ( $this->is_face_action( $action ) && $this->license_manager->in_grace() ) {
+		if ( ! $this->license_manager->is_locked() ) {
 			return;
 		}
 

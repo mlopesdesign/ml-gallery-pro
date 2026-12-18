@@ -42,12 +42,6 @@ final class Manager {
 	private const LEGACY_OPTION_KEY = 'mlgp_license_state';
 
 	/**
-	 * 0.35.20: tempo (30 dias) em que rosto e assinantes seguem funcionando depois que o
-	 * comprovante de uma licença comprada vence sem conseguir renovar.
-	 */
-	private const GRACE_SECONDS = 2592000;
-
-	/**
 	 * Cliente de licenças.
 	 *
 	 * @var \ML_License_Client_V2|null
@@ -144,21 +138,6 @@ final class Manager {
 	}
 
 	/**
-	 * 0.35.20: licença comprada cujo comprovante venceu há pouco (renovação falhou).
-	 * Só libera rosto e assinantes; criar e editar galerias continua travado.
-	 *
-	 * @return bool
-	 */
-	public function in_grace(): bool {
-		$state = $this->get_state();
-		if ( ! empty( $state['active'] ) || 'license' !== (string) ( $state['mode'] ?? '' ) || 'needs_check' !== (string) ( $state['status'] ?? '' ) ) {
-			return false;
-		}
-		$expired_at = (int) ( $state['expired_at'] ?? 0 );
-		return $expired_at > 0 && ( time() - $expired_at ) <= self::GRACE_SECONDS;
-	}
-
-	/**
 	 * Returns a payload suitable for the admin UI.
 	 *
 	 * @return array<string, mixed>
@@ -204,10 +183,6 @@ final class Manager {
 			}
 		}
 
-		$grace = $this->in_grace();
-		if ( $grace && ! $active ) {
-			$message .= ' ' . __( 'O reconhecimento facial continua funcionando por até 30 dias. Clique em Conferir agora.', 'ml-gallery-pro' );
-		}
 		$refresh_error = ( isset( $state['refresh_error'] ) && is_array( $state['refresh_error'] ) ) ? $state['refresh_error'] : null;
 		if ( $refresh_error && ! empty( $refresh_error['time'] ) ) {
 			$message .= ' ' . sprintf(
@@ -237,7 +212,6 @@ final class Manager {
 			'last_sync'       => 0,
 			'status'          => (string) ( $state['status'] ?? '' ),
 			'is_full_active'  => $active,
-			'grace'           => $grace,
 			'refresh_error'   => $refresh_error,
 			'locked'          => ! $active,
 			'mode'            => $mode,

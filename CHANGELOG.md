@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.21] - 2026-12-17
+
+### Corrigido
+- Reconhecimento facial e cadastro de assinantes nunca travam por licenca. A licenca so trava criar/editar galerias, albuns e enviar fotos. Substitui a carencia de 30 dias da 0.35.20.
+
 ## [0.35.20] - 2026-12-17
 
 ### Corrigido
