@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.22
+Stable tag: 0.35.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.35.23 =
+* Corrigido (critico): reconhecimento facial não abria as fotos de álbuns antigos (caminho relativo) e as marcava como prontas; agora elas são lidas e entram na busca.
+* Corrigido: foto encontrada só pelo endereço usado no site não aparecia no resultado da busca.
 
 = 0.35.22 =
 * Corrigido: tela de login - ícones de mostrar senha e de ajuda apareciam como quadradinho vazio; campo de senha com fonte diferente; caixa "Lembrar-me" azul; rótulos e botão colados; logo pequena; ajuda em inglês.

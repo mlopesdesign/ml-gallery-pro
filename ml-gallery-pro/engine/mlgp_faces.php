@@ -158,6 +158,10 @@ def _cmd_index(a):
                 z = np.load(dest, allow_pickle=False)
                 E, R, A = z['e'], z['r'], z['a']
                 known = set(z['p'].tolist()) if 'p' in z.files else set(A.tolist())
+                if 'v' not in z.files:
+                    # Indice antigo guardava como pronta tambem a foto que nao abriu. Mantem so as que tem rosto; as outras sao lidas de novo, uma vez.
+                    with_face = set(A.tolist())
+                    known = set(p for p in known if os.path.basename(p) in with_face)
             except Exception:
                 known = set()
         todo = [p for p in photos if p not in known]
@@ -172,7 +176,7 @@ def _cmd_index(a):
             A2 = np.concatenate([A, np.array(newA)]) if newA else A
             P = np.array(sorted(known | set(processed)))
             tmp = dest + '.tmp.npz'
-            np.savez(tmp, e=E2, r=R2, a=A2, p=P)
+            np.savez(tmp, e=E2, r=R2, a=A2, p=P, v=np.array([2]))
             os.replace(tmp, dest)
 
         last_flush = time.time()
@@ -191,6 +195,10 @@ def _cmd_index(a):
                     st['unreadable'] += 1
                     if len(st['unreadable_examples']) < 5:
                         st['unreadable_examples'].append(os.path.join(folder, f))
+                    # Nao entra em 'processed': sera tentada de novo na proxima rodada.
+                    st['photos'] += 1; st['photos_done'] += 1
+                    save()
+                    continue
                 elif not res:
                     st['nofaces'] += 1
                 for e, r in (res or []):

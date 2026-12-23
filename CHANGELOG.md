@@ -10,6 +10,13 @@ with this file.
 
 ---
 
+## [0.35.23] - 2026-12-23
+
+### Corrigido
+- (critico) Reconhecimento facial não abria as fotos de álbuns antigos (caminho relativo no banco) e as marcava como prontas. Agora o caminho sai completo e essas fotos são lidas de novo.
+- Foto encontrada só por file_path/file_url era indexada mas sumia do resultado: a regra do arquivo agora é uma só.
+- A lista de fotos é refeita ao salvar também em servidor sem proc_open.
+
 ## [0.35.22] - 2026-12-23
 
 ### Corrigido

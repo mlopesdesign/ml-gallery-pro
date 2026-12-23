@@ -406,14 +406,27 @@ final class Faces {
 	private function resolve_file( string $path, string $url ): string {
 		$candidates = [];
 		if ( '' !== $path ) {
-			$candidates[] = $path;
+			// 0.35.23: caminho relativo ("wp-content/...") so vale junto com a raiz do site. Antes ele ia cru para o
+			// manifesto: o PHP achava o arquivo, mas o motor (que roda em outra pasta) nao abria a foto.
+			if ( path_is_absolute( $path ) ) {
+				$candidates[] = $path;
+			}
 			$candidates[] = ABSPATH . ltrim( $path, '/' );
 			$candidates[] = trailingslashit( WP_CONTENT_DIR ) . 'ml-gallery/' . ltrim( $path, '/' );
 		}
 		if ( '' !== $url ) {
-			$content_url = trailingslashit( content_url() );
-			if ( 0 === strpos( $url, $content_url ) ) {
-				$candidates[] = trailingslashit( WP_CONTENT_DIR ) . ltrim( substr( $url, strlen( $content_url ) ), '/' );
+			// Mesmo site com ou sem www e http/https conta como local (enderecos antigos).
+			$norm        = static function ( string $u ): string {
+				return (string) preg_replace( '#^(https?:)?//(www\.)?#i', '', $u );
+			};
+			$content_url = $norm( trailingslashit( content_url() ) );
+			$clean       = $norm( (string) strtok( $url, '?#' ) );
+			if ( 0 === stripos( $clean, $content_url ) ) {
+				$rel = ltrim( substr( $clean, strlen( $content_url ) ), '/' );
+				if ( false === strpos( rawurldecode( $rel ), '..' ) ) {
+					$candidates[] = trailingslashit( WP_CONTENT_DIR ) . $rel;
+					$candidates[] = trailingslashit( WP_CONTENT_DIR ) . rawurldecode( $rel );
+				}
 			}
 		}
 		foreach ( $candidates as $file ) {
@@ -444,6 +457,22 @@ final class Faces {
 	}
 
 	/**
+	 * Arquivo de um item da galeria. Regra UNICA para o manifesto e para o resultado da busca: antes eram duas,
+	 * e a foto achada so por file_path era indexada, mas sumia do resultado.
+	 *
+	 * @param object $row Linha com large_path, large_url, attachment_id, file_path e file_url.
+	 * @return string Caminho absoluto, ou ''.
+	 */
+	private function row_file( $row ): string {
+		$file = $this->item_file( (string) $row->large_path, (string) $row->large_url, (int) $row->attachment_id );
+		if ( '' === $file ) {
+			// file_url e o endereco que o site usa para mostrar a foto.
+			$file = $this->resolve_file( (string) $row->file_path, (string) $row->file_url );
+		}
+		return $file;
+	}
+
+	/**
 	 * Writes manifest.json: every published gallery with its photo folder.
 	 *
 	 * @return int Galleries written.
@@ -454,7 +483,7 @@ final class Faces {
 		// Uma linha por foto visivel, na ordem do album. Antes, MIN() por galeria: uma foto sem caminho em disco
 		// (anexo da biblioteca) zerava o caminho e a galeria inteira saia do indice, sem aviso.
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT g.id AS gid, i.attachment_id, i.large_path, i.large_url, i.file_path
+			"SELECT g.id AS gid, i.attachment_id, i.large_path, i.large_url, i.file_path, i.file_url
 			 FROM {$tables['galleries']} g
 			 INNER JOIN {$tables['gallery_items']} i ON i.gallery_id = g.id AND i.is_visible = 1
 			 WHERE g.status IN ('publish','published')
@@ -474,15 +503,11 @@ final class Faces {
 				$scan['excluded']++;
 				continue;
 			}
-			$file = $this->item_file( (string) $row->large_path, (string) $row->large_url, (int) $row->attachment_id );
-			// Foto local cadastrada so com file_path (sem large_path) era descartada em silencio: usa-o como ultimo recurso.
-			if ( '' === $file && '' !== (string) $row->file_path ) {
-				$file = $this->resolve_file( (string) $row->file_path, '' );
-			}
+			$file = $this->row_file( $row );
 			if ( '' === $file ) {
 				$scan['no_file']++;
 				if ( count( $scan['examples'] ) < 5 ) {
-					$scan['examples'][] = [ 'gallery' => $gid, 'attachment' => (int) $row->attachment_id, 'path' => (string) $row->large_path, 'url' => (string) $row->large_url ];
+					$scan['examples'][] = [ 'gallery' => $gid, 'attachment' => (int) $row->attachment_id, 'path' => (string) ( $row->large_path ?: $row->file_path ), 'url' => (string) ( $row->large_url ?: $row->file_url ) ];
 				}
 			}
 			if ( '' !== $file ) {
@@ -1107,7 +1132,8 @@ final class Faces {
 		}
 		update_option( self::OPTION, $new, false );
 		$this->sync_runtime_files();
-		if ( $this->exec_available() && is_dir( $this->data_dir() ) && is_file( $this->data_dir() . '/manifest.json' ) ) {
+		// 0.35.23: vale tambem quando o motor roda pelo cron do servidor (antes a lista de fotos so era refeita com proc_open).
+		if ( is_dir( $this->data_dir() ) && is_file( $this->data_dir() . '/manifest.json' ) ) {
 			$this->write_manifest();
 		}
 		wp_send_json_success( [ 'message' => __( 'Configuracoes salvas.', 'ml-gallery-pro' ) ] );
@@ -1613,15 +1639,23 @@ final class Faces {
 			if ( ! $gal ) {
 				continue;
 			}
-			$items = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, large_path, large_url, medium_url, thumb_url FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$items = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, large_path, large_url, medium_url, thumb_url, file_path, file_url FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$map   = [];
 			foreach ( (array) $items as $it ) {
 				// Mesma regra do manifesto: a chave e o nome do arquivo que o motor indexou.
-				$file = $this->item_file( (string) $it->large_path, (string) $it->large_url, (int) $it->attachment_id );
+				$file = $this->row_file( $it );
 				if ( '' === $file ) {
 					continue;
 				}
 				$aid = (int) $it->attachment_id;
+				if ( $aid <= 0 && ! $it->large_url && ! $it->file_url ) {
+					// Item so com caminho em disco: monta o endereco a partir do arquivo.
+					$root = wp_normalize_path( trailingslashit( WP_CONTENT_DIR ) );
+					$norm = wp_normalize_path( $file );
+					if ( 0 === strpos( $norm, $root ) ) {
+						$it->large_url = content_url( implode( '/', array_map( 'rawurlencode', explode( '/', substr( $norm, strlen( $root ) ) ) ) ) );
+					}
+				}
 				if ( $aid > 0 ) {
 					// Anexo da biblioteca: o banco guarda so o id; as URLs vem do WordPress.
 					$it->large_url  = (string) ( wp_get_attachment_image_url( $aid, 'large' ) ?: wp_get_attachment_url( $aid ) );
@@ -1642,8 +1676,8 @@ final class Faces {
 				$photos[] = [
 					'score' => (float) $row['score'],
 					'level' => $this->level( (float) $row['score'] ),
-					'thumb' => esc_url_raw( (string) ( $it->thumb_url ?: $it->medium_url ?: $it->large_url ) ),
-					'full'  => esc_url_raw( (string) $it->large_url ),
+					'thumb' => esc_url_raw( (string) ( $it->thumb_url ?: $it->medium_url ?: $it->large_url ?: $it->file_url ) ),
+					'full'  => esc_url_raw( (string) ( $it->large_url ?: $it->file_url ) ),
 				];
 			}
 			if ( ! $photos ) {
