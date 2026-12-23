@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.36.0] - 2026-12-23
+
+### Novo
+- O reconhecimento facial virou o plugin ML Facial Pro, instalado por um botao em ML Gallery Pro > Reconhecimento facial (exige a licenca paga; o teste gratis nao libera).
+- O modulo antigo so carrega em site que ja o usava e cede o lugar quando o ML Facial Pro e ativado, sem perder leitura das fotos nem cadastros.
+
 ## [0.35.23] - 2026-12-23
 
 ### Corrigido

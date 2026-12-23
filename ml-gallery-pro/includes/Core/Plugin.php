@@ -13,6 +13,7 @@ use MLGP\Blocks\GalleryBlock;
 use MLGP\Core\Updater;
 use MLGP\Database\Installer;
 use MLGP\Database\Repository;
+use MLGP\Faces\Addon;
 use MLGP\Faces\Faces;
 use MLGP\Frontend\Shortcodes;
 use MLGP\License\Manager;
@@ -108,8 +109,16 @@ final class Plugin {
 		$shortcodes = new Shortcodes( $this->repository );
 		$shortcodes->hooks();
 
-		$faces = new Faces( $this->repository );
-		$faces->hooks();
+		// 0.36.0: o reconhecimento facial virou o plugin ML Facial Pro. O modulo daqui so continua
+		// ligado em site que ja o usava e cede o lugar assim que o plugin novo e ativado.
+		if ( ! defined( 'MLFP_VERSION' ) ) {
+			$legacy = Addon::legacy_in_use();
+			if ( $legacy ) {
+				$faces = new Faces( $this->repository );
+				$faces->hooks();
+			}
+			( new Addon( $this->license_manager ) )->hooks( $legacy );
+		}
 
 		$block = new GalleryBlock( $this->repository, $shortcodes );
 		$block->hooks();

@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.35.23
+Stable tag: 0.36.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.36.0 =
+* Novo: o reconhecimento facial virou um plugin próprio, o ML Facial Pro, instalado por um botão em ML Gallery Pro > Reconhecimento facial (exige a licença paga).
+* O Gallery fica mais leve: o módulo antigo só carrega em sites que já o usavam e cede o lugar quando o ML Facial Pro é ativado, sem perder a leitura das fotos nem os cadastros.
 
 = 0.35.23 =
 * Corrigido (critico): reconhecimento facial não abria as fotos de álbuns antigos (caminho relativo) e as marcava como prontas; agora elas são lidas e entram na busca.

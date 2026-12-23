@@ -710,6 +710,7 @@ final class Faces {
 		?>
 		<div class="wrap mlgp-faces-admin">
 			<h1><?php esc_html_e( 'ML Gallery Pro - Reconhecimento facial', 'ml-gallery-pro' ); ?> <span class="mlgp-faces-ver"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span></h1>
+			<?php do_action( 'mlgp_faces_admin_top' ); ?>
 			<p class="description"><?php esc_html_e( 'Permite que o visitante envie uma selfie e encontre suas fotos em todos os albuns. O processamento e local (sem servico pago), os vetores ficam em arquivos e nao no banco de dados.', 'ml-gallery-pro' ); ?></p>
 
 			<div class="mlgp-faces-card" id="mlgp-faces-status">
