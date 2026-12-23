@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.35.22] - 2026-12-23
+
+### Corrigido
+- Tela de login - ícones de mostrar senha e de ajuda apareciam como quadradinho vazio; campo de senha com fonte diferente; caixa "Lembrar-me" azul; rótulos e botão colados; logo pequena; ajuda em inglês.
+
 ## [0.35.21] - 2026-12-17
 
 ### Corrigido

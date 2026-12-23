@@ -41,10 +41,33 @@ body.login #nav,body.login #backtoblog{margin:28px 0 0;padding:0;text-align:cent
 body.login #nav a,body.login #backtoblog a,body.login .privacy-policy-page-link a{color:var(--lg-mute);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
 body.login #nav a:hover,body.login #backtoblog a:hover,body.login .privacy-policy-page-link a:hover{color:#fff;border-bottom-color:#fff}
 body.login #nav a:focus-visible,body.login #backtoblog a:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:none}
-body.login .privacy-policy-page-link{margin:16px 0 0;text-align:center;font-size:.8rem}
+body.login .privacy-policy-page-link{margin:28px 0 0;text-align:center;font-size:.92rem}
 body.login .language-switcher{display:none}
 body.login #pass-strength-result{margin:10px 0 0;border:0;background:rgba(255,255,255,.08);color:#fff}
 body.login .pw-weak,body.login .pw-checkbox{color:rgba(255,255,255,.85)}
 body.login .button.wp-generate-pw{width:100%;min-height:50px;border:0;background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+/* 0.35.22: icones do WordPress voltam a usar a fonte deles (o "font-family:inherit" geral deixava quadradinho vazio no lugar). */
+body.login .dashicons,body.login .dashicons::before{font-family:dashicons}
+/* 0.35.22: o CSS nativo vencia as regras acima; o #login na frente garante fonte, respiro de 28px e caixa na cor da tela. */
+body.login #login form .input,body.login #login form .password-input{font-family:inherit}
+body.login #login form>p,body.login #login form>.user-pass-wrap,body.login #login form .cf-turnstile{margin:0 0 28px}
+body.login #login form .forgetmenot{display:flex;align-items:center;gap:4px;min-height:24px;margin:0 0 28px}
+body.login #login form .forgetmenot label{margin:0;padding:0 0 0 12px;line-height:24px}
+body.login #login form>p.submit{margin:0}
+body.login #login form input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;display:block;position:relative;width:22px;height:22px;min-width:0;min-height:0;margin:0;padding:0;border:2px solid rgba(255,255,255,.55);border-radius:0;background:transparent;box-shadow:none;cursor:pointer}
+body.login #login form input[type=checkbox]:checked{border-color:var(--lg-red);background:var(--lg-red)}
+body.login #login form input[type=checkbox]::before{display:none;content:none}
+body.login #login form input[type=checkbox]:checked::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(-50%,-60%) rotate(45deg)}
+body.login #login form input[type=checkbox]:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body.login #login .wp-pwd .button.wp-hide-pw{display:flex;align-items:center;justify-content:center;width:56px;padding:0}
+body.login #login .wp-pwd .button.wp-hide-pw .dashicons{position:static;width:20px;height:20px;line-height:20px}
+body.login #login .wp-tooltip__toggle{color:var(--lg-mute)}
+/* 0.35.22: tela de criar nova senha (moldura azul do WordPress, dica e botoes colados) e respiro do Turnstile (margem vem inline). */
+body.login #login form #pass1,body.login #login form #pass1-text,body.login #login form #pass2{border:0;border-bottom:2px solid rgba(255,255,255,.4);box-shadow:none;outline:0}
+body.login #login form #pass1:focus,body.login #login form #pass1-text:focus,body.login #login form #pass2:focus{border-bottom-color:var(--lg-red)}
+body.login #login form .indicator-hint{margin:14px 0 28px;color:var(--lg-mute);line-height:1.55}
+body.login #login form .reset-pass-submit{display:flex;flex-direction:column;gap:14px}
+body.login #login form .reset-pass-submit .button{margin:0}
+body.login #login form .cf-turnstile{margin:0 0 28px!important}
 @media (max-width:480px){body.login{align-items:flex-start;padding:32px 20px}body.login #login h1{margin-bottom:32px}}
 @media (prefers-reduced-motion:reduce){body.login form .button-primary{transition:none}}

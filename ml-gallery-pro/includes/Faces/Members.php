@@ -531,6 +531,9 @@ final class Members {
 	public function login_assets(): void {
 		// 0.35.7: visual premium em toda a tela nativa (login, cadastro, senha). Folha propria, escopo body.login.
 		wp_enqueue_style( 'mlgp-faces-login', MLGP_URL . 'assets/css/faces-login.css', [ 'login' ], MLGP_VERSION );
+		// 0.35.22: textos da tela (so aqui dentro, nunca no resto do site).
+		add_filter( 'the_privacy_policy_link', [ $this, 'login_privacy_link' ] );
+		add_filter( 'gettext', [ $this, 'login_missing_translation' ], 10, 2 );
 		$logo = '';
 		$id   = (int) get_theme_mod( 'custom_logo' );
 		if ( $id ) {
@@ -541,7 +544,7 @@ final class Members {
 		}
 		if ( '' !== $logo ) {
 			// Logo do proprio site no lugar do logo do WordPress.
-			wp_add_inline_style( 'mlgp-faces-login', 'body.login #login h1 a{font-size:0;line-height:0;min-height:96px;background:url("' . esc_url( $logo ) . '") center/contain no-repeat!important;width:100%!important}' );
+			wp_add_inline_style( 'mlgp-faces-login', 'body.login #login h1 a{font-size:0;line-height:0;min-height:148px;background:url("' . esc_url( $logo ) . '") center/contain no-repeat!important;width:100%!important}' );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_REQUEST['action'] ) && 'register' === $_REQUEST['action'] && $this->turnstile_ready() ) {
@@ -549,6 +552,39 @@ final class Members {
 		}
 	}
 
+	/**
+	 * Titulo da pagina de privacidade escrito todo em maiusculas aparece igual aos outros links da tela.
+	 *
+	 * @param string $link HTML do link.
+	 * @return string
+	 */
+	public function login_privacy_link( $link ) {
+		return (string) preg_replace_callback(
+			'/>([^<]+)<\/a>/u',
+			static function ( array $m ): string {
+				$t = $m[1];
+				if ( ! function_exists( 'mb_strtoupper' ) || false === strpos( $t, ' ' ) || mb_strtoupper( $t, 'UTF-8' ) !== $t ) {
+					return $m[0];
+				}
+				return '>' . mb_substr( $t, 0, 1, 'UTF-8' ) . mb_strtolower( mb_substr( $t, 1, null, 'UTF-8' ), 'UTF-8' ) . '</a>';
+			},
+			(string) $link
+		);
+	}
+
+	/**
+	 * Ajuda do "Lembrar-me" que o WordPress ainda nao traduziu. Se a traducao oficial chegar, ela vale.
+	 *
+	 * @param string $translation Texto traduzido.
+	 * @param string $text        Texto original.
+	 * @return string
+	 */
+	public function login_missing_translation( $translation, $text ) {
+		if ( $translation === $text && 0 === strpos( (string) $text, 'Selecting "Remember Me" increases the length' ) && 0 === strpos( determine_locale(), 'pt_' ) ) {
+			return 'Com "Lembrar-me" marcado, você fica conectado por mais tempo neste dispositivo. Para sua segurança, use só em dispositivos pessoais.';
+		}
+		return $translation;
+	}
 	/**
 	 * Logo da tela de login aponta para o site e mostra o nome dele (em vez de "Powered by WordPress").
 	 *
