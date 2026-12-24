@@ -257,6 +257,16 @@ final class Installer {
 				update_option( 'mlgp_force_manual_after_upgrade', '1', false );
 			}
 
+			if ( '' !== $current_version && version_compare( $current_version, '0.38.0', '<' ) ) {
+				// As cores de fabrica mudaram: este site continua com as que ja mostra.
+				\MLGP\Core\Colors::keep_current();
+				// Um nome so para "publicado" (os dois sempre valeram a mesma coisa).
+				global $wpdb;
+				foreach ( [ 'galleries', 'albums' ] as $t ) {
+					$wpdb->update( self::get_tables()[ $t ], [ 'status' => 'publish' ], [ 'status' => 'published' ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				}
+			}
+
 			self::activate();
 		} finally {
 			delete_transient( $lock_key );
@@ -371,16 +381,16 @@ final class Installer {
 				'card_padding'          => 0,
 				'card_margin'           => 0,
 				'card_border_width'     => 0,
-				'card_border_color'     => '#d7e0ea',
+				'card_border_color'     => \MLGP\Core\Colors::get( 'line' ),
 				'card_border_opacity'   => 100,
-				'gap_background_color' => '#ffffff',
+				'gap_background_color' => '#FFFFFF',
 				'gap_background_opacity' => 100,
 				'wrapper_padding'       => 0,
 				'wrapper_radius'        => 0,
 				'wrapper_border_width'  => 0,
-				'wrapper_border_color'  => '#ffffff',
+				'wrapper_border_color'  => '#FFFFFF',
 				'wrapper_border_opacity'=> 0,
-				'wrapper_background_color' => '#ffffff',
+				'wrapper_background_color' => '#FFFFFF',
 				'wrapper_background_opacity' => 0,
 				'wrapper_shadow_opacity'=> 0,
 				'wrapper_max_width'     => 0,
@@ -414,9 +424,9 @@ final class Installer {
 				'album_card_padding'    => 0,
 				'album_card_margin'     => 0,
 				'album_card_border_width' => 0,
-				'album_card_border_color' => '#d7e0ea',
+				'album_card_border_color' => \MLGP\Core\Colors::get( 'line' ),
 				'album_card_border_opacity' => 100,
-				'album_gap_background_color' => '#ffffff',
+				'album_gap_background_color' => '#FFFFFF',
 				'album_gap_background_opacity' => 100,
 				'album_card_radius'     => 0,
 				'album_pagination_enabled' => 1,
@@ -426,7 +436,7 @@ final class Installer {
 				'album_show_heading'    => 0,
 				'album_show_description' => 0,
 				'album_item_title_font_size' => 18,
-				'album_item_title_color' => '#172033',
+				'album_item_title_color' => \MLGP\Core\Colors::get( 'ink' ),
 				'album_nav_button_enabled' => 1,
 				'album_nav_button_bg_color' => '',
 				'album_nav_button_text_color' => '',
@@ -445,9 +455,9 @@ final class Installer {
 				'nav_arrow_prev_url'    => '',
 				'nav_arrow_next_url'    => '',
 				'heading_font_size'     => 34,
-				'heading_color'         => '#172033',
+				'heading_color'         => \MLGP\Core\Colors::get( 'ink' ),
 				'item_title_font_size'  => 18,
-				'item_title_color'      => '#172033',
+				'item_title_color'      => \MLGP\Core\Colors::get( 'ink' ),
 				'enable_lightbox'       => 1,
 				'enable_lazy_load'      => 1,
 				'label_view_gallery'    => 'Ver galeria',
@@ -456,6 +466,16 @@ final class Installer {
 				'empty_album_message'   => 'Este álbum ainda não possui itens.',
 			]
 		);
+	}
+
+	/**
+	 * Situacoes que contam como "publicado", prontas para uso em SQL. Unico lugar com esta regra: 'published' so
+	 * existe em registro gravado por versoes antigas ou por outro plugin.
+	 *
+	 * @return string
+	 */
+	public static function published_sql(): string {
+		return "('publish','published')";
 	}
 
 	/**

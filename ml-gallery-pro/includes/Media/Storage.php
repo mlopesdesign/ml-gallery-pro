@@ -32,7 +32,7 @@ final class Storage {
 		$base_dir = $this->base_dir();
 
 		if ( ! is_dir( $base_dir ) && ! wp_mkdir_p( $base_dir ) ) {
-			return new \WP_Error( 'mlgp_storage_dir_failed', __( 'Nao foi possivel criar o diretorio base de imagens do plugin.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_storage_dir_failed', __( 'Não foi possível criar o diretório base de imagens do plugin.', 'ml-gallery-pro' ) );
 		}
 
 		$this->write_protection_files( $base_dir );
@@ -48,7 +48,7 @@ final class Storage {
 	 */
 	public function ensure_gallery_dir( int $gallery_id ) {
 		if ( $gallery_id <= 0 ) {
-			return new \WP_Error( 'mlgp_invalid_gallery_dir', __( 'Galeria invalida para criacao de diretorio.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_invalid_gallery_dir', __( 'Galeria inválida para criação de diretório.', 'ml-gallery-pro' ) );
 		}
 
 		$prepared = $this->ensure_base_structure();
@@ -60,7 +60,7 @@ final class Storage {
 		$gallery_dir = $this->gallery_dir( $gallery_id );
 
 		if ( ! is_dir( $gallery_dir ) && ! wp_mkdir_p( $gallery_dir ) ) {
-			return new \WP_Error( 'mlgp_gallery_dir_failed', __( 'Nao foi possivel criar o diretorio da galeria.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_dir_failed', __( 'Não foi possível criar o diretório da galeria.', 'ml-gallery-pro' ) );
 		}
 
 		$this->write_protection_files( $gallery_dir );
@@ -85,7 +85,7 @@ final class Storage {
 		$normalized_files = $this->normalize_uploads( $files );
 
 		if ( empty( $normalized_files ) ) {
-			return new \WP_Error( 'mlgp_empty_upload', __( 'Selecione pelo menos uma imagem valida para envio.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_empty_upload', __( 'Selecione pelo menos uma imagem válida para envio.', 'ml-gallery-pro' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -104,7 +104,7 @@ final class Storage {
 			$target_path = trailingslashit( $gallery_dir ) . $filename;
 
 			if ( ! move_uploaded_file( $validation['tmp_name'], $target_path ) ) {
-				return new \WP_Error( 'mlgp_move_upload_failed', __( 'Nao foi possivel mover a imagem enviada para o diretorio da galeria.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_move_upload_failed', __( 'Não foi possível mover a imagem enviada para o diretório da galeria.', 'ml-gallery-pro' ) );
 			}
 
 			$payload = $this->build_payload_for_stored_file( $target_path, $filename, $validation['original_name'], $validation['mime_type'], $gallery_dir, $gallery_url );
@@ -141,7 +141,7 @@ final class Storage {
 		}
 
 		if ( ! class_exists( '\ZipArchive' ) ) {
-			return new \WP_Error( 'mlgp_zip_archive_missing', __( 'A extensao ZipArchive nao esta disponivel neste servidor para importar arquivos ZIP.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_zip_archive_missing', __( 'A extensão ZipArchive não está disponível neste servidor para importar arquivos ZIP.', 'ml-gallery-pro' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -149,14 +149,14 @@ final class Storage {
 		$zip = new \ZipArchive();
 
 		if ( true !== $zip->open( $validation['tmp_name'] ) ) {
-			return new \WP_Error( 'mlgp_zip_open_failed', __( 'Nao foi possivel abrir o arquivo ZIP enviado.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_zip_open_failed', __( 'Não foi possível abrir o arquivo ZIP enviado.', 'ml-gallery-pro' ) );
 		}
 
 		$temp_dir = trailingslashit( $gallery_dir ) . '_tmp-import-' . wp_generate_password( 10, false, false );
 
 		if ( ! wp_mkdir_p( $temp_dir ) ) {
 			$zip->close();
-			return new \WP_Error( 'mlgp_zip_temp_dir_failed', __( 'Nao foi possivel preparar a area temporaria para importar o ZIP.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_zip_temp_dir_failed', __( 'Não foi possível preparar a área temporária para importar o ZIP.', 'ml-gallery-pro' ) );
 		}
 
 		$this->write_protection_files( $temp_dir );
@@ -209,7 +209,7 @@ final class Storage {
 		$this->delete_directory( $temp_dir );
 
 		if ( empty( $payloads ) ) {
-			return new \WP_Error( 'mlgp_zip_no_images', __( 'Nenhuma imagem valida foi encontrada dentro do ZIP enviado.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_zip_no_images', __( 'Nenhuma imagem válida foi encontrada dentro do ZIP enviado.', 'ml-gallery-pro' ) );
 		}
 
 		return $payloads;
@@ -301,7 +301,7 @@ final class Storage {
 
 			return new \WP_Error(
 				'mlgp_server_import_iterator_failed',
-				__( 'Nao foi possivel ler a pasta do servidor com seguranca.', 'ml-gallery-pro' )
+				__( 'Não foi possível ler a pasta do servidor com segurança.', 'ml-gallery-pro' )
 			);
 		}
 
@@ -398,7 +398,7 @@ final class Storage {
 		}
 
 		if ( empty( $payloads ) ) {
-			return new \WP_Error( 'mlgp_server_import_empty', __( 'Nenhuma imagem valida foi encontrada na pasta do servidor informada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_server_import_empty', __( 'Nenhuma imagem válida foi encontrada na pasta do servidor informada.', 'ml-gallery-pro' ) );
 		}
 
 		return $payloads;
@@ -415,7 +415,7 @@ final class Storage {
 		$file_path  = isset( $item['file_path'] ) ? wp_normalize_path( (string) $item['file_path'] ) : '';
 
 		if ( $gallery_id <= 0 || '' === $file_path || ! file_exists( $file_path ) ) {
-			return new \WP_Error( 'mlgp_regenerate_missing_file', __( 'Nao foi possivel localizar o arquivo original para regenerar as previews.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_regenerate_missing_file', __( 'Não foi possível localizar o arquivo original para regenerar as prévias.', 'ml-gallery-pro' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -458,7 +458,7 @@ final class Storage {
 		$file_path  = isset( $item['file_path'] ) ? wp_normalize_path( (string) $item['file_path'] ) : '';
 
 		if ( $gallery_id <= 0 || '' === $file_path || ! file_exists( $file_path ) ) {
-			return new \WP_Error( 'mlgp_rotate_missing_file', __( 'Nao foi possivel localizar o arquivo original para rotacionar a imagem.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_rotate_missing_file', __( 'Não foi possível localizar o arquivo original para rotacionar a imagem.', 'ml-gallery-pro' ) );
 		}
 
 		$editor = wp_get_image_editor( $file_path );
@@ -468,7 +468,7 @@ final class Storage {
 		}
 
 		if ( ! method_exists( $editor, 'rotate' ) ) {
-			return new \WP_Error( 'mlgp_rotate_unsupported', __( 'O editor de imagem deste servidor nao suporta rotacao do arquivo.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_rotate_unsupported', __( 'O editor de imagem deste servidor não suporta rotação do arquivo.', 'ml-gallery-pro' ) );
 		}
 
 		$editor->rotate( $degrees );
@@ -641,14 +641,14 @@ final class Storage {
 		$name     = isset( $file['name'] ) ? (string) $file['name'] : '';
 
 		if ( '' === $tmp_name || '' === $name || ! is_uploaded_file( $tmp_name ) ) {
-			return new \WP_Error( 'mlgp_invalid_upload', __( 'Arquivo de imagem invalido para upload.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_invalid_upload', __( 'Arquivo de imagem inválido para upload.', 'ml-gallery-pro' ) );
 		}
 
 		$filetype = wp_check_filetype_and_ext( $tmp_name, $name, wp_get_mime_types() );
 		$mime     = isset( $filetype['type'] ) ? (string) $filetype['type'] : '';
 
 		if ( '' === $mime || 0 !== strpos( $mime, 'image/' ) ) {
-			return new \WP_Error( 'mlgp_invalid_image_type', __( 'Envie apenas arquivos de imagem validos.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_invalid_image_type', __( 'Envie apenas arquivos de imagem válidos.', 'ml-gallery-pro' ) );
 		}
 
 		$filename = ! empty( $filetype['proper_filename'] ) ? (string) $filetype['proper_filename'] : $name;
@@ -678,13 +678,13 @@ final class Storage {
 		$name     = isset( $file['name'] ) ? (string) $file['name'] : '';
 
 		if ( '' === $tmp_name || '' === $name || ! is_uploaded_file( $tmp_name ) ) {
-			return new \WP_Error( 'mlgp_invalid_zip_upload', __( 'Arquivo ZIP invalido para importacao.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_invalid_zip_upload', __( 'Arquivo ZIP inválido para importação.', 'ml-gallery-pro' ) );
 		}
 
 		$extension = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
 
 		if ( 'zip' !== $extension ) {
-			return new \WP_Error( 'mlgp_invalid_zip_type', __( 'Envie apenas arquivos ZIP validos para importacao.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_invalid_zip_type', __( 'Envie apenas arquivos ZIP válidos para importação.', 'ml-gallery-pro' ) );
 		}
 
 		return [
@@ -704,18 +704,18 @@ final class Storage {
 	 */
 	private function store_image_from_path( string $source_path, string $original_name, string $gallery_dir, string $gallery_url, bool $move_source = true ) {
 		if ( '' === $source_path || ! file_exists( $source_path ) ) {
-			return new \WP_Error( 'mlgp_import_source_missing', __( 'Nao foi possivel localizar uma imagem do arquivo importado.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_import_source_missing', __( 'Não foi possível localizar uma imagem do arquivo importado.', 'ml-gallery-pro' ) );
 		}
 
 		$filetype = wp_check_filetype_and_ext( $source_path, $original_name, wp_get_mime_types() );
 		$mime     = isset( $filetype['type'] ) ? (string) $filetype['type'] : '';
 
 		if ( '' === $mime || 0 !== strpos( $mime, 'image/' ) ) {
-			return new \WP_Error( 'mlgp_import_invalid_image', __( 'O arquivo importado nao e uma imagem valida.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_import_invalid_image', __( 'O arquivo importado não é uma imagem válida.', 'ml-gallery-pro' ) );
 		}
 
 		if ( ! wp_getimagesize( $source_path ) ) {
-			return new \WP_Error( 'mlgp_import_invalid_dimensions', __( 'A imagem importada nao pode ser processada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_import_invalid_dimensions', __( 'A imagem importada não pode ser processada.', 'ml-gallery-pro' ) );
 		}
 
 		$desired_name = ! empty( $filetype['proper_filename'] ) ? (string) $filetype['proper_filename'] : $original_name;
@@ -734,7 +734,7 @@ final class Storage {
 					$copied = @copy( $source_path, $target_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy,WordPress.PHP.NoSilencedErrors.Discouraged
 
 					if ( ! $copied ) {
-						return new \WP_Error( 'mlgp_import_move_failed', __( 'Nao foi possivel mover a imagem importada para a galeria.', 'ml-gallery-pro' ) );
+						return new \WP_Error( 'mlgp_import_move_failed', __( 'Não foi possível mover a imagem importada para a galeria.', 'ml-gallery-pro' ) );
 					}
 
 					$this->safe_unlink( $source_path );
@@ -743,7 +743,7 @@ final class Storage {
 				$copied = @copy( $source_path, $target_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy,WordPress.PHP.NoSilencedErrors.Discouraged
 
 				if ( ! $copied ) {
-					return new \WP_Error( 'mlgp_import_copy_failed', __( 'Nao foi possivel copiar a imagem da pasta do servidor para a galeria.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_import_copy_failed', __( 'Não foi possível copiar a imagem da pasta do servidor para a galeria.', 'ml-gallery-pro' ) );
 				}
 			}
 		}
@@ -766,7 +766,7 @@ final class Storage {
 		$dimensions = wp_getimagesize( $target_path );
 
 		if ( false === $dimensions ) {
-			return new \WP_Error( 'mlgp_invalid_stored_image', __( 'Nao foi possivel ler a imagem armazenada na galeria.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_invalid_stored_image', __( 'Não foi possível ler a imagem armazenada na galeria.', 'ml-gallery-pro' ) );
 		}
 
 		$variants = $this->create_image_variants( $target_path, $filename, $gallery_dir, $gallery_url );
@@ -892,7 +892,7 @@ final class Storage {
 		}
 
 		if ( ! isset( $roots[ $root_key ] ) ) {
-			return new \WP_Error( 'mlgp_server_import_root_invalid', __( 'A raiz selecionada para importacao nao e valida.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_server_import_root_invalid', __( 'A raiz selecionada para importação não é válida.', 'ml-gallery-pro' ) );
 		}
 
 		$segments = array_filter(
@@ -904,7 +904,7 @@ final class Storage {
 
 		foreach ( $segments as $segment ) {
 			if ( '..' === $segment ) {
-				return new \WP_Error( 'mlgp_server_import_path_invalid', __( 'A pasta relativa informada nao e valida para importacao.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_server_import_path_invalid', __( 'A pasta relativa informada não é válida para importação.', 'ml-gallery-pro' ) );
 			}
 		}
 
@@ -912,11 +912,11 @@ final class Storage {
 		$source_path = wp_normalize_path( $root_path . implode( '/', $segments ) );
 
 		if ( 0 !== strpos( trailingslashit( $source_path ), wp_normalize_path( $root_path ) ) ) {
-			return new \WP_Error( 'mlgp_server_import_outside_root', __( 'A pasta informada esta fora da raiz autorizada para importacao.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_server_import_outside_root', __( 'A pasta informada está fora da raiz autorizada para importação.', 'ml-gallery-pro' ) );
 		}
 
 		if ( ! is_dir( $source_path ) ) {
-			return new \WP_Error( 'mlgp_server_import_not_found', __( 'A pasta do servidor informada nao foi encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_server_import_not_found', __( 'A pasta do servidor informada não foi encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		return $source_path;
@@ -1177,7 +1177,7 @@ final class Storage {
 		if ( ! is_dir( $gallery_dir ) ) {
 			return new \WP_Error(
 				'mlgp_scan_dir_missing',
-				sprintf( __( 'A pasta "%s" nao existe no armazenamento.', 'ml-gallery-pro' ), $folder_name )
+				sprintf( __( 'A pasta "%s" não existe no armazenamento.', 'ml-gallery-pro' ), $folder_name )
 			);
 		}
 
@@ -1233,7 +1233,7 @@ final class Storage {
 		} catch ( \Throwable $throwable ) {
 			return new \WP_Error(
 				'mlgp_scan_iterator_failed',
-				__( 'Nao foi possivel ler a pasta.', 'ml-gallery-pro' )
+				__( 'Não foi possível ler a pasta.', 'ml-gallery-pro' )
 			);
 		}
 

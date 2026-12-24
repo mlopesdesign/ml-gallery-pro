@@ -61,52 +61,52 @@
 			if (d.queue && !d.runner_ok) { label = 'Falta o agendamento do servidor (cron, 1x por minuto) com este comando: ' + d.cron; }
 			else if (d.setup_failed) { label = 'Falha ao preparar o motor. Veja setup.log na pasta de dados e tente de novo.'; }
 			else if (d.preparing) { label = 'Preparando o motor (venv, OpenCV, modelos)...'; }
-			else if (!d.ready) { label = 'Motor nao preparado. Clique em "Preparar motor".'; }
-			else if (running && st === 'paused') { label = 'Pausado pelo usuario. Clique em "Pausar / continuar" para seguir.'; }
+			else if (!d.ready) { label = 'Motor não preparado. Clique em "Preparar motor".'; }
+			else if (running && st === 'paused') { label = 'Pausado pelo usuário. Clique em "Pausar / continuar" para seguir.'; }
 			else if (running && st === 'waiting_load') { label = 'Pausado por carga alta do servidor. Volta sozinho quando a carga baixar.'; }
-			else if (running && age > 120) { label = 'Travado ha ' + dur(age) + ' sem avancar. Confira o agendamento do servidor e o log.'; }
+			else if (running && age > 120) { label = 'Travado há ' + dur(age) + ' sem avançar. Confira o agendamento do servidor e o log.'; }
 			else if (running) { label = 'Indexando agora.'; }
-			else if (st === 'finished') { label = bad ? 'Indexacao terminou com ' + num(bad) + ' fotos sem leitura.' : 'Indexacao concluida.'; }
-			else if (st === 'stopped') { label = 'Parada pelo usuario. Clique em "Iniciar / retomar" para continuar de onde parou.'; }
+			else if (st === 'finished') { label = bad ? 'Indexação terminou com ' + num(bad) + ' fotos sem leitura.' : 'Indexação concluída.'; }
+			else if (st === 'stopped') { label = 'Parada pelo usuário. Clique em "Iniciar / retomar" para continuar de onde parou.'; }
 			else if (st === 'interrupted') { label = 'Interrompida antes de terminar. Clique em "Iniciar / retomar" para continuar.'; }
 			else if (st) { label = 'Parada. Clique em "Iniciar / retomar" para continuar.'; }
-			else { label = 'Motor pronto. Clique em "Iniciar / retomar indexacao".'; }
-			if (d.public_dir) { label += ' ATENCAO: a pasta de dados esta dentro da pasta publica; a ativacao so e aceita se o servidor bloquear o acesso a ela.'; }
+			else { label = 'Motor pronto. Clique em "Iniciar / retomar indexação".'; }
+			if (d.public_dir) { label += ' ATENÇÃO: a pasta de dados está dentro da pasta pública; a ativação só é aceita se o servidor bloquear o acesso a ela.'; }
 			line.textContent = label;
 
 			fill.style.width = pct + '%';
 			bar.setAttribute('aria-valuenow', String(pct));
 			if (!st) { pctEl.textContent = ''; }
 			else if (pT) { pctEl.textContent = num(read) + ' fotos lidas de ' + num(all) + ' (' + pct + '%)' + (bad ? ' - ' + num(bad) + ' com falha' : '') ; }
-			else { pctEl.textContent = 'Nenhuma foto encontrada nos albuns.'; }
+			else { pctEl.textContent = 'Nenhuma foto encontrada nos álbuns.'; }
 
 			if (st) {
 				var rows = [];
-				rows.push(['Estado', label.replace(/ ATENCAO.*$/, '')]);
-				rows.push(['Album', s.albums_total ? ((s.album_index || 0) + ' de ' + num(s.albums_total) + (s.current ? ' (ID ' + s.current + ')' : '')) : '-']);
+				rows.push(['Estado', label.replace(/ ATENÇÃO.*$/, '')]);
+				rows.push(['Álbum', s.albums_total ? ((s.album_index || 0) + ' de ' + num(s.albums_total) + (s.current ? ' (ID ' + s.current + ')' : '')) : '-']);
 				rows.push(['Fotos lidas', pT ? num(read) + ' de ' + num(all) : '-']);
-				rows.push(['Falhas', bad ? num(bad) + ' (' + num(s.unreadable || 0) + ' o arquivo nao abre, ' + num(s.errors || 0) + ' erro ao ler)' : 'nenhuma']);
-				if (bad) { rows.push(['Motivo das falhas', 'O cadastro aponta para um arquivo que nao esta no servidor ou esta com outro nome. Use ML Gallery Pro > Auditoria para ver foto por foto e corrigir.']); }
-				rows.push(['Indice em uso', num(d.index_albums || 0) + ' albuns, ' + d.index_mb + ' MB' + (imp.at ? ' - ultima importacao do computador: ' + num(imp.albums) + ' albuns' + (impAfter ? ' (depois desta rodada: os numeros acima sao da rodada do servidor)' : '') : '')]);
+				rows.push(['Falhas', bad ? num(bad) + ' (' + num(s.unreadable || 0) + ' o arquivo não abre, ' + num(s.errors || 0) + ' erro ao ler)' : 'nenhuma']);
+				if (bad) { rows.push(['Motivo das falhas', 'O cadastro aponta para um arquivo que não está no servidor ou está com outro nome. Use ML Gallery Pro > Auditoria para ver foto por foto e corrigir.']); }
+				rows.push(['Índice em uso', num(d.index_albums || 0) + ' álbuns, ' + d.index_mb + ' MB' + (imp.at ? ' - última importação do computador: ' + num(imp.albums) + ' álbuns' + (impAfter ? ' (depois desta rodada: os números acima são da rodada do servidor)' : '') : '')]);
 				rows.push(['Velocidade', running && s.rate_per_min ? num(s.rate_per_min) + ' fotos/min' : '-']);
-				rows.push(['Tempo restante', running ? dur(s.eta_sec) : (st === 'finished' ? 'concluido' : '-')]);
+				rows.push(['Tempo restante', running ? dur(s.eta_sec) : (st === 'finished' ? 'concluído' : '-')]);
 				rows.push(['Rostos encontrados', num(s.faces)]);
 				rows.push(['Fotos com erro', num(s.errors)]);
-				rows.push(['Fotos sem leitura (arquivo nao abre)', num(s.unreadable || 0)]);
+				rows.push(['Fotos sem leitura (arquivo não abre)', num(s.unreadable || 0)]);
 				rows.push(['Fotos sem rosto', num(s.nofaces || 0)]);
 				var sc = d.scan || {};
 				rows.push(['Fotos sem arquivo no servidor', sc.items !== undefined ? num(sc.no_file || 0) + ((sc.no_file || 0) ? ' (cadastradas nos álbuns, mas o arquivo não está no servidor; veja quais em Auditoria)' : '') : '-']);
 				if (sc.excluded) { rows.push(['Fotos em galerias excluídas', num(sc.excluded)]); }
 				var sv = d.serve || {};
 				rows.push(['Busca por selfie', !d.enabled ? 'desligada' : (sv.ready ? 'pronta, com ' + (sv.mem_albums >= sv.albums ? 'todos os' : num(sv.mem_albums) + ' de ' + num(sv.albums)) + ' álbuns na memória (' + num(sv.mem_mb) + ' MB)' : (sv.up ? 'preparando os álbuns' : 'fora do ar; o servidor liga sozinho em até 1 minuto'))]);
-				rows.push(['Itens cadastrados no banco', sc.all_items !== undefined ? num(sc.all_items) + ' (visiveis e publicados: ' + num(sc.items || 0) + ')' : '-']);
-				rows.push(['Ultima atividade', age ? 'ha ' + dur(age) : '-']);
+				rows.push(['Itens cadastrados no banco', sc.all_items !== undefined ? num(sc.all_items) + ' (visíveis e publicados: ' + num(sc.items || 0) + ')' : '-']);
+				rows.push(['Última atividade', age ? 'há ' + dur(age) : '-']);
 				setRows(rows);
 			} else {
 				setRows([]);
 			}
 
-			if (st === 'finished') { line.textContent = label + ' ' + num(s.done) + ' albuns e ' + num(read) + ' fotos lidas. Indice: ' + num(d.index_albums || 0) + ' albuns, ' + d.index_mb + ' MB.'; }
+			if (st === 'finished') { line.textContent = label + ' ' + num(s.done) + ' álbuns e ' + num(read) + ' fotos lidas. Índice: ' + num(d.index_albums || 0) + ' álbuns, ' + d.index_mb + ' MB.'; }
 			schedule(running ? 2000 : 8000);
 		}).catch(function () { line.textContent = 'Erro de rede ao consultar o servidor.'; schedule(8000); });
 	}

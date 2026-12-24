@@ -92,8 +92,8 @@ final class Admin {
 
 		$this->hook_suffixes[] = add_submenu_page(
 			'mlgp-dashboard',
-			__( 'Dashboard', 'ml-gallery-pro' ),
-			__( 'Dashboard', 'ml-gallery-pro' ),
+			__( 'Painel', 'ml-gallery-pro' ),
+			__( 'Painel', 'ml-gallery-pro' ),
 			$capability,
 			'mlgp-dashboard',
 			[ $this, 'render_page' ]
@@ -110,8 +110,8 @@ final class Admin {
 
 		$this->hook_suffixes[] = add_submenu_page(
 			'mlgp-dashboard',
-			__( 'Add Images', 'ml-gallery-pro' ),
-			__( 'Add Images', 'ml-gallery-pro' ),
+			__( 'Adicionar imagens', 'ml-gallery-pro' ),
+			__( 'Adicionar imagens', 'ml-gallery-pro' ),
 			$capability,
 			'mlgp-add-images',
 			[ $this, 'render_page' ]
@@ -119,8 +119,8 @@ final class Admin {
 
 		$this->hook_suffixes[] = add_submenu_page(
 			'mlgp-dashboard',
-			__( 'Albuns', 'ml-gallery-pro' ),
-			__( 'Albuns', 'ml-gallery-pro' ),
+			__( 'Álbuns', 'ml-gallery-pro' ),
+			__( 'Álbuns', 'ml-gallery-pro' ),
 			$capability,
 			'mlgp-albums',
 			[ $this, 'render_page' ]
@@ -137,8 +137,8 @@ final class Admin {
 
 		$this->hook_suffixes[] = add_submenu_page(
 			'mlgp-dashboard',
-			__( 'Configuracoes', 'ml-gallery-pro' ),
-			__( 'Configuracoes', 'ml-gallery-pro' ),
+			__( 'Configurações', 'ml-gallery-pro' ),
+			__( 'Configurações', 'ml-gallery-pro' ),
 			$capability,
 			'mlgp-settings',
 			[ $this, 'render_page' ]
@@ -155,8 +155,8 @@ final class Admin {
 
 		$this->hook_suffixes[] = add_submenu_page(
 			'mlgp-dashboard',
-			__( 'Diagnostico', 'ml-gallery-pro' ),
-			__( 'Diagnostico', 'ml-gallery-pro' ),
+			__( 'Diagnóstico', 'ml-gallery-pro' ),
+			__( 'Diagnóstico', 'ml-gallery-pro' ),
 			$capability,
 			'mlgp-diagnostics',
 			[ $this, 'render_diagnostics_page' ]
@@ -171,6 +171,11 @@ final class Admin {
 	 */
 	public function enqueue_assets( string $hook_suffix ): void {
 		$is_post_editor = in_array( $hook_suffix, [ 'post.php', 'post-new.php' ], true );
+
+		// Auditoria, Assinantes e Reconhecimento facial tem os proprios scripts, mas o mesmo visual.
+		if ( ! $is_post_editor && ! in_array( $hook_suffix, $this->hook_suffixes, true ) && preg_match( '/_page_mlgp-(audit|members|faces)$/', $hook_suffix ) ) {
+			wp_enqueue_style( 'mlgp-admin', MLGP_URL . 'assets/css/admin.css', [], MLGP_VERSION );
+		}
 
 		if ( ! $is_post_editor && ! in_array( $hook_suffix, $this->hook_suffixes, true ) ) {
 			return;
@@ -213,6 +218,7 @@ final class Admin {
 			'MLGPAdmin',
 			[
 				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+				'colors'    => \MLGP\Core\Colors::for_admin(),
 				'nonce'     => wp_create_nonce( 'mlgp_admin_nonce' ),
 				'page'      => $page,
 				'pluginUrl' => MLGP_URL,
@@ -249,37 +255,37 @@ final class Admin {
 				'license'   => $this->license_manager->build_payload(),
 				'strings'   => [
 					'confirmDeleteGallery' => __( 'Deseja realmente excluir esta galeria?', 'ml-gallery-pro' ),
-					'confirmDeleteAlbum'   => __( 'Deseja realmente excluir este album?', 'ml-gallery-pro' ),
+					'confirmDeleteAlbum'   => __( 'Deseja realmente excluir este álbum?', 'ml-gallery-pro' ),
 					'confirmDeleteSelectedGalleries' => __( 'Deseja realmente excluir as galerias selecionadas?', 'ml-gallery-pro' ),
-					'confirmDeleteAllGalleries' => __( 'Deseja excluir todas as galerias? Esta acao tambem exclui todas as imagens vinculadas e nao pode ser desfeita.', 'ml-gallery-pro' ),
-					'confirmDeleteAllImages' => __( 'Deseja excluir todas as imagens do plugin e manter apenas a estrutura das galerias? Esta acao nao pode ser desfeita.', 'ml-gallery-pro' ),
-					'confirmDeleteSelectedAlbums' => __( 'Deseja realmente excluir os albuns selecionados?', 'ml-gallery-pro' ),
-					'confirmFactoryReset' => __( 'Deseja resetar o plugin para o estado de fabrica? Esta acao exclui galerias, imagens, albuns, tags, configuracoes e armazenamento local do plugin. Esta operacao nao pode ser desfeita.', 'ml-gallery-pro' ),
-					'confirmDiscardChanges'=> __( 'Existem alteracoes nao salvas na galeria. Deseja continuar mesmo assim?', 'ml-gallery-pro' ),
+					'confirmDeleteAllGalleries' => __( 'Deseja excluir todas as galerias? Esta ação também exclui todas as imagens vinculadas e não pode ser desfeita.', 'ml-gallery-pro' ),
+					'confirmDeleteAllImages' => __( 'Deseja excluir todas as imagens do plugin e manter apenas a estrutura das galerias? Esta ação não pode ser desfeita.', 'ml-gallery-pro' ),
+					'confirmDeleteSelectedAlbums' => __( 'Deseja realmente excluir os álbuns selecionados?', 'ml-gallery-pro' ),
+					'confirmFactoryReset' => __( 'Deseja resetar o plugin para o estado de fábrica? Esta ação exclui galerias, imagens, álbuns, tags, configurações e armazenamento local do plugin. Esta operação não pode ser desfeita.', 'ml-gallery-pro' ),
+					'confirmDiscardChanges'=> __( 'Existem alterações não salvas na galeria. Deseja continuar mesmo assim?', 'ml-gallery-pro' ),
 					'saveSuccess'          => __( 'Registro salvo com sucesso.', 'ml-gallery-pro' ),
-					'deleteSuccess'        => __( 'Registro excluido com sucesso.', 'ml-gallery-pro' ),
+					'deleteSuccess'        => __( 'Registro excluído com sucesso.', 'ml-gallery-pro' ),
 					'galleryItemsSaved'    => __( 'Itens da galeria salvos com sucesso.', 'ml-gallery-pro' ),
 					'galleryImagesAdded'   => __( 'Imagens enviadas com sucesso.', 'ml-gallery-pro' ),
-					'galleryOpenUpload'    => __( 'Galeria salva. Agora envie as imagens para o diretorio proprio do plugin.', 'ml-gallery-pro' ),
-					'selectFilesFirst'     => __( 'Selecione ao menos uma imagem valida para enviar.', 'ml-gallery-pro' ),
+					'galleryOpenUpload'    => __( 'Galeria salva. Agora envie as imagens para o diretório próprio do plugin.', 'ml-gallery-pro' ),
+					'selectFilesFirst'     => __( 'Selecione ao menos uma imagem válida para enviar.', 'ml-gallery-pro' ),
 					'uploadingImages'      => __( 'Enviando imagens...', 'ml-gallery-pro' ),
 					'creatingGallery'      => __( 'Criando galeria...', 'ml-gallery-pro' ),
 					'creatingGalleryUpload'=> __( 'Criando galeria e enviando imagens...', 'ml-gallery-pro' ),
 					'creatingGalleryZip'   => __( 'Criando galeria e importando ZIP...', 'ml-gallery-pro' ),
 					'importingZip'         => __( 'Importando ZIP...', 'ml-gallery-pro' ),
-					'uploadStorageLabel'   => __( 'As imagens desta galeria ficam em armazenamento proprio do plugin.', 'ml-gallery-pro' ),
+					'uploadStorageLabel'   => __( 'As imagens desta galeria ficam em armazenamento próprio do plugin.', 'ml-gallery-pro' ),
 					'selectGalleryFirst'   => __( 'Salve ou selecione uma galeria antes de gerenciar imagens.', 'ml-gallery-pro' ),
 					'selectItemsFirst'     => __( 'Selecione pelo menos uma imagem da galeria para continuar.', 'ml-gallery-pro' ),
-					'selectZipFirst'       => __( 'Selecione um arquivo ZIP valido para importar.', 'ml-gallery-pro' ),
+					'selectZipFirst'       => __( 'Selecione um arquivo ZIP válido para importar.', 'ml-gallery-pro' ),
 					'searchGalleriesPlaceholder' => __( 'Buscar galerias...', 'ml-gallery-pro' ),
 					'galleryCreated'       => __( 'Galeria criada com sucesso.', 'ml-gallery-pro' ),
 					'galleryCreatedWithImages' => __( 'Galeria criada e imagens enviadas com sucesso.', 'ml-gallery-pro' ),
 					'galleryCreatedWithZip' => __( 'Galeria criada e ZIP importado com sucesso.', 'ml-gallery-pro' ),
-					'editorChangesSaved'   => __( 'Alteracoes da galeria salvas com sucesso.', 'ml-gallery-pro' ),
+					'editorChangesSaved'   => __( 'Alterações da galeria salvas com sucesso.', 'ml-gallery-pro' ),
 					'copyShortcode'        => __( 'Copiar shortcode', 'ml-gallery-pro' ),
 					'shortcodeCopied'      => __( 'Shortcode copiado.', 'ml-gallery-pro' ),
 					'newGalleryTitle'      => __( 'Adicionar nova galeria', 'ml-gallery-pro' ),
-					'newGalleryDescription'=> __( 'Crie a galeria e envie imagens do computador, de uma pasta local ou de um ZIP no mesmo fluxo, com armazenamento proprio do plugin e shortcode automatico.', 'ml-gallery-pro' ),
+					'newGalleryDescription'=> __( 'Crie a galeria e envie imagens do computador, de uma pasta local ou de um ZIP no mesmo fluxo, com armazenamento próprio do plugin e shortcode automático.', 'ml-gallery-pro' ),
 					'createGalleryAction'  => __( 'Criar galeria', 'ml-gallery-pro' ),
 					'createGalleryAndUploadAction' => __( 'Criar galeria e enviar imagens', 'ml-gallery-pro' ),
 					'createGalleryAndImportZipAction' => __( 'Criar galeria e importar ZIP', 'ml-gallery-pro' ),
@@ -291,7 +297,7 @@ final class Admin {
 					'importZipAction'      => __( 'Importar ZIP', 'ml-gallery-pro' ),
 					'importZipHint'        => __( 'Criar a galeria a partir de um arquivo ZIP', 'ml-gallery-pro' ),
 					'serverImportAction'   => __( 'Pasta do servidor', 'ml-gallery-pro' ),
-					'serverImportHint'     => __( 'Importar imagens de uma pasta ja existente no servidor', 'ml-gallery-pro' ),
+					'serverImportHint'     => __( 'Importar imagens de uma pasta já existente no servidor', 'ml-gallery-pro' ),
 					'serverImportRootLabel'=> __( 'Raiz autorizada', 'ml-gallery-pro' ),
 					'serverImportPathLabel'=> __( 'Pasta relativa', 'ml-gallery-pro' ),
 					'serverImportPathHint' => __( 'Informe a pasta relativa dentro da raiz selecionada.', 'ml-gallery-pro' ),
@@ -309,36 +315,36 @@ final class Admin {
 					'imagesSelected'       => __( 'arquivo(s) selecionado(s)', 'ml-gallery-pro' ),
 					'noGalleryFound'       => __( 'Nenhuma galeria encontrada para a busca aplicada.', 'ml-gallery-pro' ),
 					'galleryManagerTitle'  => __( 'Gerenciador de galerias', 'ml-gallery-pro' ),
-					'galleryManagerDescription' => __( 'Crie, localize e gerencie galerias com shortcode pronto, capa, upload por arquivo, pasta local ou ZIP direto no diretorio proprio do plugin.', 'ml-gallery-pro' ),
+					'galleryManagerDescription' => __( 'Crie, localize e gerencie galerias com shortcode pronto, capa, upload por arquivo, pasta local ou ZIP direto no diretório próprio do plugin.', 'ml-gallery-pro' ),
 					'addImagesPageTitle'   => __( 'Adicionar imagens e gerar galeria', 'ml-gallery-pro' ),
 					'addImagesPageDescription' => __( 'Fluxo direto para criar a galeria, subir imagens do computador, pasta ou ZIP e sair com shortcode pronto no mesmo passo.', 'ml-gallery-pro' ),
 					'addImagesPrimaryAction' => __( 'Criar galeria com imagens', 'ml-gallery-pro' ),
-					'openGalleryManagerAction' => __( 'Abrir manager da galeria', 'ml-gallery-pro' ),
+					'openGalleryManagerAction' => __( 'Abrir gerenciador da galeria', 'ml-gallery-pro' ),
 					'backToGalleriesAction' => __( 'Voltar para galerias', 'ml-gallery-pro' ),
 					'gallerySettingsSaved' => __( 'Dados da galeria salvos com sucesso.', 'ml-gallery-pro' ),
 					'galleryZipImported'   => __( 'ZIP importado com sucesso.', 'ml-gallery-pro' ),
 					'bulkSelectAll'        => __( 'Selecionar tudo', 'ml-gallery-pro' ),
-					'bulkClearSelection'   => __( 'Limpar selecao', 'ml-gallery-pro' ),
+					'bulkClearSelection'   => __( 'Limpar seleção', 'ml-gallery-pro' ),
 					'bulkShowSelected'     => __( 'Exibir', 'ml-gallery-pro' ),
 					'bulkHideSelected'     => __( 'Ocultar', 'ml-gallery-pro' ),
 					'bulkDeleteSelected'   => __( 'Excluir', 'ml-gallery-pro' ),
 					'bulkAppendTags'       => __( 'Adicionar tags', 'ml-gallery-pro' ),
 					'bulkReplaceTags'      => __( 'Substituir tags', 'ml-gallery-pro' ),
 					'bulkClearTags'        => __( 'Limpar tags', 'ml-gallery-pro' ),
-					'bulkRegenerate'       => __( 'Regenerar previews', 'ml-gallery-pro' ),
+					'bulkRegenerate'       => __( 'Regenerar prévias', 'ml-gallery-pro' ),
 					'bulkRotateLeft'       => __( 'Rotacionar 90 esquerda', 'ml-gallery-pro' ),
 					'bulkRotateRight'      => __( 'Rotacionar 90 direita', 'ml-gallery-pro' ),
 					'bulkTagsPlaceholder'  => __( 'evento, capa, destaque', 'ml-gallery-pro' ),
 					'bulkTagsRequired'     => __( 'Informe ao menos uma tag para aplicar em lote.', 'ml-gallery-pro' ),
-					'bulkActionSuccess'    => __( 'Acao em massa aplicada com sucesso.', 'ml-gallery-pro' ),
+					'bulkActionSuccess'    => __( 'Ação em massa aplicada com sucesso.', 'ml-gallery-pro' ),
 					'confirmDeleteSelectedItems' => __( 'Deseja excluir as imagens selecionadas?', 'ml-gallery-pro' ),
-					'confirmRegenerateSelectedItems' => __( 'Deseja regenerar as previews das imagens selecionadas?', 'ml-gallery-pro' ),
+					'confirmRegenerateSelectedItems' => __( 'Deseja regenerar as prévias das imagens selecionadas?', 'ml-gallery-pro' ),
 					'confirmRotateLeftSelectedItems' => __( 'Deseja rotacionar 90 graus para a esquerda as imagens selecionadas?', 'ml-gallery-pro' ),
 					'confirmRotateRightSelectedItems' => __( 'Deseja rotacionar 90 graus para a direita as imagens selecionadas?', 'ml-gallery-pro' ),
 					'globalRegenerateAction' => __( 'Regenerar toda a biblioteca local', 'ml-gallery-pro' ),
 					'globalRegenerateRunning' => __( 'Regenerando toda a biblioteca local...', 'ml-gallery-pro' ),
-					'confirmGlobalRegenerate' => __( 'Deseja regenerar todas as previews locais com os perfis e watermark atuais? Essa operacao pode levar alguns minutos.', 'ml-gallery-pro' ),
-					'genericError'         => __( 'Nao foi possivel concluir a operacao.', 'ml-gallery-pro' ),
+					'confirmGlobalRegenerate' => __( 'Deseja regenerar todas as prévias locais com os perfis e marca d’água atuais? Essa operação pode levar alguns minutos.', 'ml-gallery-pro' ),
+					'genericError'         => __( 'Não foi possível concluir a operação.', 'ml-gallery-pro' ),
 					'licenseTitle'         => __( 'Licença', 'ml-gallery-pro' ),
 					'licensePlan'          => __( 'Plano', 'ml-gallery-pro' ),
 					'licenseStatus'        => __( 'Status', 'ml-gallery-pro' ),
@@ -354,8 +360,8 @@ final class Admin {
 					'bulkDeleteSelectedGalleries' => __( 'Excluir galerias selecionadas', 'ml-gallery-pro' ),
 					'deleteAllGalleriesAction' => __( 'Excluir todas as galerias', 'ml-gallery-pro' ),
 					'deleteAllImagesAction' => __( 'Excluir todas as imagens', 'ml-gallery-pro' ),
-					'bulkDeleteSelectedAlbums' => __( 'Excluir albuns selecionados', 'ml-gallery-pro' ),
-					'factoryResetAction'  => __( 'Resetar plugin para o estado de fabrica', 'ml-gallery-pro' ),
+					'bulkDeleteSelectedAlbums' => __( 'Excluir álbuns selecionados', 'ml-gallery-pro' ),
+					'factoryResetAction'  => __( 'Resetar plugin para o estado de fábrica', 'ml-gallery-pro' ),
 					'factoryResetRunning' => __( 'Resetando plugin...', 'ml-gallery-pro' ),
 					'factoryResetSuccess' => __( 'Plugin resetado com sucesso.', 'ml-gallery-pro' ),
 				],
@@ -371,7 +377,7 @@ final class Admin {
 	 */
 	public function render_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Voce nao tem permissao para acessar esta pagina.', 'ml-gallery-pro' ) );
+			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 
 		$current_page = $this->detect_page();
@@ -379,28 +385,9 @@ final class Admin {
 		$tabs         = $this->get_shell_tabs( $current_page );
 		?>
 		<div class="wrap mlgp-shell">
-			<div class="mlgp-shell__hero">
-				<div class="mlgp-shell__brand">
-					<div class="mlgp-shell__mark">
-						<img src="<?php echo esc_url( MLGP_URL . 'assets/images/logo-wordpress.png?ver=' . rawurlencode( MLGP_VERSION ) ); ?>" alt="<?php esc_attr_e( 'ML Gallery Pro', 'ml-gallery-pro' ); ?>">
-					</div>
-					<div class="mlgp-shell__copy">
-						<span class="mlgp-shell__eyebrow">ML Gallery Pro</span>
-						<h1><?php echo esc_html( $page_meta['title'] ); ?></h1>
-						<p><?php echo esc_html( $page_meta['description'] ); ?></p>
-					</div>
-				</div>
-				<div class="mlgp-shell__meta">
-					<span class="mlgp-shell__version"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span>
-					<div class="mlgp-shell__tags">
-						<span class="mlgp-shell__tag"><?php esc_html_e( 'Painel Comercial', 'ml-gallery-pro' ); ?></span>
-						<span class="mlgp-shell__tag"><?php esc_html_e( 'Storage Proprio', 'ml-gallery-pro' ); ?></span>
-						<span class="mlgp-shell__tag"><?php esc_html_e( 'Shortcodes Nativos', 'ml-gallery-pro' ); ?></span>
-					</div>
-				</div>
-			</div>
+			<?php self::render_brand( $page_meta['title'], $page_meta['description'] ); ?>
 
-			<nav class="mlgp-shell__tabs" aria-label="<?php esc_attr_e( 'Navegacao do plugin', 'ml-gallery-pro' ); ?>">
+			<nav class="mlgp-shell__tabs" aria-label="<?php esc_attr_e( 'Navegação do plugin', 'ml-gallery-pro' ); ?>">
 				<?php foreach ( $tabs as $tab ) : ?>
 					<a class="mlgp-shell__tab <?php echo ! empty( $tab['is_active'] ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( $tab['url'] ); ?>">
 						<?php echo esc_html( $tab['label'] ); ?>
@@ -412,6 +399,41 @@ final class Admin {
 				<div id="mlgp-admin-app" data-page="<?php echo esc_attr( $page_meta['page'] ); ?>"></div>
 			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Cabecalho do painel: logo em duas linhas, versao e titulo da tela. O mesmo em todas as telas do plugin.
+	 *
+	 * @param string $title       Titulo da tela.
+	 * @param string $description Texto curto (opcional).
+	 * @return void
+	 */
+	public static function render_brand( string $title, string $description = '' ): void {
+		?>
+		<div class="mlgp-shell__hero">
+			<div class="mlgp-shell__top">
+				<div class="mlgp-logo">
+					<img src="<?php echo esc_url( MLGP_URL . 'assets/images/logo-symbol.png?ver=' . rawurlencode( MLGP_VERSION ) ); ?>" alt="" width="55" height="78">
+					<div><strong>ML Gallery Pro</strong><span><?php esc_html_e( 'Galerias e álbuns', 'ml-gallery-pro' ); ?></span></div>
+				</div>
+				<div class="mlgp-shell__meta">
+					<span class="mlgp-shell__version"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span>
+					<div class="mlgp-shell__tags">
+						<span class="mlgp-shell__tag"><?php esc_html_e( 'Painel comercial', 'ml-gallery-pro' ); ?></span>
+						<span class="mlgp-shell__tag"><?php esc_html_e( 'Armazenamento próprio', 'ml-gallery-pro' ); ?></span>
+						<span class="mlgp-shell__tag"><?php esc_html_e( 'Shortcodes nativos', 'ml-gallery-pro' ); ?></span>
+					</div>
+				</div>
+			</div>
+			<div class="mlgp-shell__copy">
+				<h1><?php echo esc_html( $title ); ?></h1>
+				<?php if ( '' !== $description ) : ?>
+					<p><?php echo esc_html( $description ); ?></p>
+				<?php endif; ?>
+			</div>
+		</div>
+		<hr class="wp-header-end">
 		<?php
 	}
 
@@ -436,14 +458,14 @@ final class Admin {
 
 		printf(
 			'<button type="button" class="button mlgp-editor-button" data-mlgp-trigger-picker="gallery" title="%1$s"><span class="wp-media-buttons-icon dashicons dashicons-lightbulb"></span> %2$s</button>',
-			esc_attr__( 'Add ML Gallery', 'ml-gallery-pro' ),
-			esc_html__( 'Add Gallery', 'ml-gallery-pro' )
+			esc_attr__( 'Inserir galeria', 'ml-gallery-pro' ),
+			esc_html__( 'Inserir galeria', 'ml-gallery-pro' )
 		);
 
 		printf(
 			'<button type="button" class="button mlgp-editor-button" data-mlgp-trigger-picker="album" title="%1$s"><span class="wp-media-buttons-icon dashicons dashicons-lightbulb"></span> %2$s</button>',
-			esc_attr__( 'Add ML Album', 'ml-gallery-pro' ),
-			esc_html__( 'Add Album', 'ml-gallery-pro' )
+			esc_attr__( 'Inserir álbum', 'ml-gallery-pro' ),
+			esc_html__( 'Inserir álbum', 'ml-gallery-pro' )
 		);
 	}
 
@@ -454,7 +476,7 @@ final class Admin {
 	 */
 	public function handle_gallery_form_submit(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Voce nao tem permissao para acessar esta pagina.', 'ml-gallery-pro' ) );
+			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 
 		$nonce = isset( $_POST['mlgp_gallery_form_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['mlgp_gallery_form_nonce'] ) ) : '';
@@ -463,7 +485,7 @@ final class Admin {
 			$this->redirect_to_galleries(
 				[
 					'mlgp_notice'  => 'error',
-					'mlgp_message' => __( 'Falha de seguranca no cadastro da galeria. Recarregue a tela e tente novamente.', 'ml-gallery-pro' ),
+					'mlgp_message' => __( 'Falha de segurança no cadastro da galeria. Recarregue a tela e tente novamente.', 'ml-gallery-pro' ),
 				]
 			);
 		}
@@ -503,7 +525,7 @@ final class Admin {
 	 */
 	public function handle_album_form_submit(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Voce nao tem permissao para acessar esta pagina.', 'ml-gallery-pro' ) );
+			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 
 		$nonce = isset( $_POST['mlgp_album_form_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['mlgp_album_form_nonce'] ) ) : '';
@@ -512,7 +534,7 @@ final class Admin {
 			$this->redirect_to_albums(
 				[
 					'mlgp_notice'  => 'error',
-					'mlgp_message' => __( 'Falha de seguranca no cadastro do album. Recarregue a tela e tente novamente.', 'ml-gallery-pro' ),
+					'mlgp_message' => __( 'Falha de segurança no cadastro do álbum. Recarregue a tela e tente novamente.', 'ml-gallery-pro' ),
 				]
 			);
 		}
@@ -540,7 +562,7 @@ final class Admin {
 			[
 				'album_id'     => (int) $album['id'],
 				'mlgp_notice'  => 'success',
-				'mlgp_message' => __( 'Album salvo com sucesso.', 'ml-gallery-pro' ),
+				'mlgp_message' => __( 'Álbum salvo com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -674,33 +696,33 @@ final class Admin {
 		$pages = [
 			'mlgp-dashboard' => [
 				'page'        => 'dashboard',
-				'title'       => __( 'Dashboard', 'ml-gallery-pro' ),
-				'description' => __( 'Visao geral do produto com atalhos, status da base instalada, galerias recentes e shortcodes prontos para uso.', 'ml-gallery-pro' ),
+				'title'       => __( 'Painel', 'ml-gallery-pro' ),
+				'description' => __( 'Visão geral do produto com atalhos, status da base instalada, galerias recentes e shortcodes prontos para uso.', 'ml-gallery-pro' ),
 			],
 			'mlgp-galleries' => [
 				'page'        => 'galleries',
 				'title'       => __( 'Gerenciar galerias', 'ml-gallery-pro' ),
-				'description' => __( 'Crie galerias com upload imediato de imagens, capa, ordenacao e shortcode automatico, tudo em storage proprio do plugin.', 'ml-gallery-pro' ),
+				'description' => __( 'Crie galerias com upload imediato de imagens, capa, ordenação e shortcode automático, tudo em armazenamento próprio do plugin.', 'ml-gallery-pro' ),
 			],
 			'mlgp-add-images' => [
 				'page'        => 'add-images',
-				'title'       => __( 'Add Images', 'ml-gallery-pro' ),
-				'description' => __( 'Crie a galeria e envie as imagens no mesmo fluxo, com storage proprio do plugin e shortcode nativo pronto para uso.', 'ml-gallery-pro' ),
+				'title'       => __( 'Adicionar imagens', 'ml-gallery-pro' ),
+				'description' => __( 'Crie a galeria e envie as imagens no mesmo fluxo, com armazenamento próprio do plugin e shortcode nativo pronto para uso.', 'ml-gallery-pro' ),
 			],
 			'mlgp-albums' => [
 				'page'        => 'albums',
-				'title'       => __( 'Gerenciar albuns', 'ml-gallery-pro' ),
-				'description' => __( 'Monte albuns com galerias e subalbuns, controle a ordem dos itens e publique a colecao via shortcode do album.', 'ml-gallery-pro' ),
+				'title'       => __( 'Gerenciar álbuns', 'ml-gallery-pro' ),
+				'description' => __( 'Monte álbuns com galerias e subálbuns, controle a ordem dos itens e publique a coleção via shortcode do álbum.', 'ml-gallery-pro' ),
 			],
 			'mlgp-tags' => [
 				'page'        => 'tags',
 				'title'       => __( 'Gerenciar tags', 'ml-gallery-pro' ),
-				'description' => __( 'Acompanhe as tags aplicadas nas imagens, reuse shortcodes globais por tag e organize filtros por assunto em todas as galerias.', 'ml-gallery-pro' ),
+				'description' => __( 'Acompanhe as tags aplicadas nas imagens, reaproveite shortcodes globais por tag e organize filtros por assunto em todas as galerias.', 'ml-gallery-pro' ),
 			],
 			'mlgp-settings' => [
 				'page'        => 'settings',
-				'title'       => __( 'Configuracoes globais', 'ml-gallery-pro' ),
-				'description' => __( 'Defina grid, perfis de imagem, watermark, lightbox, lazy load e ferramentas de regeneracao reutilizadas em toda a biblioteca.', 'ml-gallery-pro' ),
+				'title'       => __( 'Configurações globais', 'ml-gallery-pro' ),
+				'description' => __( 'Defina grid, perfis de imagem, marca d’água, lightbox, carregamento sob demanda e ferramentas de regeneração reutilizadas em toda a biblioteca.', 'ml-gallery-pro' ),
 			],
 			'mlgp-license' => [
 				'page'        => 'license',
@@ -721,7 +743,7 @@ final class Admin {
 	private function get_shell_tabs( string $current_page ): array {
 		$items = [
 			[
-				'label' => __( 'Dashboard', 'ml-gallery-pro' ),
+				'label' => __( 'Painel', 'ml-gallery-pro' ),
 				'page'  => 'mlgp-dashboard',
 			],
 			[
@@ -729,11 +751,11 @@ final class Admin {
 				'page'  => 'mlgp-galleries',
 			],
 			[
-				'label' => __( 'Add Images', 'ml-gallery-pro' ),
+				'label' => __( 'Adicionar imagens', 'ml-gallery-pro' ),
 				'page'  => 'mlgp-add-images',
 			],
 			[
-				'label' => __( 'Albuns', 'ml-gallery-pro' ),
+				'label' => __( 'Álbuns', 'ml-gallery-pro' ),
 				'page'  => 'mlgp-albums',
 			],
 			[
@@ -741,7 +763,7 @@ final class Admin {
 				'page'  => 'mlgp-tags',
 			],
 			[
-				'label' => __( 'Configuracoes', 'ml-gallery-pro' ),
+				'label' => __( 'Configurações', 'ml-gallery-pro' ),
 				'page'  => 'mlgp-settings',
 			],
 			[
@@ -769,7 +791,7 @@ final class Admin {
 	 */
 	public function render_diagnostics_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Voce nao tem permissao para acessar esta pagina.', 'ml-gallery-pro' ) );
+			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 
 		global $wpdb;
@@ -817,11 +839,8 @@ final class Admin {
 			\MLGP\Database\Repository::DEFAULT_GALLERY_SORT_MODE
 		);
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'ML Gallery Pro - Diagnostico', 'ml-gallery-pro' ); ?></h1>
-			<p class="description">
-				<?php esc_html_e( 'Estado interno do plugin relevante para a ordenacao manual de galerias. Use esta pagina para confirmar versao, backfill e sort_order persistido.', 'ml-gallery-pro' ); ?>
-			</p>
+		<div class="wrap mlgp-shell mlgp-diag">
+			<?php self::render_brand( __( 'Diagnóstico', 'ml-gallery-pro' ), __( 'Estado interno do plugin relevante para a ordenação manual de galerias. Use esta página para confirmar versão, ajuste inicial da ordem e sort_order persistido.', 'ml-gallery-pro' ) ); ?>
 
 			<table class="widefat striped" style="max-width:920px;">
 				<thead>
@@ -833,7 +852,7 @@ final class Admin {
 				</thead>
 				<tbody>
 					<tr>
-						<td>Versao instalada (MLGP_VERSION)</td>
+						<td>Versão instalada (MLGP_VERSION)</td>
 						<td><code><?php echo esc_html( MLGP_VERSION ); ?></code></td>
 						<td><span class="dashicons dashicons-yes"></span></td>
 					</tr>
@@ -865,7 +884,7 @@ final class Admin {
 						</td>
 					</tr>
 					<tr>
-						<td>Modo que a pagina Galerias vai carregar</td>
+						<td>Modo que a página Galerias vai carregar</td>
 						<td><code><?php echo esc_html( $resolved_mode ); ?></code></td>
 						<td>
 							<?php echo 'manual' === $resolved_mode ? '&#x2713;' : '&#x26A0;'; ?>
@@ -877,10 +896,10 @@ final class Admin {
 						<td>&mdash;</td>
 					</tr>
 					<tr>
-						<td>Saude esperada</td>
+						<td>Saúde esperada</td>
 						<td>
 							<ul style="margin:0;padding-left:18px;">
-								<li>Versao em <code>mlgp_version</code> = <code><?php echo esc_html( MLGP_VERSION ); ?></code></li>
+								<li>Versão em <code>mlgp_version</code> = <code><?php echo esc_html( MLGP_VERSION ); ?></code></li>
 								<li><code>backfilled</code> = 1</li>
 								<li>Modo persistido = <code>manual</code></li>
 								<li>Todas as galerias com <code>sort_order &gt; 0</code></li>
@@ -920,7 +939,7 @@ final class Admin {
 								<td><code><?php echo esc_html( (string) $row->id ); ?></code></td>
 								<td><?php echo esc_html( (string) $row->title ); ?></td>
 								<td>
-									<code style="<?php echo $ok ? '' : 'color:#a00;font-weight:bold;'; ?>">
+									<code style="<?php echo $ok ? '' : 'color:#E8711A;font-weight:bold;'; ?>">
 										<?php echo esc_html( (string) $actual ); ?>
 									</code>
 								</td>
@@ -930,7 +949,7 @@ final class Admin {
 					</tbody>
 				</table>
 				<p class="description" style="max-width:920px;">
-					Esperado apos o backfill: id mais recente (primeira linha) recebe <code>sort_order = 10</code>,
+					Esperado após o ajuste inicial da ordem: id mais recente (primeira linha) recebe <code>sort_order = 10</code>,
 					próximo <code>20</code>, próximo <code>30</code>... passo 10.
 				</p>
 			<?php endif; ?>

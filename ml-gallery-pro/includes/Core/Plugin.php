@@ -10,7 +10,6 @@ namespace MLGP\Core;
 use MLGP\Admin\Admin;
 use MLGP\Admin\Ajax;
 use MLGP\Blocks\GalleryBlock;
-use MLGP\Core\Updater;
 use MLGP\Database\Installer;
 use MLGP\Database\Repository;
 use MLGP\Faces\Addon;
@@ -89,17 +88,8 @@ final class Plugin {
 			Installer::maybe_upgrade();
 		}
 
+		Colors::hooks();
 		$this->license_manager->hooks();
-
-		// GitHub auto-updater — notifica o WP quando há nova versão disponível.
-		$updater = new Updater(
-			MLGP_BASENAME,
-			'ml-gallery-pro',
-			// Repositorio PUBLICO so com os ZIPs; o codigo-fonte sera privado.
-			'mlopesdesign/ml-gallery-pro-releases',
-			MLGP_VERSION
-		);
-		$updater->hooks();
 
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 

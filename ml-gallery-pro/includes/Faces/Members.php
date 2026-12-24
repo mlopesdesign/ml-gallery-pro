@@ -1338,19 +1338,19 @@ final class Members {
 		$s    = $this->settings();
 		$rows = $this->rows();
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Assinantes da busca facial', 'ml-gallery-pro' ); ?></h1>
+		<div class="wrap mlgp-shell mlgp-members">
+			<?php \MLGP\Admin\Admin::render_brand( __( 'Assinantes da busca facial', 'ml-gallery-pro' ), __( 'Cadastro de quem usa a busca por selfie, chaves do antirrobô e mensagens de aniversário.', 'ml-gallery-pro' ) ); ?>
 			<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?><div class="notice notice-success"><p><?php esc_html_e( 'Salvo.', 'ml-gallery-pro' ); ?></p></div><?php endif; ?>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<form class="mlgp-panel" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="mlgp_members_save">
 				<?php wp_nonce_field( 'mlgp_members_save' ); ?>
 				<h2><?php esc_html_e( 'Cloudflare Turnstile (antispam do cadastro)', 'ml-gallery-pro' ); ?></h2>
 				<table class="form-table">
-					<tr><th><label for="ts_site"><?php esc_html_e( 'Site key', 'ml-gallery-pro' ); ?></label></th><td><input id="ts_site" name="ts_site" type="text" class="regular-text" value="<?php echo esc_attr( (string) $s['ts_site'] ); ?>"></td></tr>
-					<tr><th><label for="ts_secret"><?php esc_html_e( 'Secret key', 'ml-gallery-pro' ); ?></label></th><td><input id="ts_secret" name="ts_secret" type="password" class="regular-text" autocomplete="new-password" placeholder="<?php echo '' !== (string) $s['ts_secret'] ? esc_attr__( 'já salva (deixe em branco para manter)', 'ml-gallery-pro' ) : ''; ?>"></td></tr>
+					<tr><th><label for="ts_site"><?php esc_html_e( 'Chave do site', 'ml-gallery-pro' ); ?></label></th><td><input id="ts_site" name="ts_site" type="text" class="regular-text" value="<?php echo esc_attr( (string) $s['ts_site'] ); ?>"></td></tr>
+					<tr><th><label for="ts_secret"><?php esc_html_e( 'Chave secreta', 'ml-gallery-pro' ); ?></label></th><td><input id="ts_secret" name="ts_secret" type="password" class="regular-text" autocomplete="new-password" placeholder="<?php echo '' !== (string) $s['ts_secret'] ? esc_attr__( 'já salva (deixe em branco para manter)', 'ml-gallery-pro' ) : ''; ?>"></td></tr>
 				</table>
 				<h2><?php esc_html_e( 'Mensagens de aniversário (só para quem aceitou receber)', 'ml-gallery-pro' ); ?></h2>
-				<p><?php esc_html_e( 'Use {nome} para o primeiro nome. Enviadas por e-mail (WP Mail SMTP, se ativo) uma vez por ano, às rotinas diárias do WordPress.', 'ml-gallery-pro' ); ?></p>
+				<p><?php esc_html_e( 'Use {nome} para o primeiro nome. Enviadas por e-mail (WP Mail SMTP, se ativo) uma vez por ano, nas rotinas diárias do WordPress.', 'ml-gallery-pro' ); ?></p>
 				<table class="form-table">
 					<tr><th><?php esc_html_e( 'Convite: dias antes', 'ml-gallery-pro' ); ?></th><td><input name="invite_days" type="number" min="1" max="30" value="<?php echo esc_attr( (string) (int) $s['invite_days'] ); ?>"></td></tr>
 					<tr><th><?php esc_html_e( 'Convite: assunto', 'ml-gallery-pro' ); ?></th><td><input name="invite_subject" type="text" class="large-text" value="<?php echo esc_attr( (string) $s['invite_subject'] ); ?>"></td></tr>
@@ -1360,6 +1360,7 @@ final class Members {
 				</table>
 				<?php submit_button( __( 'Salvar', 'ml-gallery-pro' ) ); ?>
 			</form>
+			<div class="mlgp-panel mlgp-members__list">
 			<h2><?php echo esc_html( sprintf( /* translators: %d count */ __( 'Assinantes (%d)', 'ml-gallery-pro' ), count( $rows ) ) ); ?></h2>
 			<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mlgp_members_csv' ), 'mlgp_members_csv' ) ); ?>"><?php esc_html_e( 'Exportar CSV', 'ml-gallery-pro' ); ?></a></p>
 			<?php if ( $rows ) : ?>
@@ -1371,6 +1372,7 @@ final class Members {
 			<?php else : ?>
 				<p><?php esc_html_e( 'Nenhum assinante ainda.', 'ml-gallery-pro' ); ?></p>
 			<?php endif; ?>
+			</div>
 		</div>
 		<?php
 	}

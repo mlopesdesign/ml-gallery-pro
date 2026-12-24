@@ -10,6 +10,17 @@ with this file.
 
 ---
 
+## [0.38.0] - 2026-12-24
+
+- Painel na paleta oficial (um ponto único de cores em `admin.css`), logo em duas linhas em todas as telas, contraste mínimo de 4,5:1.
+- Cores de fábrica na paleta; sites existentes gravam as cores atuais em `mlgp_site_colors` na atualização e não mudam de aparência.
+- Apagar tudo exige a palavra APAGAR e uma cópia das tabelas conferida há menos de 10 minutos (conferido no servidor).
+- 600 textos corrigidos (acentos e termos em inglês).
+- `includes/ml-comum` (licença 4.0.0 e atualizador 1.0.0) no lugar das cópias próprias.
+- `includes/api.php`: porta oficial de leitura. Um só lugar define "publicado" (`Installer::published_sql()`).
+- Pacote `ml-gallery-pro-vX.Y.Z.zip`, com `icon-128x128.png` e `icon-256x256.png`; sem arquivos internos.
+- PHP mínimo 8.1.
+
 ## [0.37.5] - 2026-12-24
 
 - Melhorias de segurança.

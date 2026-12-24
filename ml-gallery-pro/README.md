@@ -2,20 +2,17 @@
 
 Galerias e álbuns profissionais para WordPress com painel dedicado, AJAX e estrutura escalável.
 
-## Versão Atual
-
-**v0.26.15**
 
 ## Requisitos
 
 - WordPress 5.8+
-- PHP 7.4+
+- PHP 8.1+
 
 ## Instalação
 
 1. Baixe o ZIP da [última release](../../releases/latest)
 2. WordPress Admin → Plugins → Adicionar Novo → Upload de Plugin
-3. Selecione o arquivo `ML-Gallery-Pro-vX_Y_Z.zip`
+3. Selecione o arquivo `ml-gallery-pro-vX.Y.Z.zip`
 4. Ative o plugin
 
 ## Atualização
@@ -59,7 +56,7 @@ A versão DEVE coincidir em cinco lugares:
 2. Constante PHP (`MLGP_VERSION`)
 3. `readme.txt` (`Stable tag:`)
 4. Git tag (`vX.Y.Z`)
-5. Nome do ZIP (`ML-Gallery-Pro-vX_Y_Z.zip`)
+5. Nome do ZIP (`ml-gallery-pro-vX.Y.Z.zip`)
 
 ## Releases
 

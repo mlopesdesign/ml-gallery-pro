@@ -326,7 +326,7 @@ final class Repository {
 		$settings = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : [];
 
 		if ( '' === $title ) {
-			return new \WP_Error( 'mlgp_missing_title', __( 'Informe um titulo para a galeria.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_missing_title', __( 'Informe um título para a galeria.', 'ml-gallery-pro' ) );
 		}
 
 		if ( '' === $slug ) {
@@ -369,7 +369,7 @@ final class Repository {
 			$updated = $wpdb->update( $this->table( 'galleries' ), $payload, [ 'id' => $id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $updated ) {
-				return new \WP_Error( 'mlgp_gallery_update_failed', __( 'Nao foi possivel atualizar a galeria.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_gallery_update_failed', __( 'Não foi possível atualizar a galeria.', 'ml-gallery-pro' ) );
 			}
 		} else {
 			$payload['created_by'] = get_current_user_id();
@@ -382,7 +382,7 @@ final class Repository {
 			$inserted = $wpdb->insert( $this->table( 'galleries' ), $payload ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $inserted ) {
-				return new \WP_Error( 'mlgp_gallery_insert_failed', __( 'Nao foi possivel criar a galeria.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_gallery_insert_failed', __( 'Não foi possível criar a galeria.', 'ml-gallery-pro' ) );
 			}
 
 			$id = (int) $wpdb->insert_id;
@@ -408,7 +408,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$uploads = $this->storage->store_gallery_uploads( $gallery_id, $files );
@@ -431,7 +431,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$uploads = $this->storage->store_gallery_zip( $gallery_id, $file );
@@ -455,7 +455,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$uploads = $this->storage->import_gallery_directory( $gallery_id, $root_key, $relative_path );
@@ -481,7 +481,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$offset = max( 0, $offset );
@@ -495,7 +495,7 @@ final class Repository {
 		$total = count( $files );
 
 		if ( 0 === $total ) {
-			return new \WP_Error( 'mlgp_server_import_empty', __( 'Nenhuma imagem valida foi encontrada na pasta do servidor informada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_server_import_empty', __( 'Nenhuma imagem válida foi encontrada na pasta do servidor informada.', 'ml-gallery-pro' ) );
 		}
 
 		$batch_files = array_slice( $files, $offset, $limit );
@@ -562,13 +562,13 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$attachment_ids = array_values( array_unique( array_filter( array_map( 'absint', $attachment_ids ) ) ) );
 
 		if ( empty( $attachment_ids ) ) {
-			return new \WP_Error( 'mlgp_missing_attachments', __( 'Selecione ao menos uma imagem valida.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_missing_attachments', __( 'Selecione ao menos uma imagem válida.', 'ml-gallery-pro' ) );
 		}
 
 		$existing_ids = array_map(
@@ -666,7 +666,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$existing_rows = $this->get_gallery_items_rows( $gallery_id, false );
@@ -711,7 +711,7 @@ final class Repository {
 			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $updated ) {
-				return new \WP_Error( 'mlgp_gallery_items_update_failed', __( 'Nao foi possivel salvar os itens da galeria.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_gallery_items_update_failed', __( 'Não foi possível salvar os itens da galeria.', 'ml-gallery-pro' ) );
 			}
 
 			$processed_ids[] = $item_id;
@@ -766,7 +766,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$action   = sanitize_key( $action );
@@ -777,7 +777,7 @@ final class Repository {
 		}
 
 		if ( ! in_array( $action, [ 'show', 'hide', 'delete', 'append_tags', 'replace_tags', 'clear_tags', 'replace_titles', 'clear_titles', 'replace_alts', 'clear_alts', 'replace_captions', 'clear_captions', 'regenerate', 'rotate_left', 'rotate_right' ], true ) ) {
-			return new \WP_Error( 'mlgp_bulk_action_invalid', __( 'A acao em massa solicitada nao e valida.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_bulk_action_invalid', __( 'A ação em massa solicitada não é válida.', 'ml-gallery-pro' ) );
 		}
 
 		$existing_rows = $this->get_gallery_items_rows( $gallery_id, false );
@@ -790,7 +790,7 @@ final class Repository {
 		}
 
 		if ( empty( $selected_rows ) ) {
-			return new \WP_Error( 'mlgp_bulk_items_not_found', __( 'Nenhuma imagem valida foi encontrada para a acao em massa.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_bulk_items_not_found', __( 'Nenhuma imagem válida foi encontrada para a ação em massa.', 'ml-gallery-pro' ) );
 		}
 
 		$current_time = current_time( 'mysql' );
@@ -826,14 +826,14 @@ final class Repository {
 				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 				if ( false === $updated ) {
-					return new \WP_Error( 'mlgp_bulk_update_failed', __( 'Nao foi possivel atualizar as imagens selecionadas.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_bulk_update_failed', __( 'Não foi possível atualizar as imagens selecionadas.', 'ml-gallery-pro' ) );
 				}
 			}
 		} elseif ( in_array( $action, [ 'append_tags', 'replace_tags', 'clear_tags' ], true ) ) {
 			$incoming_tags = $this->parse_item_tags( (string) ( $options['tags'] ?? '' ) );
 
 			if ( in_array( $action, [ 'append_tags', 'replace_tags' ], true ) && empty( $incoming_tags ) ) {
-				return new \WP_Error( 'mlgp_bulk_tags_missing', __( 'Informe pelo menos uma tag para aplicar na edicao em lote.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_bulk_tags_missing', __( 'Informe pelo menos uma tag para aplicar na edição em lote.', 'ml-gallery-pro' ) );
 			}
 
 			foreach ( $selected_rows as $row ) {
@@ -859,7 +859,7 @@ final class Repository {
 				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 				if ( false === $updated ) {
-					return new \WP_Error( 'mlgp_bulk_tags_failed', __( 'Nao foi possivel atualizar as tags das imagens selecionadas.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_bulk_tags_failed', __( 'Não foi possível atualizar as tags das imagens selecionadas.', 'ml-gallery-pro' ) );
 				}
 			}
 		} elseif ( in_array( $action, [ 'replace_titles', 'clear_titles', 'replace_alts', 'clear_alts', 'replace_captions', 'clear_captions' ], true ) ) {
@@ -868,7 +868,7 @@ final class Repository {
 			$incoming_caption = wp_kses_post( wp_unslash( (string) ( $options['caption'] ?? '' ) ) );
 
 			if ( 'replace_titles' === $action && '' === $incoming_title ) {
-				return new \WP_Error( 'mlgp_bulk_title_missing', __( 'Informe um titulo para substituir em lote.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_bulk_title_missing', __( 'Informe um título para substituir em lote.', 'ml-gallery-pro' ) );
 			}
 
 			if ( 'replace_alts' === $action && '' === $incoming_alt ) {
@@ -902,7 +902,7 @@ final class Repository {
 				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 				if ( false === $updated ) {
-					return new \WP_Error( 'mlgp_bulk_text_failed', __( 'Nao foi possivel atualizar os textos das imagens selecionadas.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_bulk_text_failed', __( 'Não foi possível atualizar os textos das imagens selecionadas.', 'ml-gallery-pro' ) );
 				}
 			}
 		} elseif ( in_array( $action, [ 'regenerate', 'rotate_left', 'rotate_right' ], true ) ) {
@@ -925,8 +925,8 @@ final class Repository {
 					return new \WP_Error(
 						'regenerate' === $action ? 'mlgp_bulk_regenerate_failed' : 'mlgp_bulk_rotate_failed',
 						'regenerate' === $action
-							? __( 'Nao foi possivel regenerar as previews das imagens selecionadas.', 'ml-gallery-pro' )
-							: __( 'Nao foi possivel rotacionar as imagens selecionadas.', 'ml-gallery-pro' )
+							? __( 'Não foi possível regenerar as prévias das imagens selecionadas.', 'ml-gallery-pro' )
+							: __( 'Não foi possível rotacionar as imagens selecionadas.', 'ml-gallery-pro' )
 					);
 				}
 
@@ -937,8 +937,8 @@ final class Repository {
 				return new \WP_Error(
 					'regenerate' === $action ? 'mlgp_bulk_regenerate_empty' : 'mlgp_bulk_rotate_empty',
 					'regenerate' === $action
-						? __( 'Nenhuma imagem local valida foi encontrada para regenerar as previews.', 'ml-gallery-pro' )
-						: __( 'Nenhuma imagem local valida foi encontrada para rotacionar.', 'ml-gallery-pro' )
+						? __( 'Nenhuma imagem local válida foi encontrada para regenerar as prévias.', 'ml-gallery-pro' )
+						: __( 'Nenhuma imagem local válida foi encontrada para rotacionar.', 'ml-gallery-pro' )
 				);
 			}
 		}
@@ -1008,7 +1008,7 @@ final class Repository {
 		}
 
 		if ( $deleted <= 0 ) {
-			return new \WP_Error( 'mlgp_galleries_bulk_failed', __( 'Nao foi possivel excluir as galerias selecionadas.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_galleries_bulk_failed', __( 'Não foi possível excluir as galerias selecionadas.', 'ml-gallery-pro' ) );
 		}
 
 		return $deleted;
@@ -1026,7 +1026,7 @@ final class Repository {
 		$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
 
 		if ( empty( $ids ) ) {
-			return new \WP_Error( 'mlgp_reorder_galleries_empty', __( 'Nenhuma galeria valida foi informada para reordenacao.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_reorder_galleries_empty', __( 'Nenhuma galeria válida foi informada para reordenação.', 'ml-gallery-pro' ) );
 		}
 
 		// Only reorder galleries the caller is allowed to touch. Limit to IDs
@@ -1046,7 +1046,7 @@ final class Repository {
 		$valid_ids = array_values( array_intersect( $ids, $existing ) );
 
 		if ( count( $valid_ids ) !== count( $ids ) ) {
-			return new \WP_Error( 'mlgp_reorder_galleries_invalid', __( 'A lista de galerias contem IDs inexistentes.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_reorder_galleries_invalid', __( 'A lista de galerias contém IDs inexistentes.', 'ml-gallery-pro' ) );
 		}
 
 		$current_time = current_time( 'mysql' );
@@ -1068,7 +1068,7 @@ final class Repository {
 			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $result ) {
-				return new \WP_Error( 'mlgp_reorder_galleries_failed', __( 'Nao foi possivel salvar a nova ordem das galerias.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_reorder_galleries_failed', __( 'Não foi possível salvar a nova ordem das galerias.', 'ml-gallery-pro' ) );
 			}
 
 			++$updated;
@@ -1089,7 +1089,7 @@ final class Repository {
 		);
 
 		if ( empty( $ids ) ) {
-			return new \WP_Error( 'mlgp_all_galleries_empty', __( 'Nao existem galerias para excluir.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_all_galleries_empty', __( 'Não existem galerias para excluir.', 'ml-gallery-pro' ) );
 		}
 
 		return $this->delete_galleries_bulk( $ids );
@@ -1108,7 +1108,7 @@ final class Repository {
 		);
 
 		if ( empty( $rows ) ) {
-			return new \WP_Error( 'mlgp_all_images_empty', __( 'Nao existem imagens para excluir.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_all_images_empty', __( 'Não existem imagens para excluir.', 'ml-gallery-pro' ) );
 		}
 
 		$deleted = 0;
@@ -1373,7 +1373,7 @@ final class Repository {
 		$settings = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : [];
 
 		if ( '' === $title ) {
-			return new \WP_Error( 'mlgp_missing_album_title', __( 'Informe um titulo para o album.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_missing_album_title', __( 'Informe um título para o álbum.', 'ml-gallery-pro' ) );
 		}
 
 		if ( '' === $slug ) {
@@ -1403,7 +1403,7 @@ final class Repository {
 			$updated = $wpdb->update( $this->table( 'albums' ), $payload, [ 'id' => $id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $updated ) {
-				return new \WP_Error( 'mlgp_album_update_failed', __( 'Nao foi possivel atualizar o album.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_album_update_failed', __( 'Não foi possível atualizar o álbum.', 'ml-gallery-pro' ) );
 			}
 		} else {
 			$payload['created_by'] = get_current_user_id();
@@ -1416,7 +1416,7 @@ final class Repository {
 			$inserted = $wpdb->insert( $this->table( 'albums' ), $payload ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $inserted ) {
-				return new \WP_Error( 'mlgp_album_insert_failed', __( 'Nao foi possivel criar o album.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_album_insert_failed', __( 'Não foi possível criar o álbum.', 'ml-gallery-pro' ) );
 			}
 
 			$id = (int) $wpdb->insert_id;
@@ -1438,7 +1438,7 @@ final class Repository {
 		$album = $this->get_album( $album_id );
 
 		if ( empty( $album ) ) {
-			return new \WP_Error( 'mlgp_album_not_found', __( 'Album nao encontrado.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_album_not_found', __( 'Álbum não encontrado.', 'ml-gallery-pro' ) );
 		}
 
 		$normalized_items = [];
@@ -1455,7 +1455,7 @@ final class Repository {
 
 			if ( 'album' === $item_type ) {
 				if ( $item_id === $album_id ) {
-					return new \WP_Error( 'mlgp_album_self_reference', __( 'Um album nao pode conter a si mesmo.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_album_self_reference', __( 'Um álbum não pode conter a si mesmo.', 'ml-gallery-pro' ) );
 				}
 
 				if ( ! $this->get_album( $item_id ) ) {
@@ -1463,7 +1463,7 @@ final class Repository {
 				}
 
 				if ( $this->album_contains_album( $item_id, $album_id, [] ) ) {
-					return new \WP_Error( 'mlgp_album_recursive_reference', __( 'Nao foi possivel salvar porque isso criaria um ciclo entre albuns.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_album_recursive_reference', __( 'Não foi possível salvar porque isso criaria um ciclo entre álbuns.', 'ml-gallery-pro' ) );
 				}
 			} else {
 				if ( ! $this->get_gallery( $item_id ) ) {
@@ -1502,7 +1502,7 @@ final class Repository {
 			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 			if ( false === $inserted ) {
-				return new \WP_Error( 'mlgp_album_items_save_failed', __( 'Nao foi possivel salvar a estrutura do album.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_album_items_save_failed', __( 'Não foi possível salvar a estrutura do álbum.', 'ml-gallery-pro' ) );
 			}
 		}
 
@@ -1555,7 +1555,7 @@ final class Repository {
 		$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
 
 		if ( empty( $ids ) ) {
-			return new \WP_Error( 'mlgp_albums_bulk_missing', __( 'Selecione pelo menos um album para excluir.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_albums_bulk_missing', __( 'Selecione pelo menos um álbum para excluir.', 'ml-gallery-pro' ) );
 		}
 
 		$deleted = 0;
@@ -1567,7 +1567,7 @@ final class Repository {
 		}
 
 		if ( $deleted <= 0 ) {
-			return new \WP_Error( 'mlgp_albums_bulk_failed', __( 'Nao foi possivel excluir os albuns selecionados.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_albums_bulk_failed', __( 'Não foi possível excluir os álbuns selecionados.', 'ml-gallery-pro' ) );
 		}
 
 		return $deleted;
@@ -1671,17 +1671,17 @@ final class Repository {
 		$wp_version            = (string) get_bloginfo( 'version' );
 		$php_version           = (string) PHP_VERSION;
 		$max_upload_size       = size_format( (int) wp_max_upload_size() );
-		$image_engine          = class_exists( '\Imagick' ) ? 'Imagick' : ( extension_loaded( 'gd' ) ? 'GD' : __( 'Nao detectado', 'ml-gallery-pro' ) );
+		$image_engine          = class_exists( '\Imagick' ) ? 'Imagick' : ( extension_loaded( 'gd' ) ? 'GD' : __( 'Não detectado', 'ml-gallery-pro' ) );
 		$has_image_engine      = class_exists( '\Imagick' ) || extension_loaded( 'gd' );
 
 		$sections = [
 			[
 				'key'   => 'identity',
-				'title' => __( 'Versao e update', 'ml-gallery-pro' ),
-				'intro' => __( 'Confirma se a instalacao carregada continua na mesma linha de update do plugin.', 'ml-gallery-pro' ),
+				'title' => __( 'Versão e atualização', 'ml-gallery-pro' ),
+				'intro' => __( 'Confirma se a instalação carregada continua na mesma linha de atualização do plugin.', 'ml-gallery-pro' ),
 				'items' => [
 					$this->build_validation_item(
-						__( 'Versao em execucao', 'ml-gallery-pro' ),
+						__( 'Versão em execução', 'ml-gallery-pro' ),
 						$code_version,
 						sprintf(
 							/* translators: %s: plugin basename. */
@@ -1691,11 +1691,11 @@ final class Repository {
 						'ok'
 					),
 					$this->build_validation_item(
-						__( 'Versao registrada', 'ml-gallery-pro' ),
-						$stored_version ? $stored_version : __( 'Nao registrada', 'ml-gallery-pro' ),
+						__( 'Versão registrada', 'ml-gallery-pro' ),
+						$stored_version ? $stored_version : __( 'Não registrada', 'ml-gallery-pro' ),
 						$stored_version === $code_version
-							? __( 'Banco e codigo estao sincronizados para a mesma atualizacao.', 'ml-gallery-pro' )
-							: __( 'O banco ainda nao reflete a mesma versao carregada pelo plugin.', 'ml-gallery-pro' ),
+							? __( 'Banco e código estão sincronizados para a mesma atualização.', 'ml-gallery-pro' )
+							: __( 'O banco ainda não reflete a mesma versão carregada pelo plugin.', 'ml-gallery-pro' ),
 						$stored_version === $code_version ? 'ok' : 'warning'
 					),
 					$this->build_validation_item(
@@ -1712,28 +1712,28 @@ final class Repository {
 			],
 			[
 				'key'   => 'storage',
-				'title' => __( 'Storage proprio', 'ml-gallery-pro' ),
-				'intro' => __( 'Verifica diretorio base, gravacao local e arquivos de protecao do acervo.', 'ml-gallery-pro' ),
+				'title' => __( 'Armazenamento próprio', 'ml-gallery-pro' ),
+				'intro' => __( 'Verifica diretório base, gravação local e arquivos de proteção do acervo.', 'ml-gallery-pro' ),
 				'items' => [
 					$this->build_validation_item(
-						__( 'Diretorio base', 'ml-gallery-pro' ),
+						__( 'Diretório base', 'ml-gallery-pro' ),
 						$storage_exists ? __( 'Ativo', 'ml-gallery-pro' ) : __( 'Ausente', 'ml-gallery-pro' ),
 						$storage_dir,
 						$storage_exists ? 'ok' : 'error'
 					),
 					$this->build_validation_item(
-						__( 'Permissao de escrita', 'ml-gallery-pro' ),
-						$storage_exists ? ( $storage_writable ? __( 'Liberada', 'ml-gallery-pro' ) : __( 'Bloqueada', 'ml-gallery-pro' ) ) : __( 'Indisponivel', 'ml-gallery-pro' ),
+						__( 'Permissão de escrita', 'ml-gallery-pro' ),
+						$storage_exists ? ( $storage_writable ? __( 'Liberada', 'ml-gallery-pro' ) : __( 'Bloqueada', 'ml-gallery-pro' ) ) : __( 'Indisponível', 'ml-gallery-pro' ),
 						$storage_exists
-							? ( $storage_writable ? __( 'Uploads e derivados locais podem ser gravados normalmente.', 'ml-gallery-pro' ) : __( 'O diretorio existe, mas nao esta gravavel para o plugin.', 'ml-gallery-pro' ) )
-							: __( 'Crie ou recupere o diretorio base do storage para continuar usando uploads locais.', 'ml-gallery-pro' ),
+							? ( $storage_writable ? __( 'Uploads e derivados locais podem ser gravados normalmente.', 'ml-gallery-pro' ) : __( 'O diretório existe, mas não está gravável para o plugin.', 'ml-gallery-pro' ) )
+							: __( 'Crie ou recupere o diretório base do armazenamento para continuar usando uploads locais.', 'ml-gallery-pro' ),
 						$storage_exists ? ( $storage_writable ? 'ok' : 'error' ) : 'error'
 					),
 					$this->build_validation_item(
-						__( 'Arquivos de protecao', 'ml-gallery-pro' ),
+						__( 'Arquivos de proteção', 'ml-gallery-pro' ),
 						sprintf( '%1$d/%2$d', count( $present_protection ), count( $protection_files ) ),
 						count( $present_protection ) === count( $protection_files )
-							? __( 'index.php, .htaccess e web.config presentes no storage base.', 'ml-gallery-pro' )
+							? __( 'index.php, .htaccess e web.config presentes no armazenamento base.', 'ml-gallery-pro' )
 							: sprintf(
 								/* translators: %s: protection file list. */
 								__( 'Presentes: %s.', 'ml-gallery-pro' ),
@@ -1746,7 +1746,7 @@ final class Repository {
 						$storage_url,
 						sprintf(
 							/* translators: %d: import root count. */
-							__( '%d origem(ns) de importacao disponivel(is) para o admin.', 'ml-gallery-pro' ),
+							__( '%d origem(ns) de importação disponivel(is) para o admin.', 'ml-gallery-pro' ),
 							count( $server_import_sources )
 						),
 						! empty( $server_import_sources ) ? 'ok' : 'warning'
@@ -1755,14 +1755,14 @@ final class Repository {
 			],
 			[
 				'key'   => 'database',
-				'title' => __( 'Banco e conteudo', 'ml-gallery-pro' ),
-				'intro' => __( 'Confirma as tabelas principais e a consistencia do acervo cadastrado.', 'ml-gallery-pro' ),
+				'title' => __( 'Banco e conteúdo', 'ml-gallery-pro' ),
+				'intro' => __( 'Confirma as tabelas principais e a consistência do acervo cadastrado.', 'ml-gallery-pro' ),
 				'items' => [
 					$this->build_validation_item(
 						__( 'Tabelas do plugin', 'ml-gallery-pro' ),
 						sprintf( '%1$d/%2$d', count( $existing_tables ), count( $this->tables ) ),
 						$database_ready
-							? __( 'As quatro tabelas principais do ML Gallery Pro estao disponiveis.', 'ml-gallery-pro' )
+							? __( 'As quatro tabelas principais do ML Gallery Pro estão disponíveis.', 'ml-gallery-pro' )
 							: sprintf(
 								/* translators: %s: missing table keys. */
 								__( 'Faltando: %s.', 'ml-gallery-pro' ),
@@ -1771,16 +1771,16 @@ final class Repository {
 						$database_ready ? 'ok' : 'error'
 					),
 					$this->build_validation_item(
-						__( 'Conteudo cadastrado', 'ml-gallery-pro' ),
+						__( 'Conteúdo cadastrado', 'ml-gallery-pro' ),
 						sprintf(
 							/* translators: 1: gallery count, 2: album count. */
-							__( '%1$d galerias / %2$d albuns', 'ml-gallery-pro' ),
+							__( '%1$d galerias / %2$d álbuns', 'ml-gallery-pro' ),
 							(int) $stats['galleries'],
 							(int) $stats['albums']
 						),
 						sprintf(
 							/* translators: 1: image count, 2: album item count. */
-							__( '%1$d imagens e %2$d vinculos de album registrados.', 'ml-gallery-pro' ),
+							__( '%1$d imagens e %2$d vínculos de álbum registrados.', 'ml-gallery-pro' ),
 							(int) $stats['gallery_items'],
 							(int) $stats['album_items']
 						),
@@ -1792,12 +1792,12 @@ final class Repository {
 						$local_items_empty > 0
 							? sprintf(
 								/* translators: %d: local items missing file path. */
-								__( '%d item(ns) local(is) estao sem caminho fisico salvo e merecem revisao.', 'ml-gallery-pro' ),
+								__( '%d item(ns) local(is) estão sem caminho físico salvo e merecem revisão.', 'ml-gallery-pro' ),
 								$local_items_empty
 							)
 							: ( $local_items_count > 0
-								? __( 'Todos os itens locais possuem caminho fisico registrado.', 'ml-gallery-pro' )
-								: __( 'Ainda nao ha itens locais, mas a estrutura esta pronta para receber imagens.', 'ml-gallery-pro' ) ),
+								? __( 'Todos os itens locais possuem caminho físico registrado.', 'ml-gallery-pro' )
+								: __( 'Ainda não há itens locais, mas a estrutura está pronta para receber imagens.', 'ml-gallery-pro' ) ),
 						$local_items_empty > 0 ? 'warning' : 'ok'
 					),
 				],
@@ -1805,19 +1805,19 @@ final class Repository {
 			[
 				'key'   => 'environment',
 				'title' => __( 'Ambiente do servidor', 'ml-gallery-pro' ),
-				'intro' => __( 'Mostra os requisitos principais para uploads, processamento e execucao do plugin.', 'ml-gallery-pro' ),
+				'intro' => __( 'Mostra os requisitos principais para uploads, processamento e execução do plugin.', 'ml-gallery-pro' ),
 				'items' => [
 					$this->build_validation_item(
 						__( 'WordPress', 'ml-gallery-pro' ),
 						$wp_version,
-						__( 'Requisito minimo do plugin: 6.0.', 'ml-gallery-pro' ),
+						__( 'Requisito mínimo do plugin: 6.0.', 'ml-gallery-pro' ),
 						version_compare( $wp_version, '6.0', '>=' ) ? 'ok' : 'warning'
 					),
 					$this->build_validation_item(
 						__( 'PHP', 'ml-gallery-pro' ),
 						$php_version,
-						__( 'Requisito minimo do plugin: 7.4.', 'ml-gallery-pro' ),
-						version_compare( $php_version, '7.4', '>=' ) ? 'ok' : 'warning'
+						__( 'Requisito mínimo do plugin: 8.1.', 'ml-gallery-pro' ),
+						version_compare( $php_version, '8.1', '>=' ) ? 'ok' : 'warning'
 					),
 					$this->build_validation_item(
 						__( 'Limite de upload', 'ml-gallery-pro' ),
@@ -1829,7 +1829,7 @@ final class Repository {
 						__( 'Editor de imagem', 'ml-gallery-pro' ),
 						$image_engine,
 						$has_image_engine
-							? __( 'Ha suporte ativo para gerar thumbs, medios, grandes e regeneracao.', 'ml-gallery-pro' )
+							? __( 'Há suporte ativo para gerar miniaturas, médios, grandes e regeneração.', 'ml-gallery-pro' )
 							: __( 'Sem GD ou Imagick o processamento de imagens locais pode falhar.', 'ml-gallery-pro' ),
 						$has_image_engine ? 'ok' : 'error'
 					),
@@ -1896,16 +1896,16 @@ final class Repository {
 			'card_padding'          => $this->sanitize_integer( $input['card_padding'] ?? $current['card_padding'], 0, 80 ),
 			'card_margin'           => $this->sanitize_integer( $input['card_margin'] ?? $current['card_margin'], 0, 40 ),
 			'card_border_width'     => $this->sanitize_integer( $input['card_border_width'] ?? $current['card_border_width'], 0, 20 ),
-			'card_border_color'     => $this->sanitize_hex_color_value( $input['card_border_color'] ?? $current['card_border_color'], '#d7e0ea' ),
+			'card_border_color'     => $this->sanitize_hex_color_value( $input['card_border_color'] ?? $current['card_border_color'], \MLGP\Core\Colors::get( 'line' ) ),
 			'card_border_opacity'   => $this->sanitize_integer( $input['card_border_opacity'] ?? $current['card_border_opacity'], 0, 100 ),
-			'gap_background_color'  => $this->sanitize_hex_color_value( $input['gap_background_color'] ?? $current['gap_background_color'], '#ffffff' ),
+			'gap_background_color'  => $this->sanitize_hex_color_value( $input['gap_background_color'] ?? $current['gap_background_color'], '#FFFFFF' ),
 			'gap_background_opacity'=> $this->sanitize_integer( $input['gap_background_opacity'] ?? $current['gap_background_opacity'], 0, 100 ),
 			'wrapper_padding'       => $this->sanitize_integer( $input['wrapper_padding'] ?? $current['wrapper_padding'], 0, 120 ),
 			'wrapper_radius'        => $this->sanitize_integer( $input['wrapper_radius'] ?? $current['wrapper_radius'], 0, 80 ),
 			'wrapper_border_width'  => $this->sanitize_integer( $input['wrapper_border_width'] ?? $current['wrapper_border_width'], 0, 20 ),
-			'wrapper_border_color'  => $this->sanitize_hex_color_value( $input['wrapper_border_color'] ?? $current['wrapper_border_color'], '#ffffff' ),
+			'wrapper_border_color'  => $this->sanitize_hex_color_value( $input['wrapper_border_color'] ?? $current['wrapper_border_color'], '#FFFFFF' ),
 			'wrapper_border_opacity'=> $this->sanitize_integer( $input['wrapper_border_opacity'] ?? $current['wrapper_border_opacity'], 0, 100 ),
-			'wrapper_background_color'  => $this->sanitize_hex_color_value( $input['wrapper_background_color'] ?? $current['wrapper_background_color'], '#ffffff' ),
+			'wrapper_background_color'  => $this->sanitize_hex_color_value( $input['wrapper_background_color'] ?? $current['wrapper_background_color'], '#FFFFFF' ),
 			'wrapper_background_opacity'=> $this->sanitize_integer( $input['wrapper_background_opacity'] ?? $current['wrapper_background_opacity'], 0, 100 ),
 			'wrapper_shadow_opacity'=> $this->sanitize_integer( $input['wrapper_shadow_opacity'] ?? $current['wrapper_shadow_opacity'], 0, 100 ),
 			'wrapper_max_width'     => $this->sanitize_integer( $input['wrapper_max_width'] ?? $current['wrapper_max_width'], 0, 3840 ),
@@ -1926,9 +1926,9 @@ final class Repository {
 			'album_card_padding'      => $this->sanitize_integer( $input['album_card_padding'] ?? $current['album_card_padding'] ?? $defaults['album_card_padding'], 0, 80 ),
 			'album_card_margin'       => $this->sanitize_integer( $input['album_card_margin'] ?? $current['album_card_margin'] ?? $defaults['album_card_margin'], 0, 40 ),
 			'album_card_border_width' => $this->sanitize_integer( $input['album_card_border_width'] ?? $current['album_card_border_width'] ?? $defaults['album_card_border_width'], 0, 20 ),
-			'album_card_border_color' => $this->sanitize_hex_color_value( $input['album_card_border_color'] ?? $current['album_card_border_color'] ?? $defaults['album_card_border_color'], '#d7e0ea' ),
+			'album_card_border_color' => $this->sanitize_hex_color_value( $input['album_card_border_color'] ?? $current['album_card_border_color'] ?? $defaults['album_card_border_color'], \MLGP\Core\Colors::get( 'line' ) ),
 			'album_card_border_opacity' => $this->sanitize_integer( $input['album_card_border_opacity'] ?? $current['album_card_border_opacity'] ?? $defaults['album_card_border_opacity'], 0, 100 ),
-			'album_gap_background_color' => $this->sanitize_hex_color_value( $input['album_gap_background_color'] ?? $current['album_gap_background_color'] ?? $defaults['album_gap_background_color'], '#ffffff' ),
+			'album_gap_background_color' => $this->sanitize_hex_color_value( $input['album_gap_background_color'] ?? $current['album_gap_background_color'] ?? $defaults['album_gap_background_color'], '#FFFFFF' ),
 			'album_gap_background_opacity' => $this->sanitize_integer( $input['album_gap_background_opacity'] ?? $current['album_gap_background_opacity'] ?? $defaults['album_gap_background_opacity'], 0, 100 ),
 			'album_card_radius'       => $this->sanitize_integer( $input['album_card_radius'] ?? $current['album_card_radius'] ?? $defaults['album_card_radius'], 0, 80 ),
 			'album_pagination_enabled' => $this->resolve_setting_flag( $input, 'album_pagination_enabled', $current['album_pagination_enabled'] ?? $defaults['album_pagination_enabled'] ?? 1 ),
@@ -1938,7 +1938,7 @@ final class Repository {
 			'album_show_heading'      => $this->resolve_setting_flag( $input, 'album_show_heading', $current['album_show_heading'] ?? $defaults['album_show_heading'] ?? 0 ),
 			'album_show_description'  => $this->resolve_setting_flag( $input, 'album_show_description', $current['album_show_description'] ?? $defaults['album_show_description'] ?? 0 ),
 			'album_item_title_font_size' => $this->sanitize_integer( $input['album_item_title_font_size'] ?? $current['album_item_title_font_size'] ?? $defaults['album_item_title_font_size'], 10, 48 ),
-			'album_item_title_color' => $this->sanitize_hex_color_value( $input['album_item_title_color'] ?? $current['album_item_title_color'] ?? $defaults['album_item_title_color'], '#172033' ),
+			'album_item_title_color' => $this->sanitize_hex_color_value( $input['album_item_title_color'] ?? $current['album_item_title_color'] ?? $defaults['album_item_title_color'], \MLGP\Core\Colors::get( 'ink' ) ),
 			'album_nav_button_enabled' => $this->resolve_setting_flag( $input, 'album_nav_button_enabled', $current['album_nav_button_enabled'] ?? $defaults['album_nav_button_enabled'] ?? 1 ),
 			'album_nav_button_bg_color' => $this->sanitize_optional_hex_color_value( $input['album_nav_button_bg_color'] ?? $current['album_nav_button_bg_color'] ?? $defaults['album_nav_button_bg_color'] ?? '' ),
 			'album_nav_button_text_color' => $this->sanitize_optional_hex_color_value( $input['album_nav_button_text_color'] ?? $current['album_nav_button_text_color'] ?? $defaults['album_nav_button_text_color'] ?? '' ),
@@ -1994,9 +1994,9 @@ final class Repository {
 			'nav_arrow_prev_url'    => esc_url_raw( trim( (string) ( $input['nav_arrow_prev_url'] ?? $current['nav_arrow_prev_url'] ?? '' ) ) ),
 			'nav_arrow_next_url'    => esc_url_raw( trim( (string) ( $input['nav_arrow_next_url'] ?? $current['nav_arrow_next_url'] ?? '' ) ) ),
 			'heading_font_size'     => $this->sanitize_integer( $input['heading_font_size'] ?? $current['heading_font_size'], 20, 96 ),
-			'heading_color'         => $this->sanitize_hex_color_value( $input['heading_color'] ?? $current['heading_color'], '#172033' ),
+			'heading_color'         => $this->sanitize_hex_color_value( $input['heading_color'] ?? $current['heading_color'], \MLGP\Core\Colors::get( 'ink' ) ),
 			'item_title_font_size'  => $this->sanitize_integer( $input['item_title_font_size'] ?? $current['item_title_font_size'], 10, 48 ),
-			'item_title_color'      => $this->sanitize_hex_color_value( $input['item_title_color'] ?? $current['item_title_color'], '#172033' ),
+			'item_title_color'      => $this->sanitize_hex_color_value( $input['item_title_color'] ?? $current['item_title_color'], \MLGP\Core\Colors::get( 'ink' ) ),
 			'enable_lightbox'       => $this->resolve_setting_flag( $input, 'enable_lightbox', $current['enable_lightbox'] ?? 1 ),
 			'enable_lazy_load'      => $this->resolve_setting_flag( $input, 'enable_lazy_load', $current['enable_lazy_load'] ?? 1 ),
 			'label_view_gallery'    => sanitize_text_field( wp_unslash( (string) ( $input['label_view_gallery'] ?? $current['label_view_gallery'] ) ) ),
@@ -2037,9 +2037,9 @@ final class Repository {
 			'card_padding'         => (int) ( $settings['album_card_padding'] ?? 0 ),
 			'card_margin'          => (int) ( $settings['album_card_margin'] ?? 0 ),
 			'card_border_width'    => (int) ( $settings['album_card_border_width'] ?? 0 ),
-			'card_border_color'    => (string) ( $settings['album_card_border_color'] ?? '#d7e0ea' ),
+			'card_border_color'    => (string) ( $settings['album_card_border_color'] ?? \MLGP\Core\Colors::get( 'line' ) ),
 			'card_border_opacity'  => (int) ( $settings['album_card_border_opacity'] ?? 100 ),
-			'gap_background_color' => (string) ( $settings['album_gap_background_color'] ?? '#ffffff' ),
+			'gap_background_color' => (string) ( $settings['album_gap_background_color'] ?? '#FFFFFF' ),
 			'gap_background_opacity' => (int) ( $settings['album_gap_background_opacity'] ?? 100 ),
 			'card_radius'          => (int) ( $settings['album_card_radius'] ?? 0 ),
 			'rounded_corners'      => ! empty( $settings['album_card_radius'] ) ? 1 : 0,
@@ -2048,7 +2048,7 @@ final class Repository {
 			'show_heading'         => ! empty( $settings['album_show_heading'] ) ? 1 : 0,
 			'show_description'     => ! empty( $settings['album_show_description'] ) ? 1 : 0,
 			'album_item_title_font_size' => (int) ( $settings['album_item_title_font_size'] ?? 18 ),
-			'album_item_title_color' => (string) ( $settings['album_item_title_color'] ?? '#172033' ),
+			'album_item_title_color' => (string) ( $settings['album_item_title_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ),
 			'show_titles'          => ! empty( $settings['album_show_titles'] ) ? 1 : 0,
 			'show_captions'        => ! empty( $settings['album_show_captions'] ) ? 1 : 0,
 			'album_cover_width'    => (int) ( $settings['album_cover_width'] ?? 360 ),
@@ -2056,9 +2056,9 @@ final class Repository {
 			'album_cover_fit'      => (string) ( $settings['album_cover_fit'] ?? 'contain' ),
 			'album_cover_lock_ratio' => ! empty( $settings['album_cover_lock_ratio'] ) ? 1 : 0,
 			'heading_font_size'    => (int) ( $settings['heading_font_size'] ?? 34 ),
-			'heading_color'        => (string) ( $settings['heading_color'] ?? '#172033' ),
+			'heading_color'        => (string) ( $settings['heading_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ),
 			'item_title_font_size' => (int) ( $settings['album_item_title_font_size'] ?? $settings['item_title_font_size'] ?? 18 ),
-			'item_title_color'     => (string) ( $settings['album_item_title_color'] ?? $settings['item_title_color'] ?? '#172033' ),
+			'item_title_color'     => (string) ( $settings['album_item_title_color'] ?? $settings['item_title_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ),
 			'justified_row_height' => 220,
 		];
 
@@ -2113,9 +2113,9 @@ final class Repository {
 				'card_padding' => 0,
 				'card_margin' => 0,
 				'card_border_width' => 0,
-				'card_border_color' => '#d7e0ea',
+				'card_border_color' => \MLGP\Core\Colors::get( 'line' ),
 				'card_border_opacity' => 100,
-				'gap_background_color' => '#ffffff',
+				'gap_background_color' => '#FFFFFF',
 				'gap_background_opacity' => 100,
 				'rounded_corners' => 0,
 				'pagination_enabled' => 1,
@@ -2141,16 +2141,16 @@ final class Repository {
 			'card_padding' => (int) ( $settings['card_padding'] ?? 0 ),
 			'card_margin' => (int) ( $settings['card_margin'] ?? 0 ),
 			'card_border_width' => (int) ( $settings['card_border_width'] ?? 0 ),
-			'card_border_color' => (string) ( $settings['card_border_color'] ?? '#d7e0ea' ),
+			'card_border_color' => (string) ( $settings['card_border_color'] ?? \MLGP\Core\Colors::get( 'line' ) ),
 			'card_border_opacity' => (int) ( $settings['card_border_opacity'] ?? 100 ),
-			'gap_background_color' => (string) ( $settings['gap_background_color'] ?? '#ffffff' ),
+			'gap_background_color' => (string) ( $settings['gap_background_color'] ?? '#FFFFFF' ),
 			'gap_background_opacity' => (int) ( $settings['gap_background_opacity'] ?? 100 ),
 			'wrapper_padding' => (int) ( $settings['wrapper_padding'] ?? 0 ),
 			'wrapper_radius' => (int) ( $settings['wrapper_radius'] ?? 0 ),
 			'wrapper_border_width' => (int) ( $settings['wrapper_border_width'] ?? 0 ),
-			'wrapper_border_color' => (string) ( $settings['wrapper_border_color'] ?? '#ffffff' ),
+			'wrapper_border_color' => (string) ( $settings['wrapper_border_color'] ?? '#FFFFFF' ),
 			'wrapper_border_opacity' => (int) ( $settings['wrapper_border_opacity'] ?? 0 ),
-			'wrapper_background_color' => (string) ( $settings['wrapper_background_color'] ?? '#ffffff' ),
+			'wrapper_background_color' => (string) ( $settings['wrapper_background_color'] ?? '#FFFFFF' ),
 			'wrapper_background_opacity' => (int) ( $settings['wrapper_background_opacity'] ?? 0 ),
 			'wrapper_shadow_opacity' => (int) ( $settings['wrapper_shadow_opacity'] ?? 0 ),
 			'wrapper_max_width' => (int) ( $settings['wrapper_max_width'] ?? 0 ),
@@ -2164,9 +2164,9 @@ final class Repository {
 			'show_captions' => ! empty( $settings['show_captions'] ) ? 1 : 0,
 			'show_item_tags' => ! empty( $settings['show_item_tags'] ) ? 1 : 0,
 			'heading_font_size' => (int) ( $settings['heading_font_size'] ?? 34 ),
-			'heading_color' => (string) ( $settings['heading_color'] ?? '#172033' ),
+			'heading_color' => (string) ( $settings['heading_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ),
 			'item_title_font_size' => (int) ( $settings['item_title_font_size'] ?? 18 ),
-			'item_title_color' => (string) ( $settings['item_title_color'] ?? '#172033' ),
+			'item_title_color' => (string) ( $settings['item_title_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ),
 			'justified_row_height' => 220,
 			'slideshow_autoplay' => 1,
 			'slideshow_show_arrows' => ! empty( $settings['slideshow_show_arrows'] ) ? 1 : 0,
@@ -2202,7 +2202,7 @@ final class Repository {
 			);
 
 			if ( false === $result ) {
-				return new \WP_Error( 'mlgp_apply_defaults_failed', __( 'Nao foi possivel aplicar a configuracao em todas as galerias.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_apply_defaults_failed', __( 'Não foi possível aplicar a configuração em todas as galerias.', 'ml-gallery-pro' ) );
 			}
 
 			$updated++;
@@ -2274,7 +2274,7 @@ final class Repository {
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$this->table('gallery_items')} WHERE storage = 'local' OR file_path != ''" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( $total <= 0 ) {
-			return new \WP_Error( 'mlgp_global_regenerate_empty', __( 'Nenhuma imagem local foi encontrada para regeneracao global.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_global_regenerate_empty', __( 'Nenhuma imagem local foi encontrada para regeneração global.', 'ml-gallery-pro' ) );
 		}
 
 		$rows = $this->normalize_collection(
@@ -2362,7 +2362,7 @@ final class Repository {
 		);
 
 		if ( empty( $rows ) ) {
-			return new \WP_Error( 'mlgp_global_regenerate_empty', __( 'Nenhuma imagem local foi encontrada para regeneracao global.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_global_regenerate_empty', __( 'Nenhuma imagem local foi encontrada para regeneração global.', 'ml-gallery-pro' ) );
 		}
 
 		$current_time      = current_time( 'mysql' );
@@ -2398,7 +2398,7 @@ final class Repository {
 		}
 
 		if ( 0 === $processed ) {
-			return new \WP_Error( 'mlgp_global_regenerate_failed', __( 'Nao foi possivel regenerar nenhuma imagem local com as configuracoes atuais.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_global_regenerate_failed', __( 'Não foi possível regenerar nenhuma imagem local com as configurações atuais.', 'ml-gallery-pro' ) );
 		}
 
 		foreach ( array_keys( $touched_galleries ) as $gallery_id ) {
@@ -2468,7 +2468,7 @@ final class Repository {
 		global $wpdb;
 
 		if ( empty( $uploads ) ) {
-			return new \WP_Error( 'mlgp_upload_persist_empty', __( 'Nenhuma imagem valida foi preparada para a galeria.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_upload_persist_empty', __( 'Nenhuma imagem válida foi preparada para a galeria.', 'ml-gallery-pro' ) );
 		}
 
 		$sort_order       = $this->get_next_gallery_item_order( $gallery_id );
@@ -2567,7 +2567,7 @@ final class Repository {
 		}
 
 		if ( empty( $created_ids ) ) {
-			$message = __( 'As imagens foram preparadas, mas nao foi possivel registrar os itens da galeria.', 'ml-gallery-pro' );
+			$message = __( 'As imagens foram preparadas, mas não foi possível registrar os itens da galeria.', 'ml-gallery-pro' );
 
 			if ( '' !== $last_db_error ) {
 				$message .= ' ' . sprintf(
@@ -3109,7 +3109,7 @@ final class Repository {
 		";
 
 		if ( $published_only ) {
-			$sql .= $wpdb->prepare( ' AND g.status IN (%s, %s)', 'publish', 'published' );
+			$sql .= ' AND g.status IN ' . Installer::published_sql();
 		}
 
 		$sql .= ' ORDER BY g.title ASC, i.sort_order ASC, i.id ASC';
@@ -3675,7 +3675,7 @@ final class Repository {
 		$gallery = $this->get_gallery( $gallery_id );
 
 		if ( empty( $gallery ) ) {
-			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_gallery_not_found', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 		}
 
 		$payloads = $this->storage->scan_gallery_storage_by_folder( $folder_name );

@@ -44,7 +44,7 @@
 
 	function getToggleOptions() {
 		return [
-			{ value: "", label: config.strings.defaultOption || "Usar padrao da galeria/plugin" },
+			{ value: "", label: config.strings.defaultOption || "Usar padrão da galeria/plugin" },
 			{ value: "1", label: config.strings.enabledOption || "Ligado" },
 			{ value: "0", label: config.strings.disabledOption || "Desligado" },
 		];
@@ -72,7 +72,7 @@
 					variant: "secondary",
 					isSmall: true,
 					onClick: function () { setAttributes({ [attributeName]: "" }); },
-				}, config.strings.clearNumber || "Usar valor padrao")
+				}, config.strings.clearNumber || "Usar valor padrão")
 				: null
 		);
 	}
@@ -86,12 +86,12 @@
 					clearable: false,
 				}),
 				el("div", { className: "mlgp-block-editor__color-actions" },
-					el("code", {}, attributes[attributeName] || "padrao"),
+					el("code", {}, attributes[attributeName] || "padrão"),
 					el(Button, {
 						variant: "secondary",
 						isSmall: true,
 						onClick: function () { setAttributes({ [attributeName]: "" }); },
-					}, config.strings.clearColor || "Usar cor padrao")
+					}, config.strings.clearColor || "Usar cor padrão")
 				)
 			)
 		);
@@ -107,11 +107,11 @@
 		const [selected, setSelected] = useState(0);
 
 		const title = isAlbum
-			? (config.strings.insertAlbumTitle || "Selecionar Album")
+			? (config.strings.insertAlbumTitle || "Selecionar Álbum")
 			: (config.strings.insertGalleryTitle || "Selecionar Galeria");
 
 		const emptyMsg = isAlbum
-			? (config.strings.noAlbums || "Nenhum album encontrado.")
+			? (config.strings.noAlbums || "Nenhum álbum encontrado.")
 			: (config.strings.noGalleries || "Nenhuma galeria encontrada.");
 
 		const canConfirm = Number(selected) > 0;
@@ -126,7 +126,7 @@
 				items.length === 0
 					? el("p", { className: "mlgp-insert-modal__empty" }, emptyMsg)
 					: el(SelectControl, {
-						label: isAlbum ? __("Album", "ml-gallery-pro") : __("Galeria", "ml-gallery-pro"),
+						label: isAlbum ? __("Álbum", "ml-gallery-pro") : __("Galeria", "ml-gallery-pro"),
 						value: selected,
 						options: getEntityOptions(items, "— " + __("Selecionar", "ml-gallery-pro") + " —"),
 						onChange: function (val) { setSelected(Number(val) || 0); },
@@ -156,7 +156,7 @@
 	registerBlockType("ml-gallery-pro/gallery", {
 		apiVersion: 2,
 		title: config.strings.blockTitle || "ML Gallery Pro",
-		description: config.strings.blockDescription || "Insira galerias, albuns e galerias por tag com preview nativo no editor.",
+		description: config.strings.blockDescription || "Insira galerias, álbuns e galerias por tag com prévia nativa no editor.",
 		icon: "format-gallery",
 		category: "media",
 		keywords: ["galeria", "album", "tag", "shortcode", "gallery", "photos", "images", "ml gallery pro"],
@@ -232,8 +232,8 @@
 
 			// Label for the "change" toolbar button (shown when something is selected)
 			const changeLabel = isAlbum
-				? (config.strings.changeAlbumButton  || "Change Album")
-				: (config.strings.changeGalleryButton || "Change Gallery");
+				? (config.strings.changeAlbumButton  || "Trocar álbum")
+				: (config.strings.changeGalleryButton || "Trocar galeria");
 
 			// Canvas content: Placeholder (empty state) or preview (selected state)
 			let canvasContent;
@@ -242,7 +242,7 @@
 				canvasContent = el(Placeholder, {
 					icon: "format-gallery",
 					label: config.strings.placeholderTitle || "ML Gallery Pro",
-					instructions: config.strings.placeholderDescription || "Escolha uma galeria ou album para inserir.",
+					instructions: config.strings.placeholderDescription || "Escolha uma galeria ou álbum para inserir.",
 				},
 					el("div", { className: "mlgp-block-editor__insert-buttons" },
 						el(Button, {
@@ -252,7 +252,7 @@
 						},
 							el("span", { className: "dashicons dashicons-format-gallery", "aria-hidden": "true" }),
 							" ",
-							config.strings.addGalleryButton || "Add Gallery"
+							config.strings.addGalleryButton || "Inserir galeria"
 						),
 						el(Button, {
 							variant: "secondary",
@@ -261,7 +261,7 @@
 						},
 							el("span", { className: "dashicons dashicons-images-alt2", "aria-hidden": "true" }),
 							" ",
-							config.strings.addAlbumButton || "Add Album"
+							config.strings.addAlbumButton || "Inserir álbum"
 						)
 					)
 				);
@@ -271,7 +271,7 @@
 				// Gutenberg block wrapper rather than the preview content.
 				canvasContent = el("div", { className: "mlgp-block-editor__preview" },
 					el("div", { className: "mlgp-block-editor__preview-label" },
-						(config.strings.previewLabel || "Preview"),
+						(config.strings.previewLabel || "Prévia"),
 						el(Button, {
 							variant: "link",
 							isSmall: true,
@@ -291,7 +291,7 @@
 				canvasContent = el("div", { className: "mlgp-block-editor__preview mlgp-block-editor__preview--text" },
 					el("p", {},
 						isAlbum
-							? sprintf(__("Album #%d", "ml-gallery-pro"), Number(attributes.entityId))
+							? sprintf(__("Álbum #%d", "ml-gallery-pro"), Number(attributes.entityId))
 							: sprintf(__("Galeria #%d", "ml-gallery-pro"), Number(attributes.entityId))
 					),
 					el(Button, { variant: "secondary", isSmall: true, onClick: isAlbum ? openAlbumModal : openGalleryModal }, changeLabel)
@@ -359,12 +359,12 @@
 							)
 							: el(Fragment, {},
 								el(SelectControl, {
-									label: isAlbum ? __("Album", "ml-gallery-pro") : __("Galeria", "ml-gallery-pro"),
+									label: isAlbum ? __("Álbum", "ml-gallery-pro") : __("Galeria", "ml-gallery-pro"),
 									value: Number(attributes.entityId || 0),
 									options: getEntityOptions(
 										isAlbum ? (config.albums || []) : (config.galleries || []),
 										isAlbum
-											? (config.strings.noAlbums || "Nenhum album encontrado.")
+											? (config.strings.noAlbums || "Nenhum álbum encontrado.")
 											: (config.strings.noGalleries || "Nenhuma galeria encontrada.")
 									),
 									onChange: function (value) {
@@ -377,12 +377,12 @@
 										variant: "secondary",
 										isSmall: true,
 										onClick: openGalleryModal,
-									}, config.strings.addGalleryButton || "Add Gallery"),
+									}, config.strings.addGalleryButton || "Inserir galeria"),
 									el(Button, {
 										variant: "secondary",
 										isSmall: true,
 										onClick: openAlbumModal,
-									}, config.strings.addAlbumButton || "Add Album")
+									}, config.strings.addAlbumButton || "Inserir álbum")
 								)
 							)
 					),
@@ -393,15 +393,15 @@
 					},
 						isAlbum
 							? el(SelectControl, {
-								label: __("Modo do album", "ml-gallery-pro"),
+								label: __("Modo do álbum", "ml-gallery-pro"),
 								value: attributes.albumDisplayType || "",
-								options: [{ value: "", label: config.strings.defaultOption || "Usar padrao da galeria/plugin" }].concat(config.albumDisplayTypes || []),
+								options: [{ value: "", label: config.strings.defaultOption || "Usar padrão da galeria/plugin" }].concat(config.albumDisplayTypes || []),
 								onChange: function (value) { setAttributes({ albumDisplayType: value || "" }); },
 							})
 							: el(SelectControl, {
-								label: __("Tipo de exibicao", "ml-gallery-pro"),
+								label: __("Tipo de exibição", "ml-gallery-pro"),
 								value: attributes.displayType || "",
-								options: [{ value: "", label: config.strings.defaultOption || "Usar padrao da galeria/plugin" }].concat(config.galleryDisplayTypes || []),
+								options: [{ value: "", label: config.strings.defaultOption || "Usar padrão da galeria/plugin" }].concat(config.galleryDisplayTypes || []),
 								onChange: function (value) { setAttributes({ displayType: value || "" }); },
 							}),
 						showGalleryLayoutControls
@@ -409,7 +409,7 @@
 								renderOptionalNumberControl(__("Colunas desktop", "ml-gallery-pro"), "columnsDesktop", attributes, setAttributes, config.strings.optionalControl, 1, 8),
 								renderOptionalNumberControl(__("Colunas tablet", "ml-gallery-pro"),  "columnsTablet",  attributes, setAttributes, config.strings.optionalControl, 1, 6),
 								renderOptionalNumberControl(__("Colunas mobile", "ml-gallery-pro"),   "columnsMobile",  attributes, setAttributes, config.strings.optionalControl, 1, 4),
-								renderOptionalNumberControl(__("Espacamento", "ml-gallery-pro"),      "gap",            attributes, setAttributes, config.strings.optionalControl, 0, 60),
+								renderOptionalNumberControl(__("Espaçamento", "ml-gallery-pro"),      "gap",            attributes, setAttributes, config.strings.optionalControl, 0, 60),
 								showJustifiedControls
 									? renderOptionalNumberControl(__("Altura da linha", "ml-gallery-pro"), "rowHeight", attributes, setAttributes, config.strings.optionalControl, 120, 520)
 									: null,
@@ -430,11 +430,11 @@
 
 					showGalleryLayoutControls
 						? el(PanelBody, {
-							title: config.strings.contentPanel || "Conteudo",
+							title: config.strings.contentPanel || "Conteúdo",
 							initialOpen: false,
 						},
 							el(SelectControl, {
-								label: __("Titulos", "ml-gallery-pro"),
+								label: __("Títulos", "ml-gallery-pro"),
 								value: attributes.showTitles || "",
 								options: getToggleOptions(),
 								onChange: function (value) { setAttributes({ showTitles: value || "" }); },
@@ -446,18 +446,18 @@
 								onChange: function (value) { setAttributes({ showCaptions: value || "" }); },
 							}),
 							el(SelectControl, {
-								label: __("Paginacao", "ml-gallery-pro"),
+								label: __("Paginação", "ml-gallery-pro"),
 								value: attributes.pagination || "",
 								options: getToggleOptions(),
 								onChange: function (value) { setAttributes({ pagination: value || "" }); },
 							}),
-							renderOptionalNumberControl(__("Itens por pagina", "ml-gallery-pro"), "perPage", attributes, setAttributes, config.strings.optionalControl, 500, 5000)
+							renderOptionalNumberControl(__("Itens por página", "ml-gallery-pro"), "perPage", attributes, setAttributes, config.strings.optionalControl, 500, 5000)
 						)
 						: null,
 
 					showSlideshowControls
 						? el(PanelBody, {
-							title: config.strings.navigationPanel || "Navegacao",
+							title: config.strings.navigationPanel || "Navegação",
 							initialOpen: false,
 						},
 							el(SelectControl, {
@@ -473,7 +473,7 @@
 								onChange: function (value) { setAttributes({ showThumbs: value || "" }); },
 							}),
 							el(SelectControl, {
-								label: __("Autoplay", "ml-gallery-pro"),
+								label: __("Reprodução automática", "ml-gallery-pro"),
 								value: attributes.autoplay || "",
 								options: getToggleOptions(),
 								onChange: function (value) { setAttributes({ autoplay: value || "" }); },
@@ -487,10 +487,10 @@
 							title: config.strings.typographyPanel || "Tipografia",
 							initialOpen: false,
 						},
-							renderOptionalNumberControl(__("Tamanho do titulo principal", "ml-gallery-pro"), "headingFontSize",    attributes, setAttributes, config.strings.optionalControl, 20, 96),
-							renderOptionalColorControl( __("Cor do titulo principal", "ml-gallery-pro"),      "headingColor",       attributes, setAttributes),
-							renderOptionalNumberControl(__("Tamanho do titulo do item", "ml-gallery-pro"),   "itemTitleFontSize",  attributes, setAttributes, config.strings.optionalControl, 10, 72),
-							renderOptionalColorControl( __("Cor do titulo do item", "ml-gallery-pro"),        "itemTitleColor",     attributes, setAttributes)
+							renderOptionalNumberControl(__("Tamanho do título principal", "ml-gallery-pro"), "headingFontSize",    attributes, setAttributes, config.strings.optionalControl, 20, 96),
+							renderOptionalColorControl( __("Cor do título principal", "ml-gallery-pro"),      "headingColor",       attributes, setAttributes),
+							renderOptionalNumberControl(__("Tamanho do título do item", "ml-gallery-pro"),   "itemTitleFontSize",  attributes, setAttributes, config.strings.optionalControl, 10, 72),
+							renderOptionalColorControl( __("Cor do título do item", "ml-gallery-pro"),        "itemTitleColor",     attributes, setAttributes)
 						)
 						: null
 				),

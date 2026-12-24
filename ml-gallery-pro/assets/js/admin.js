@@ -1,4 +1,5 @@
 const config = window.MLGPAdmin || {};
+const PAL = Object.assign({ ink: "#1F1F1F", line: "#F2F2F2", accent: "#E8711A" }, config.colors || {});
 let root = document.getElementById("mlgp-admin-app");
 
 if (root || config.isPostEditor) {
@@ -28,9 +29,9 @@ if (root || config.isPostEditor) {
 			cardPadding: Number(source.card_padding ?? source.cardPadding ?? globals.album_card_padding ?? 0),
 			cardMargin: Number(source.card_margin ?? source.cardMargin ?? globals.album_card_margin ?? 0),
 			cardBorderWidth: Number(source.card_border_width ?? source.cardBorderWidth ?? globals.album_card_border_width ?? 0),
-			cardBorderColor: String(source.card_border_color || source.cardBorderColor || globals.album_card_border_color || "#d7e0ea"),
+			cardBorderColor: String(source.card_border_color || source.cardBorderColor || globals.album_card_border_color || PAL.line),
 			cardBorderOpacity: Number(source.card_border_opacity ?? source.cardBorderOpacity ?? globals.album_card_border_opacity ?? 100),
-			gapBackgroundColor: String(source.gap_background_color || source.gapBackgroundColor || globals.album_gap_background_color || "#ffffff"),
+			gapBackgroundColor: String(source.gap_background_color || source.gapBackgroundColor || globals.album_gap_background_color || "#FFFFFF"),
 			gapBackgroundOpacity: Number(source.gap_background_opacity ?? source.gapBackgroundOpacity ?? globals.album_gap_background_opacity ?? 100),
 			cardRadius: Number(source.card_radius ?? source.cardRadius ?? globals.album_card_radius ?? 0),
 			justifiedRowHeight: Number(source.justified_row_height ?? source.justifiedRowHeight ?? 220),
@@ -46,9 +47,9 @@ if (root || config.isPostEditor) {
 			showTitles: Number(source.show_titles ?? source.showTitles ?? globals.album_show_titles ?? 1),
 			showCaptions: Number(source.show_captions ?? source.showCaptions ?? globals.album_show_captions ?? 0),
 			headingFontSize: Number(source.heading_font_size ?? source.headingFontSize ?? globals.heading_font_size ?? DEFAULT_HEADING_FONT_SIZE),
-			headingColor: String(source.heading_color || source.headingColor || globals.heading_color || "#172033"),
+			headingColor: String(source.heading_color || source.headingColor || globals.heading_color || PAL.ink),
 			itemTitleFontSize: Number(source.item_title_font_size ?? source.itemTitleFontSize ?? globals.item_title_font_size ?? 18),
-			itemTitleColor: String(source.item_title_color || source.itemTitleColor || globals.item_title_color || "#172033"),
+			itemTitleColor: String(source.item_title_color || source.itemTitleColor || globals.item_title_color || PAL.ink),
 		};
 	}
 
@@ -61,9 +62,9 @@ if (root || config.isPostEditor) {
 			card_padding: Number(form.cardPadding || 0),
 			card_margin: Number(form.cardMargin || 0),
 			card_border_width: Number(form.cardBorderWidth || 0),
-			card_border_color: String(form.cardBorderColor || "#d7e0ea"),
+			card_border_color: String(form.cardBorderColor || PAL.line),
 			card_border_opacity: Number(form.cardBorderOpacity ?? 100),
-			gap_background_color: String(form.gapBackgroundColor || "#ffffff"),
+			gap_background_color: String(form.gapBackgroundColor || "#FFFFFF"),
 			gap_background_opacity: Number(form.gapBackgroundOpacity ?? 100),
 			card_radius: Number(form.cardRadius || 0),
 			justified_row_height: Number(form.justifiedRowHeight || 220),
@@ -79,9 +80,9 @@ if (root || config.isPostEditor) {
 			show_titles: Number(form.showTitles || 0) ? 1 : 0,
 			show_captions: Number(form.showCaptions || 0) ? 1 : 0,
 			heading_font_size: Number(form.headingFontSize || DEFAULT_HEADING_FONT_SIZE),
-			heading_color: String(form.headingColor || "#172033"),
+			heading_color: String(form.headingColor || PAL.ink),
 			item_title_font_size: Number(form.itemTitleFontSize || 18),
-			item_title_color: String(form.itemTitleColor || "#172033"),
+			item_title_color: String(form.itemTitleColor || PAL.ink),
 		};
 	}
 
@@ -386,12 +387,12 @@ if (root || config.isPostEditor) {
 
 	function openMediaPicker(fieldName) {
 		if (!window.wp || !window.wp.media) {
-			throw new Error("A biblioteca de midia do WordPress nao esta disponivel nesta tela.");
+			throw new Error("A biblioteca de mídia do WordPress não está disponível nesta tela.");
 		}
 
 		if (!mediaFrames[fieldName]) {
 			const isPrev = fieldName === "nav_arrow_prev_url";
-			const title = isPrev ? "Selecionar PNG da seta anterior" : "Selecionar PNG da seta proxima";
+			const title = isPrev ? "Selecionar PNG da seta anterior" : "Selecionar PNG da seta próxima";
 
 			mediaFrames[fieldName] = window.wp.media({
 				title,
@@ -491,7 +492,7 @@ if (root || config.isPostEditor) {
 			? "mlgp-shortcode-box__code is-copyable"
 			: "mlgp-inline-code is-copyable";
 
-		return `<code class="${classes}" tabindex="0" title="Clique para copiar" aria-label="Copiar shortcode para a area de transferencia" data-mlgp-copy-shortcode="${escapeHtml(shortcode)}">${escapeHtml(shortcode)}</code>`;
+		return `<code class="${classes}" tabindex="0" title="Clique para copiar" aria-label="Copiar shortcode para a área de transferência" data-mlgp-copy-shortcode="${escapeHtml(shortcode)}">${escapeHtml(shortcode)}</code>`;
 	}
 
 	function renderShortcodeBox(label, value) {
@@ -529,7 +530,7 @@ if (root || config.isPostEditor) {
 	}
 
 	function renderListItem(item, type) {
-		const badge = type === "gallery" ? "Galeria" : "Album";
+		const badge = type === "gallery" ? "Galeria" : "Álbum";
 		const count = type === "gallery" ? "imagens" : "itens";
 		const cover = item.cover && item.cover.thumb_url
 			? `<div class="mlgp-entity-row__thumb"><img src="${escapeHtml(item.cover.thumb_url)}" alt="${escapeHtml(item.title)}"></div>`
@@ -614,11 +615,11 @@ if (root || config.isPostEditor) {
 			let label = "Sincronizado";
 
 			if (state.albumEditor.albumDirty && state.albumEditor.itemsDirty) {
-				label = "Album e estrutura pendentes";
+				label = "Álbum e estrutura pendentes";
 			} else if (state.albumEditor.albumDirty) {
-				label = "Dados do album pendentes";
+				label = "Dados do álbum pendentes";
 			} else if (state.albumEditor.itemsDirty) {
-				label = "Estrutura do album pendente";
+				label = "Estrutura do álbum pendente";
 			}
 
 			badge.textContent = label;
@@ -720,7 +721,7 @@ if (root || config.isPostEditor) {
 				<span class="mlgp-quick-card__eyebrow">${escapeHtml(item.eyebrow || "Fluxo")}</span>
 				<strong>${escapeHtml(item.title || "")}</strong>
 				<span>${escapeHtml(item.description || "")}</span>
-				<small class="mlgp-quick-card__footer">${escapeHtml(item.footer || "Abrir modulo")}</small>
+				<small class="mlgp-quick-card__footer">${escapeHtml(item.footer || "Abrir módulo")}</small>
 			</a>
 		`;
 	}
@@ -748,8 +749,8 @@ if (root || config.isPostEditor) {
 					<span>Crie a galeria com upload e shortcode no mesmo fluxo.</span>
 				</a>
 				<a class="mlgp-quick-card" href="${escapeHtml((config.pageUrls && config.pageUrls.albums) || "#")}">
-					<strong>Albuns</strong>
-					<span>Organize galerias e prepare a navegacao comercial.</span>
+					<strong>Álbuns</strong>
+					<span>Organize galerias e prepare a navegação comercial.</span>
 				</a>
 				<a class="mlgp-quick-card" href="${escapeHtml((config.pageUrls && config.pageUrls.tags) || "#")}">
 					<strong>Tags</strong>
@@ -757,7 +758,7 @@ if (root || config.isPostEditor) {
 				</a>
 				<a class="mlgp-quick-card" href="${escapeHtml((config.pageUrls && config.pageUrls.settings) || "#")}">
 					<strong>Configurações</strong>
-					<span>Controle grid, lightbox, lazy load e labels globais.</span>
+					<span>Controle grid, lightbox, carregamento sob demanda e rótulos globais.</span>
 				</a>
 			</section>
 
@@ -767,7 +768,7 @@ if (root || config.isPostEditor) {
 					<div class="mlgp-stat__value">${stats.galleries || 0}</div>
 				</article>
 				<article class="mlgp-stat">
-					<span class="mlgp-stat__label">Albuns</span>
+					<span class="mlgp-stat__label">Álbuns</span>
 					<div class="mlgp-stat__value">${stats.albums || 0}</div>
 				</article>
 				<article class="mlgp-stat">
@@ -775,32 +776,32 @@ if (root || config.isPostEditor) {
 					<div class="mlgp-stat__value">${stats.gallery_items || 0}</div>
 				</article>
 				<article class="mlgp-stat">
-					<span class="mlgp-stat__label">Itens de album</span>
+					<span class="mlgp-stat__label">Itens de álbum</span>
 					<div class="mlgp-stat__value">${stats.album_items || 0}</div>
 				</article>
 			</section>
 
 			<section class="mlgp-dashboard-grid">
 				<article class="mlgp-card-panel">
-					<h2>Ultimas galerias</h2>
-					<p class="mlgp-card-panel__intro">Galerias com shortcode pronto, capa dedicada e upload direto no storage proprio do plugin.</p>
+					<h2>Últimas galerias</h2>
+					<p class="mlgp-card-panel__intro">Galerias com shortcode pronto, capa dedicada e upload direto no armazenamento próprio do plugin.</p>
 					<div class="mlgp-list">
 						${galleries.length ? galleries.map((item) => renderListItem(item, "gallery")).join("") : '<div class="mlgp-empty">Nenhuma galeria cadastrada ainda.</div>'}
 					</div>
 				</article>
 
 				<article class="mlgp-card-panel">
-					<h2>Ultimos albuns</h2>
-					<p class="mlgp-card-panel__intro">Estrutura preparada para albuns, subalbuns e shortcode dedicado para cada colecao.</p>
+					<h2>Últimos álbuns</h2>
+					<p class="mlgp-card-panel__intro">Estrutura preparada para álbuns, subálbuns e shortcode dedicado para cada coleção.</p>
 					<div class="mlgp-list">
-						${albums.length ? albums.map((item) => renderListItem(item, "album")).join("") : '<div class="mlgp-empty">Nenhum album cadastrado ainda.</div>'}
+						${albums.length ? albums.map((item) => renderListItem(item, "album")).join("") : '<div class="mlgp-empty">Nenhum álbum cadastrado ainda.</div>'}
 					</div>
 				</article>
 			</section>
 
 			<section class="mlgp-card-panel">
 		<h2>Estado da base v${escapeHtml(config.version || "0.22.58")}</h2>
-				<p class="mlgp-card-panel__intro">A base agora inclui criacao de galeria com upload imediato em lotes para acervos grandes, importacao por pasta local, ZIP e pasta do servidor, manager real de albuns, display types iniciais, tags por imagem, paginacao no frontend e motor de imagem com perfis, watermark, rotacao e regeneracao global.</p>
+				<p class="mlgp-card-panel__intro">A base agora inclui criação de galeria com upload imediato em lotes para acervos grandes, importação por pasta local, ZIP e pasta do servidor, gerenciador de álbuns, tipos de exibição, tags por imagem, paginação no site e motor de imagem com perfis, marca d’água, rotação e regeneração global.</p>
 			</section>
 		`;
 	}
@@ -823,21 +824,21 @@ if (root || config.isPostEditor) {
 			: (errorCount > 0 ? "is-error" : (warningCount > 0 ? "is-warning" : "is-clean"));
 		const healthStateLabel = !hasValidation
 			? "Checar"
-			: (errorCount > 0 ? "Revisar" : (warningCount > 0 ? "Atencao" : "Estavel"));
+			: (errorCount > 0 ? "Revisar" : (warningCount > 0 ? "Atenção" : "Estável"));
 		const healthLabel = !hasValidation
-			? "Abra a validacao para diagnostico completo da instalacao."
+			? "Abra a validação para diagnóstico completo da instalação."
 			: (errorCount > 0
-				? "Ha pontos criticos para revisar"
+				? "Há pontos críticos para revisar"
 				: (warningCount > 0 ? "Base operando com ajustes pendentes" : "Base consistente para seguir evoluindo"));
 		const healthDetail = hasValidation
-			? "A leitura usa a aba de validacao para acompanhar update, banco, storage e ambiente."
-			: "O painel comercial ja esta pronto e a checagem detalhada fica disponivel na area de configuracoes.";
+			? "A leitura usa a aba de validação para acompanhar atualização, banco, armazenamento e ambiente."
+			: "O painel comercial já está pronto e a checagem detalhada fica disponível na área de configurações.";
 		const nextAction = Number(stats.galleries || 0) > 0
 			? {
-				title: "Refinar a experiencia comercial",
-				description: "Com a base instalada, o passo mais produtivo agora e polir apresentacao, manager e fluxo de entrega.",
+				title: "Refinar a experiência comercial",
+				description: "Com a base instalada, o passo mais produtivo agora é polir apresentação, gerenciador e fluxo de entrega.",
 				href: (config.pageUrls && config.pageUrls.albums) || "#",
-				label: "Abrir albuns e colecoes",
+				label: "Abrir álbuns e coleções",
 			}
 			: {
 				title: "Montar a primeira galeria",
@@ -847,32 +848,32 @@ if (root || config.isPostEditor) {
 			};
 		const quickCards = [
 			{
-				eyebrow: "Fluxo rapido",
+				eyebrow: "Fluxo rápido",
 				title: "Criar galeria",
-				description: "Monte a galeria com upload e shortcode no mesmo passo, sem depender do uploader nativo do WordPress.",
+				description: "Monte a galeria com upload e shortcode no mesmo passo, sem depender do envio nativo do WordPress.",
 				href: (config.pageUrls && config.pageUrls.addImages) || "#",
 				footer: "Entrar no fluxo guiado",
 			},
 			{
-				eyebrow: "Colecoes",
-				title: "Organizar albuns",
-				description: "Estruture capas, ordem e colecoes para apresentar acervos com leitura mais comercial.",
+				eyebrow: "Coleções",
+				title: "Organizar álbuns",
+				description: "Estruture capas, ordem e coleções para apresentar acervos com leitura mais comercial.",
 				href: (config.pageUrls && config.pageUrls.albums) || "#",
-				footer: "Gerenciar colecoes",
+				footer: "Gerenciar coleções",
 			},
 			{
 				eyebrow: "Descoberta",
 				title: "Centralizar tags",
-				description: "Reaproveite filtros por assunto e monte vitrines dinamicas com o mesmo acervo.",
+				description: "Reaproveite filtros por assunto e monte vitrines dinâmicas com o mesmo acervo.",
 				href: (config.pageUrls && config.pageUrls.tags) || "#",
-				footer: "Abrir organizacao por tags",
+				footer: "Abrir organização por tags",
 			},
 			{
-				eyebrow: "Governanca",
-				title: "Validar operacao",
-				description: "Revise update, storage, ambiente e persistencia antes de seguir para ajustes maiores.",
+				eyebrow: "Governança",
+				title: "Validar operação",
+				description: "Revise atualização, armazenamento, ambiente e persistência antes de seguir para ajustes maiores.",
 				href: (config.pageUrls && config.pageUrls.settings) || "#",
-				footer: "Checar configuracoes e validacao",
+				footer: "Checar configurações e validação",
 			},
 		];
 		const statCards = [
@@ -880,29 +881,29 @@ if (root || config.isPostEditor) {
 				label: "Galerias",
 				value: stats.galleries || 0,
 				detail: Number(stats.galleries || 0) > 0
-					? "Base pronta para campanhas, paginas e showcases."
-					: "Ainda sem galerias. O fluxo guiado ja esta pronto.",
+					? "Base pronta para campanhas, páginas e vitrines."
+					: "Ainda sem galerias. O fluxo guiado já está pronto.",
 			},
 			{
-				label: "Albuns",
+				label: "Álbuns",
 				value: stats.albums || 0,
 				detail: Number(stats.albums || 0) > 0
-					? "Colecoes ja podem agrupar galerias e subalbuns."
-					: "Monte colecoes quando quiser uma navegacao mais premium.",
+					? "Coleções já podem agrupar galerias e subálbuns."
+					: "Monte coleções quando quiser uma navegação mais premium.",
 			},
 			{
 				label: "Imagens",
 				value: stats.gallery_items || 0,
 				detail: Number(stats.gallery_items || 0) > 0
-					? "Acervo rastreado no storage proprio do plugin."
-					: "Sem imagens indexadas ainda no storage dedicado.",
+					? "Acervo rastreado no armazenamento próprio do plugin."
+					: "Sem imagens indexadas ainda no armazenamento dedicado.",
 			},
 			{
-				label: "Vinculos de album",
+				label: "Vínculos de álbum",
 				value: stats.album_items || 0,
 				detail: Number(stats.album_items || 0) > 0
-					? "Relacoes prontas para capa, hierarquia e navegacao."
-					: "Os albuns ainda nao possuem itens vinculados.",
+					? "Relações prontas para capa, hierarquia e navegação."
+					: "Os álbuns ainda não possuem itens vinculados.",
 			},
 		];
 
@@ -910,11 +911,11 @@ if (root || config.isPostEditor) {
 			<section class="mlgp-card-panel mlgp-dashboard-hero">
 				<div class="mlgp-dashboard-hero__lead">
 					<div class="mlgp-dashboard-hero__header">
-						<span class="mlgp-dashboard-hero__eyebrow">Painel comercial em operacao</span>
+						<span class="mlgp-dashboard-hero__eyebrow">Painel comercial em operação</span>
 						<span class="mlgp-dashboard-hero__version">v${escapeHtml(config.version || "0.22.58")} • ${escapeHtml((state.license && (state.license.state_label || state.license.plan)) || "Free")}</span>
 					</div>
-					<h2>Painel executivo para galerias, albuns e shortcodes.</h2>
-					<p>Leitura rapida da base ativa, proximo passo operacional e os ultimos ativos do plugin sem poluir a tela com informacao secundaria.</p>
+					<h2>Painel executivo para galerias, álbuns e shortcodes.</h2>
+					<p>Leitura rápida da base ativa, próximo passo operacional e os últimos ativos do plugin sem poluir a tela com informação secundária.</p>
 					<div class="mlgp-dashboard-hero__stats">
 						<span class="mlgp-dashboard-hero__stat"><strong>${escapeHtml(formatCount(totalCollections))}</strong> estruturas ativas</span>
 						<span class="mlgp-dashboard-hero__stat"><strong>${escapeHtml(formatCount(totalAssets))}</strong> registros operacionais</span>
@@ -924,15 +925,15 @@ if (root || config.isPostEditor) {
 				<div class="mlgp-dashboard-hero__aside">
 					<div class="mlgp-dashboard-signal">
 						<div class="mlgp-dashboard-signal__top">
-							<span class="mlgp-dashboard-signal__label">Saude da base</span>
+							<span class="mlgp-dashboard-signal__label">Saúde da base</span>
 							<span class="mlgp-status-pill ${healthTone}">${escapeHtml(healthStateLabel)}</span>
 						</div>
 						<div class="mlgp-dashboard-signal__value">${escapeHtml(healthLabel)}</div>
 						<p class="mlgp-dashboard-signal__detail">${escapeHtml(healthDetail)}</p>
-						${hasValidation ? `<div class="mlgp-status-cluster">${renderDashboardStatusChip("OK", okCount, "is-ok")}${renderDashboardStatusChip("atencoes", warningCount, "is-warning")}${renderDashboardStatusChip("criticos", errorCount, "is-error")}</div>` : `<a class="mlgp-dashboard-link" href="${escapeHtml((config.pageUrls && config.pageUrls.settings) || "#")}">Abrir validacao e diagnostico</a>`}
+						${hasValidation ? `<div class="mlgp-status-cluster">${renderDashboardStatusChip("OK", okCount, "is-ok")}${renderDashboardStatusChip("atenções", warningCount, "is-warning")}${renderDashboardStatusChip("críticos", errorCount, "is-error")}</div>` : `<a class="mlgp-dashboard-link" href="${escapeHtml((config.pageUrls && config.pageUrls.settings) || "#")}">Abrir validação e diagnóstico</a>`}
 					</div>
 					<div class="mlgp-dashboard-signal is-soft">
-						<span class="mlgp-dashboard-signal__label">Proximo passo</span>
+						<span class="mlgp-dashboard-signal__label">Próximo passo</span>
 						<div class="mlgp-dashboard-signal__value">${escapeHtml(nextAction.title)}</div>
 						<p class="mlgp-dashboard-signal__detail">${escapeHtml(nextAction.description)}</p>
 						<a class="mlgp-dashboard-link" href="${escapeHtml(nextAction.href)}">${escapeHtml(nextAction.label)}</a>
@@ -954,27 +955,27 @@ if (root || config.isPostEditor) {
 						<span class="mlgp-section-heading__eyebrow">Rota executiva</span>
 						<h2>Fluxo recomendado agora</h2>
 					</div>
-					<p class="mlgp-card-panel__intro">Tres decisoes para seguir evoluindo sem perder a base validada.</p>
+					<p class="mlgp-card-panel__intro">Três decisões para seguir evoluindo sem perder a base validada.</p>
 					<div class="mlgp-story-list">
 						<div class="mlgp-story-step">
 							<span class="mlgp-story-step__index">1</span>
 							<div>
 								<strong>Capturar e organizar</strong>
-								<p>Crie galerias com upload direto e monte albuns quando o acervo pedir uma leitura mais comercial.</p>
+								<p>Crie galerias com upload direto e monte álbuns quando o acervo pedir uma leitura mais comercial.</p>
 							</div>
 						</div>
 						<div class="mlgp-story-step">
 							<span class="mlgp-story-step__index">2</span>
 							<div>
 								<strong>Validar a estrutura</strong>
-								<p>Use a aba de validacao para checar update, storage, banco e ambiente antes de novos polimentos.</p>
+								<p>Use a aba de validação para checar atualização, armazenamento, banco e ambiente antes de novos polimentos.</p>
 							</div>
 						</div>
 						<div class="mlgp-story-step">
 							<span class="mlgp-story-step__index">3</span>
 							<div>
 								<strong>Lapidar a frente comercial</strong>
-								<p>Com a base protegida, o proximo ganho vem de polish em managers, colecoes e apresentacao do produto.</p>
+								<p>Com a base protegida, o próximo ganho vem de acabamento em gerenciadores, coleções e apresentação do produto.</p>
 							</div>
 						</div>
 					</div>
@@ -984,20 +985,20 @@ if (root || config.isPostEditor) {
 						<span class="mlgp-section-heading__eyebrow">Leitura atual</span>
 						<h2>Base pronta para crescer</h2>
 					</div>
-					<p class="mlgp-card-panel__intro">Pilares comerciais ja ativos na instalacao atual.</p>
+					<p class="mlgp-card-panel__intro">Pilares comerciais já ativos na instalação atual.</p>
 					<div class="mlgp-story-badges">
-						<span class="mlgp-story-badge">Storage proprio</span>
+						<span class="mlgp-story-badge">Armazenamento próprio</span>
 						<span class="mlgp-story-badge">Shortcodes nativos</span>
-						<span class="mlgp-story-badge">Albuns e subalbuns</span>
-						<span class="mlgp-story-badge">Tags reutilizaveis</span>
-						<span class="mlgp-story-badge">Diagnostico ativo</span>
+						<span class="mlgp-story-badge">Álbuns e subálbuns</span>
+						<span class="mlgp-story-badge">Tags reutilizáveis</span>
+						<span class="mlgp-story-badge">Diagnóstico ativo</span>
 						<span class="mlgp-story-badge">Linha de update validada</span>
 					</div>
 					<div class="mlgp-story-callout">
 						<strong>Resumo do momento</strong>
-						<p>O plugin ja saiu da fase de sobrevivencia. O foco pode migrar para acabamento visual, confianca operacional e experiencia comercial do admin.</p>
+						<p>O plugin já saiu da fase de sobrevivência. O foco pode migrar para acabamento visual, confiança operacional e experiência comercial do admin.</p>
 					</div>
-					<a class="mlgp-dashboard-link" href="${escapeHtml((config.pageUrls && config.pageUrls.settings) || "#")}">Abrir configuracoes e diagnostico</a>
+					<a class="mlgp-dashboard-link" href="${escapeHtml((config.pageUrls && config.pageUrls.settings) || "#")}">Abrir configurações e diagnóstico</a>
 				</article>
 			</section>
 
@@ -1005,7 +1006,7 @@ if (root || config.isPostEditor) {
 				<article class="mlgp-card-panel">
 					<div class="mlgp-section-heading">
 						<span class="mlgp-section-heading__eyebrow">Fila recente</span>
-						<h2>Ultimas galerias</h2>
+						<h2>Últimas galerias</h2>
 					</div>
 					<p class="mlgp-card-panel__intro">Galerias prontas para shortcode, capa dedicada e uso comercial imediato.</p>
 					<div class="mlgp-list mlgp-list--dashboard">
@@ -1015,12 +1016,12 @@ if (root || config.isPostEditor) {
 
 				<article class="mlgp-card-panel">
 					<div class="mlgp-section-heading">
-						<span class="mlgp-section-heading__eyebrow">Colecoes recentes</span>
-						<h2>Ultimos albuns</h2>
+						<span class="mlgp-section-heading__eyebrow">Coleções recentes</span>
+						<h2>Últimos álbuns</h2>
 					</div>
-					<p class="mlgp-card-panel__intro">Colecoes com shortcode dedicado e leitura pronta para navegacao do acervo.</p>
+					<p class="mlgp-card-panel__intro">Coleções com shortcode dedicado e leitura pronta para navegação do acervo.</p>
 					<div class="mlgp-list mlgp-list--dashboard">
-						${albums.length ? albums.map((item) => renderListItem(item, "album")).join("") : '<div class="mlgp-empty">Nenhum album cadastrado ainda.</div>'}
+						${albums.length ? albums.map((item) => renderListItem(item, "album")).join("") : '<div class="mlgp-empty">Nenhum álbum cadastrado ainda.</div>'}
 					</div>
 				</article>
 			</section>
@@ -1123,13 +1124,13 @@ if (root || config.isPostEditor) {
 			<div class="mlgp-grid-two">
 				<section class="mlgp-panel">
 					<h2>Cadastro de galeria</h2>
-					<p class="mlgp-panel__intro">Crie a estrutura base da galeria. O editor de imagens entra na etapa seguinte sem quebrar esta fundacao.</p>
+					<p class="mlgp-panel__intro">Crie a estrutura base da galeria. O editor de imagens entra na etapa seguinte sem quebrar esta fundação.</p>
 					<form id="mlgp-gallery-form" class="mlgp-form" method="post" action="${escapeHtml(config.formEndpoints?.gallerySave || "")}">
 						<input type="hidden" name="action" value="mlgp_save_gallery_form">
 						<input type="hidden" name="mlgp_gallery_form_nonce" value="${escapeHtml(config.formNonce || "")}">
 						<input type="hidden" name="id" value="">
 						<div class="mlgp-field">
-							<label for="mlgp-gallery-title">Titulo</label>
+							<label for="mlgp-gallery-title">Título</label>
 							<input id="mlgp-gallery-title" type="text" name="title" required>
 						</div>
 						<div class="mlgp-field">
@@ -1145,7 +1146,7 @@ if (root || config.isPostEditor) {
 							</select>
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-gallery-description">Descricao</label>
+							<label for="mlgp-gallery-description">Descrição</label>
 							<textarea id="mlgp-gallery-description" name="description"></textarea>
 						</div>
 						<div class="mlgp-actions">
@@ -1159,21 +1160,21 @@ if (root || config.isPostEditor) {
 					<div class="mlgp-panel-header-inline mlgp-gallery-list-header">
 						<div>
 							<h2>Galerias cadastradas</h2>
-							<p class="mlgp-panel__intro">Persistencia ativa em tabela propria com slug unico e preparacao para capa, imagens e ordenacao.</p>
+							<p class="mlgp-panel__intro">Persistência ativa em tabela própria com slug único e preparação para capa, imagens e ordenação.</p>
 						</div>
 					</div>
 					<div class="mlgp-gallery-admin-toolbar">
 						<div class="mlgp-gallery-admin-toolbar__counts">
-							<span>${visibleCount} visiveis</span>
+							<span>${visibleCount} visíveis</span>
 							<span>${state.galleries.length} galerias</span>
 							<span>${totalImages} imagens</span>
 						</div>
 						<div class="mlgp-gallery-admin-toolbar__tools">
 							<div class="mlgp-sort-control">
 								<select data-mlgp-album-filter="1">
-									<option value=""${albumFilter === "" ? " selected" : ""}>Todos os albuns</option>
-									<option value="none"${albumFilter === "none" ? " selected" : ""}>Sem album</option>
-									${(config.albumList || []).map((a) => `<option value="${a.id}"${albumFilter === String(a.id) ? " selected" : ""}>${escapeHtml(a.title || ("Album #" + a.id))}</option>`).join("")}
+									<option value=""${albumFilter === "" ? " selected" : ""}>Todos os álbuns</option>
+									<option value="none"${albumFilter === "none" ? " selected" : ""}>Sem álbum</option>
+									${(config.albumList || []).map((a) => `<option value="${a.id}"${albumFilter === String(a.id) ? " selected" : ""}>${escapeHtml(a.title || ("Álbum #" + a.id))}</option>`).join("")}
 								</select>
 							</div>
 							${renderSortControl("gallery", state.sorting.galleries)}
@@ -1249,8 +1250,8 @@ if (root || config.isPostEditor) {
 				${cover}
 				<div class="mlgp-linked-item__main">
 					<div class="mlgp-linked-item__header">
-						<strong>${escapeHtml(item.title || "Sem titulo")}</strong>
-						<span class="mlgp-pill">${type === "album" ? "Subalbum" : "Galeria"}</span>
+						<strong>${escapeHtml(item.title || "Sem título")}</strong>
+						<span class="mlgp-pill">${type === "album" ? "Subálbum" : "Galeria"}</span>
 					</div>
 					<div class="mlgp-list__meta">
 						<span>ID ${Number(item.id || 0)}</span>
@@ -1295,10 +1296,10 @@ if (root || config.isPostEditor) {
 			items = isGallery ? getAvailableAlbumGalleries() : getAvailableSubalbums();
 		}
 
-		const title = isGallery ? (isEditorMode ? "Inserir galeria" : "Adicionar galerias") : (isEditorMode ? "Inserir album" : "Adicionar subalbuns");
+		const title = isGallery ? (isEditorMode ? "Inserir galeria" : "Adicionar galerias") : (isEditorMode ? "Inserir álbum" : "Adicionar subálbuns");
 		const description = isGallery
-			? (isEditorMode ? "Escolha uma galeria para inserir no conteudo do post." : "Selecione galerias ja criadas para vincular ao album atual.")
-			: (isEditorMode ? "Escolha um album para inserir no conteudo do post." : "Selecione subalbuns validos para ampliar a navegacao.");
+			? (isEditorMode ? "Escolha uma galeria para inserir no conteúdo do post." : "Selecione galerias já criadas para vincular ao álbum atual.")
+			: (isEditorMode ? "Escolha um álbum para inserir no conteúdo do post." : "Selecione subálbuns válidos para ampliar a navegação.");
 		const selectedCount = state.albumPicker.selectedIds.length;
 
 		const primaryActionLabel = isEditorMode ? `Inserir selecionados (${selectedCount})` : `Adicionar selecionados (${selectedCount})`;
@@ -1319,10 +1320,10 @@ if (root || config.isPostEditor) {
 					<div class="mlgp-modal__body">
 						<div class="mlgp-picker-tabs">
 							<button type="button" class="mlgp-shell__tab ${isGallery ? "is-active" : ""}" data-mlgp-open-album-picker="gallery">Galerias</button>
-							<button type="button" class="mlgp-shell__tab ${!isGallery ? "is-active" : ""}" data-mlgp-open-album-picker="album">Subalbuns</button>
+							<button type="button" class="mlgp-shell__tab ${!isGallery ? "is-active" : ""}" data-mlgp-open-album-picker="album">Subálbuns</button>
 						</div>
 						<div class="mlgp-linked-list mlgp-linked-list--modal">
-							${items.length ? items.map((item) => renderAlbumPickerItem(item, pickerType)).join("") : `<div class="mlgp-empty">Nenhum ${isGallery ? "item" : "subalbum"} disponivel para adicionar.</div>`}
+							${items.length ? items.map((item) => renderAlbumPickerItem(item, pickerType)).join("") : `<div class="mlgp-empty">Nenhum ${isGallery ? "item" : "subálbum"} disponivel para adicionar.</div>`}
 						</div>
 					</div>
 				</div>
@@ -1342,10 +1343,10 @@ if (root || config.isPostEditor) {
 				${cover}
 				<div class="mlgp-album-row__main">
 					<div class="mlgp-album-row__title">
-						<h3>${escapeHtml(item.title || "Album sem titulo")}</h3>
+						<h3>${escapeHtml(item.title || "Álbum sem título")}</h3>
 					</div>
 					<div class="mlgp-album-row__status">
-						<span class="mlgp-pill">${escapeHtml(item.status || "draft")}</span>
+						<span class="mlgp-pill">${escapeHtml(({ publish: "Publicado", published: "Publicado", private: "Privado" })[item.status] || "Rascunho")}</span>
 					</div>
 				</div>
 				<div class="mlgp-album-row__meta">
@@ -1375,13 +1376,13 @@ if (root || config.isPostEditor) {
 				${cover}
 				<div class="mlgp-linked-item__main">
 					<div class="mlgp-linked-item__header">
-						<strong>${escapeHtml(item.title || "Item sem titulo")}</strong>
-						<span class="mlgp-pill">${item.item_type === "album" ? "Subalbum" : "Galeria"}</span>
+						<strong>${escapeHtml(item.title || "Item sem título")}</strong>
+						<span class="mlgp-pill">${item.item_type === "album" ? "Subálbum" : "Galeria"}</span>
 					</div>
 					<div class="mlgp-list__meta">
 						<span>ID ${Number(item.item_id || 0)}</span>
 						<span>slug: ${escapeHtml(item.slug || "")}</span>
-						<span>status: ${escapeHtml(item.status || "draft")}</span>
+						<span>status: ${escapeHtml(({ publish: "Publicado", published: "Publicado", private: "Privado" })[item.status] || "Rascunho")}</span>
 					</div>
 					${renderCopyableShortcode(item.shortcode || "")}
 				</div>
@@ -1400,7 +1401,7 @@ if (root || config.isPostEditor) {
 			return `
 				<section class="mlgp-panel mlgp-panel--wide">
 					<div class="mlgp-empty">
-						<p>Crie ou selecione um album para montar a colecao com galerias e subalbuns.</p>
+						<p>Crie ou selecione um álbum para montar a coleção com galerias e subálbuns.</p>
 					</div>
 				</section>
 			`;
@@ -1416,7 +1417,7 @@ if (root || config.isPostEditor) {
 				<div class="mlgp-editor">
 					<div class="mlgp-editor__toolbar">
 						<div>
-							<h2>${escapeHtml(album.title || "Album sem titulo")}</h2>
+							<h2>${escapeHtml(album.title || "Álbum sem título")}</h2>
 							<div class="mlgp-list__meta">
 								<span class="mlgp-pill">ID ${Number(album.id || 0)}</span>
 								<span>slug: ${escapeHtml(album.slug || "")}</span>
@@ -1425,11 +1426,11 @@ if (root || config.isPostEditor) {
 							</div>
 						</div>
 						<div class="mlgp-actions mlgp-actions--album-toolbar">
-							<button type="button" class="mlgp-button mlgp-button--ghost" data-reset-album="1">Voltar para albuns</button>
-							<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-open-album-picker="album">Adicionar subalbuns</button>
+							<button type="button" class="mlgp-button mlgp-button--ghost" data-reset-album="1">Voltar para álbuns</button>
+							<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-open-album-picker="album">Adicionar subálbuns</button>
 							<button type="button" class="mlgp-button mlgp-button--accent" data-mlgp-open-album-picker="gallery">Adicionar galerias</button>
-							<span class="mlgp-status-pill ${hasAlbumPendingChanges() ? "is-warning" : "is-clean"}" data-mlgp-album-status>${hasAlbumPendingChanges() ? "Alteracoes pendentes" : "Sincronizado"}</span>
-							<button type="button" class="mlgp-button" data-mlgp-save-album-all="1" ${hasAlbumPendingChanges() ? "" : "disabled"}>Salvar alteracoes</button>
+							<span class="mlgp-status-pill ${hasAlbumPendingChanges() ? "is-warning" : "is-clean"}" data-mlgp-album-status>${hasAlbumPendingChanges() ? "Alterações pendentes" : "Sincronizado"}</span>
+							<button type="button" class="mlgp-button" data-mlgp-save-album-all="1" ${hasAlbumPendingChanges() ? "" : "disabled"}>Salvar alterações</button>
 						</div>
 					</div>
 					<div class="mlgp-editor-layout">
@@ -1437,17 +1438,17 @@ if (root || config.isPostEditor) {
 							<section class="mlgp-editor-panel">
 								<h3>Capa atual</h3>
 								<div class="mlgp-cover-card mlgp-cover-card--stacked">
-									${cover && cover.medium_url ? `<img src="${escapeHtml(cover.medium_url)}" alt="${escapeHtml(cover.alt || cover.title || "")}">` : '<div class="mlgp-cover-card__empty">A capa do album vem do primeiro item valido da colecao.</div>'}
+									${cover && cover.medium_url ? `<img src="${escapeHtml(cover.medium_url)}" alt="${escapeHtml(cover.alt || cover.title || "")}">` : '<div class="mlgp-cover-card__empty">A capa do álbum vem do primeiro item válido da coleção.</div>'}
 									<div class="mlgp-cover-card__meta">
 										<strong>${cover ? escapeHtml(cover.title || "Imagem de capa") : "Sem capa dedicada"}</strong>
-										<small>${cover ? escapeHtml(cover.filename || "") : "Organize os itens do album para controlar a capa automaticamente."}</small>
+										<small>${cover ? escapeHtml(cover.filename || "") : "Organize os itens do álbum para controlar a capa automaticamente."}</small>
 									</div>
 								</div>
 							</section>
 							<section class="mlgp-editor-panel">
-								<h3>Dados base do album</h3>
+								<h3>Dados base do álbum</h3>
 								<div class="mlgp-field">
-									<label for="mlgp-editor-album-title">Titulo</label>
+									<label for="mlgp-editor-album-title">Título</label>
 									<input id="mlgp-editor-album-title" type="text" value="${escapeHtml(form.title)}" data-mlgp-album-field="title">
 								</div>
 								<div class="mlgp-field">
@@ -1463,7 +1464,7 @@ if (root || config.isPostEditor) {
 									</select>
 								</div>
 								<div class="mlgp-field">
-									<label for="mlgp-editor-album-description">Descricao</label>
+									<label for="mlgp-editor-album-description">Descrição</label>
 									<textarea id="mlgp-editor-album-description" data-mlgp-album-field="description">${escapeHtml(form.description)}</textarea>
 								</div>
 							</section>
@@ -1494,7 +1495,7 @@ if (root || config.isPostEditor) {
 										<input id="mlgp-editor-album-columns-mobile" type="number" min="1" max="4" value="${Number(form.columnsMobile || 2)}" data-mlgp-album-field="columnsMobile">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-gap">Espacamento</label>
+										<label for="mlgp-editor-album-gap">Espaçamento</label>
 										<input id="mlgp-editor-album-gap" type="number" min="0" max="48" value="${Number(form.cardGap || 18)}" data-mlgp-album-field="cardGap">
 									</div>
 									<div class="mlgp-field">
@@ -1502,19 +1503,19 @@ if (root || config.isPostEditor) {
 										<input id="mlgp-editor-album-row-height" type="number" min="120" max="520" value="${Number(form.justifiedRowHeight || 220)}" data-mlgp-album-field="justifiedRowHeight">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-items-page">Itens por pagina</label>
+										<label for="mlgp-editor-album-items-page">Itens por página</label>
 										<input id="mlgp-editor-album-items-page" type="number" min="500" max="5000" value="${perPageValue(form.itemsPerPage)}" data-mlgp-album-field="itemsPerPage">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-cover-width">Largura da capa de exposicao</label>
+										<label for="mlgp-editor-album-cover-width">Largura da capa de exposição</label>
 										<input id="mlgp-editor-album-cover-width" type="number" min="120" max="1800" value="${Number(form.coverWidth || 360)}" data-mlgp-album-field="coverWidth">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-cover-height">Altura da capa de exposicao</label>
+										<label for="mlgp-editor-album-cover-height">Altura da capa de exposição</label>
 										<input id="mlgp-editor-album-cover-height" type="number" min="120" max="1200" value="${Number(form.coverHeight || 280)}" data-mlgp-album-field="coverHeight">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-cover-fit">Encaixe da capa do album</label>
+										<label for="mlgp-editor-album-cover-fit">Encaixe da capa do álbum</label>
 										<select id="mlgp-editor-album-cover-fit" data-mlgp-album-field="coverFit">
 											<option value="contain" ${String(form.coverFit || "contain") === "contain" ? "selected" : ""}>Mostrar imagem inteira</option>
 											<option value="cover" ${String(form.coverFit || "contain") === "cover" ? "selected" : ""}>Preencher e recortar</option>
@@ -1522,44 +1523,44 @@ if (root || config.isPostEditor) {
 									</div>
 									<label class="mlgp-check mlgp-check--inline">
 										<input id="mlgp-editor-album-cover-lock" type="checkbox" ${Number(form.coverLockRatio ?? 1) ? "checked" : ""} data-mlgp-album-field="coverLockRatio">
-										<span>Travar proporcao da capa</span>
+										<span>Travar proporção da capa</span>
 									</label>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-heading-font-size">Tamanho do titulo principal</label>
+										<label for="mlgp-editor-album-heading-font-size">Tamanho do título principal</label>
 										<input id="mlgp-editor-album-heading-font-size" type="number" min="20" max="96" value="${Number(form.headingFontSize || DEFAULT_HEADING_FONT_SIZE)}" data-mlgp-album-field="headingFontSize">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-heading-color">Cor do titulo principal</label>
-										<input id="mlgp-editor-album-heading-color" type="color" value="${escapeHtml(form.headingColor || "#172033")}" data-mlgp-album-field="headingColor">
+										<label for="mlgp-editor-album-heading-color">Cor do título principal</label>
+										<input id="mlgp-editor-album-heading-color" type="color" value="${escapeHtml(form.headingColor || PAL.ink)}" data-mlgp-album-field="headingColor">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-item-title-size">Tamanho do titulo dos cards</label>
+										<label for="mlgp-editor-album-item-title-size">Tamanho do título dos cards</label>
 										<input id="mlgp-editor-album-item-title-size" type="number" min="10" max="48" value="${Number(form.itemTitleFontSize || 18)}" data-mlgp-album-field="itemTitleFontSize">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-album-item-title-color">Cor do titulo dos cards</label>
-										<input id="mlgp-editor-album-item-title-color" type="color" value="${escapeHtml(form.itemTitleColor || "#172033")}" data-mlgp-album-field="itemTitleColor">
+										<label for="mlgp-editor-album-item-title-color">Cor do título dos cards</label>
+										<input id="mlgp-editor-album-item-title-color" type="color" value="${escapeHtml(form.itemTitleColor || PAL.ink)}" data-mlgp-album-field="itemTitleColor">
 									</div>
 								</div>
 								<div class="mlgp-check">
 									<input id="mlgp-editor-album-show-heading" type="checkbox" ${Number(form.showHeading ?? 0) ? "checked" : ""} data-mlgp-album-field="showHeading">
-									<label for="mlgp-editor-album-show-heading">Exibir titulo principal do album</label>
+									<label for="mlgp-editor-album-show-heading">Exibir título principal do álbum</label>
 								</div>
 								<div class="mlgp-check">
 									<input id="mlgp-editor-album-show-description" type="checkbox" ${Number(form.showDescription ?? 0) ? "checked" : ""} data-mlgp-album-field="showDescription">
-									<label for="mlgp-editor-album-show-description">Exibir descricao do album</label>
+									<label for="mlgp-editor-album-show-description">Exibir descrição do álbum</label>
 								</div>
 								<div class="mlgp-check">
 									<input id="mlgp-editor-album-show-titles" type="checkbox" ${Number(form.showTitles ?? 1) ? "checked" : ""} data-mlgp-album-field="showTitles">
-									<label for="mlgp-editor-album-show-titles">Exibir titulo nos cards</label>
+									<label for="mlgp-editor-album-show-titles">Exibir título nos cards</label>
 								</div>
 								<div class="mlgp-check">
 									<input id="mlgp-editor-album-show-captions" type="checkbox" ${Number(form.showCaptions ?? 0) ? "checked" : ""} data-mlgp-album-field="showCaptions">
-									<label for="mlgp-editor-album-show-captions">Exibir descricao nos cards</label>
+									<label for="mlgp-editor-album-show-captions">Exibir descrição nos cards</label>
 								</div>
 								<div class="mlgp-check">
 									<input id="mlgp-editor-album-pagination" type="checkbox" ${Number(form.paginationEnabled ?? 1) ? "checked" : ""} data-mlgp-album-field="paginationEnabled">
-									<label for="mlgp-editor-album-pagination">Paginar este album</label>
+									<label for="mlgp-editor-album-pagination">Paginar este álbum</label>
 								</div>
 								<div class="mlgp-check">
 									<input id="mlgp-editor-album-rounded" type="checkbox" ${Number(form.roundedCorners ?? 0) ? "checked" : ""} data-mlgp-album-field="roundedCorners">
@@ -1567,7 +1568,7 @@ if (root || config.isPostEditor) {
 								</div>
 							</section>
 							<section class="mlgp-editor-panel">
-								<h3>Shortcode do album</h3>
+								<h3>Shortcode do álbum</h3>
 								<div class="mlgp-shortcode-stack">
 									${renderShortcodeBox("Shortcode principal", album.shortcode || "")}
 								</div>
@@ -1577,15 +1578,15 @@ if (root || config.isPostEditor) {
 							<section class="mlgp-editor-panel mlgp-editor-panel--wide mlgp-editor-panel--structure">
 								<div class="mlgp-panel-header-inline">
 									<div>
-										<h3>Estrutura do album</h3>
-										<p class="mlgp-panel__intro">Organize abaixo a ordem final das galerias e subalbuns. O primeiro item valido da lista continua definindo a capa automaticamente.</p>
+										<h3>Estrutura do álbum</h3>
+										<p class="mlgp-panel__intro">Organize abaixo a ordem final das galerias e subálbuns. O primeiro item válido da lista continua definindo a capa automaticamente.</p>
 									</div>
 									<div class="mlgp-list__meta">
 										<span>${items.length} itens</span>
 									</div>
 								</div>
 								<div class="mlgp-linked-list mlgp-linked-list--structure">
-									${items.length ? items.map((item, index) => renderAlbumLinkedItem(item, index)).join("") : '<div class="mlgp-empty">Nenhum item vinculado ainda. Use o botao Adicionar galerias para montar o album.</div>'}
+									${items.length ? items.map((item, index) => renderAlbumLinkedItem(item, index)).join("") : '<div class="mlgp-empty">Nenhum item vinculado ainda. Use o botão Adicionar galerias para montar o álbum.</div>'}
 								</div>
 							</section>
 						</div>
@@ -1638,14 +1639,14 @@ if (root || config.isPostEditor) {
 			? ""
 			: `
 				<section class="mlgp-panel mlgp-panel--album-create">
-					<h2>Novo album</h2>
-					<p class="mlgp-panel__intro">Cadastre os dados principais do album. Depois use o manager para ajustar layout, titulos, shortcode e estrutura completa da colecao.</p>
+					<h2>Novo álbum</h2>
+					<p class="mlgp-panel__intro">Cadastre os dados principais do álbum. Depois use o gerenciador para ajustar layout, títulos, shortcode e estrutura completa da coleção.</p>
 					<form id="mlgp-album-form" class="mlgp-form" method="post" action="${escapeHtml(config.formEndpoints?.albumSave || "")}">
 						<input type="hidden" name="action" value="mlgp_save_album_form">
 						<input type="hidden" name="mlgp_album_form_nonce" value="${escapeHtml(config.albumFormNonce || "")}">
 						<input type="hidden" name="id" value="${Number(state.albumEditor.activeId || 0)}">
 						<div class="mlgp-field">
-							<label for="mlgp-album-title">Titulo</label>
+							<label for="mlgp-album-title">Título</label>
 							<input id="mlgp-album-title" type="text" name="title" value="${escapeHtml(state.albumEditor.form.title)}" required>
 						</div>
 						<div class="mlgp-field">
@@ -1661,11 +1662,11 @@ if (root || config.isPostEditor) {
 							</select>
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-album-description">Descricao</label>
+							<label for="mlgp-album-description">Descrição</label>
 							<textarea id="mlgp-album-description" name="description">${escapeHtml(state.albumEditor.form.description)}</textarea>
 						</div>
 						<div class="mlgp-actions">
-							<button type="submit" class="mlgp-button mlgp-button--accent">Criar album</button>
+							<button type="submit" class="mlgp-button mlgp-button--accent">Criar álbum</button>
 							<button type="button" class="mlgp-button mlgp-button--ghost" data-reset-album="1">Limpar</button>
 						</div>
 					</form>
@@ -1675,27 +1676,27 @@ if (root || config.isPostEditor) {
 			<section class="mlgp-panel mlgp-panel--wide mlgp-panel--album-index">
 				<div class="mlgp-panel-header-inline">
 					<div>
-						<h2>Albuns cadastrados</h2>
-						<p class="mlgp-panel__intro">Abra um album para controlar exibicao, estrutura e shortcode da colecao.</p>
+						<h2>Álbuns cadastrados</h2>
+						<p class="mlgp-panel__intro">Abra um álbum para controlar exibição, estrutura e shortcode da coleção.</p>
 					</div>
 					<div class="mlgp-actions mlgp-actions--bulk">
 						${renderSortControl("album", state.sorting.albums)}
 						<div class="mlgp-gallery-search">
-							<input type="search" value="${escapeHtml(state.albumSearchQuery || "")}" placeholder="Buscar albuns..." data-mlgp-album-search="1">
+							<input type="search" value="${escapeHtml(state.albumSearchQuery || "")}" placeholder="Buscar álbuns..." data-mlgp-album-search="1">
 						</div>
 						<label class="mlgp-check mlgp-check--compact">
 							<input type="checkbox" data-mlgp-select-all-albums="1" ${allSelected ? "checked" : ""}>
 							<span>Selecionar todos</span>
 						</label>
-						<button type="button" class="mlgp-button mlgp-button--danger" data-mlgp-delete-selected-albums="1" ${selectedCount ? "" : "disabled"}>${escapeHtml(config.strings.bulkDeleteSelectedAlbums || "Excluir albuns selecionados")} (${selectedCount})</button>
+						<button type="button" class="mlgp-button mlgp-button--danger" data-mlgp-delete-selected-albums="1" ${selectedCount ? "" : "disabled"}>${escapeHtml(config.strings.bulkDeleteSelectedAlbums || "Excluir álbuns selecionados")} (${selectedCount})</button>
 						<div class="mlgp-list__meta">
-							<span>${filteredAlbums.length} de ${sortedAlbums.length} albuns</span>
+							<span>${filteredAlbums.length} de ${sortedAlbums.length} álbuns</span>
 							<span>${totalLinkedItems} itens vinculados</span>
 						</div>
 					</div>
 				</div>
 				<div id="mlgp-album-list-container" class="mlgp-linked-list mlgp-linked-list--albums">
-					${filteredAlbums.length ? filteredAlbums.map((item) => renderAlbumRow(item)).join("") : '<div class="mlgp-empty">Nenhum album encontrado para esta busca.</div>'}
+					${filteredAlbums.length ? filteredAlbums.map((item) => renderAlbumRow(item)).join("") : '<div class="mlgp-empty">Nenhum álbum encontrado para esta busca.</div>'}
 				</div>
 			</section>
 		`;
@@ -1740,7 +1741,7 @@ if (root || config.isPostEditor) {
 		// Update meta counts without touching the search input.
 		const metaEl = root.querySelector(".mlgp-list__meta");
 		if (metaEl) {
-			metaEl.innerHTML = `<span>${filteredAlbums.length} de ${(state.albums || []).length} albuns</span><span>${(state.albums || []).reduce((c, i) => c + Number(i.item_count || 0), 0)} itens vinculados</span>`;
+			metaEl.innerHTML = `<span>${filteredAlbums.length} de ${(state.albums || []).length} álbuns</span><span>${(state.albums || []).reduce((c, i) => c + Number(i.item_count || 0), 0)} itens vinculados</span>`;
 		}
 	}
 
@@ -1761,7 +1762,7 @@ if (root || config.isPostEditor) {
 	function renderSettingsGeneralTab(settings, storageLabel) {
 		return renderSettingsSection(
 			"Base do produto",
-			"Defina preset padrão, estrutura de colunas e comportamento-base do frontend.",
+			"Defina modelo padrão, estrutura de colunas e comportamento-base do site.",
 			`
 				<div class="mlgp-settings-grid">
 					<div class="mlgp-field">
@@ -1785,7 +1786,7 @@ if (root || config.isPostEditor) {
 						<input id="mlgp-image-quality" type="number" min="30" max="100" name="image_quality" value="${Number(settings.image_quality || 82)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-default-gallery-preset">Preset padrão para novas galerias</label>
+						<label for="mlgp-default-gallery-preset">Modelo padrão para novas galerias</label>
 						<select id="mlgp-default-gallery-preset" name="default_gallery_preset">
 							<option value="masonry-default" ${String(settings.default_gallery_preset || "masonry-default") === "masonry-default" ? "selected" : ""}>Masonry sem margem</option>
 							<option value="clean-grid" ${String(settings.default_gallery_preset || "masonry-default") === "clean-grid" ? "selected" : ""}>Clean Grid</option>
@@ -1797,15 +1798,15 @@ if (root || config.isPostEditor) {
 					</div>
 
 					<div class="mlgp-field">
-						<label for="mlgp-card-gap">Gap entre fotos (px)</label>
+						<label for="mlgp-card-gap">Espaço entre fotos (px)</label>
 						<input id="mlgp-card-gap" type="number" min="0" max="48" name="card_gap" value="${Number(settings.card_gap ?? 0)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-card-padding">Padding interno do item (px)</label>
+						<label for="mlgp-card-padding">Respiro interno do item (px)</label>
 						<input id="mlgp-card-padding" type="number" min="0" max="80" name="card_padding" value="${Number(settings.card_padding ?? 0)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-card-margin">Margin externa do item (px)</label>
+						<label for="mlgp-card-margin">Margem externa do item (px)</label>
 						<input id="mlgp-card-margin" type="number" min="0" max="40" name="card_margin" value="${Number(settings.card_margin ?? 0)}">
 					</div>
 					<div class="mlgp-field">
@@ -1814,31 +1815,31 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-card-border-color">Cor da borda</label>
-						<input id="mlgp-card-border-color" type="color" name="card_border_color" value="${escapeHtml(settings.card_border_color || "#d7e0ea")}">
+						<input id="mlgp-card-border-color" type="color" name="card_border_color" value="${escapeHtml(settings.card_border_color || PAL.line)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-card-border-opacity">Transparencia da borda (%)</label>
+						<label for="mlgp-card-border-opacity">Transparência da borda (%)</label>
 						<input id="mlgp-card-border-opacity" type="number" min="0" max="100" name="card_border_opacity" value="${Number(settings.card_border_opacity ?? 100)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-gap-background-color">Cor do espaco entre fotos</label>
-						<input id="mlgp-gap-background-color" type="color" name="gap_background_color" value="${escapeHtml(settings.gap_background_color || "#ffffff")}">
+						<label for="mlgp-gap-background-color">Cor do espaço entre fotos</label>
+						<input id="mlgp-gap-background-color" type="color" name="gap_background_color" value="${escapeHtml(settings.gap_background_color || "#FFFFFF")}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-gap-background-opacity">Transparencia do espaco (%)</label>
+						<label for="mlgp-gap-background-opacity">Transparência do espaço (%)</label>
 						<input id="mlgp-gap-background-opacity" type="number" min="0" max="100" name="gap_background_opacity" value="${Number(settings.gap_background_opacity ?? 100)}">
 					</div>
 				</div>
 				<div class="mlgp-settings-callout">
-					Esses controles abaixo mandam no bloco externo do shortcode. O default nasce zerado, sem moldura.
+					Esses controles abaixo mandam no bloco externo do shortcode. O padrão nasce zerado, sem moldura.
 				</div>
 				<div class="mlgp-settings-grid">
 					<div class="mlgp-field">
-						<label for="mlgp-wrapper-padding">Padding externo do bloco (px)</label>
+						<label for="mlgp-wrapper-padding">Respiro externo do bloco (px)</label>
 						<input id="mlgp-wrapper-padding" type="number" min="0" max="120" name="wrapper_padding" value="${Number(settings.wrapper_padding ?? 0)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-wrapper-radius">Radius externo (px)</label>
+						<label for="mlgp-wrapper-radius">Arredondamento externo (px)</label>
 						<input id="mlgp-wrapper-radius" type="number" min="0" max="80" name="wrapper_radius" value="${Number(settings.wrapper_radius ?? 0)}">
 					</div>
 					<div class="mlgp-field">
@@ -1847,18 +1848,18 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-wrapper-border-color">Cor da borda externa</label>
-						<input id="mlgp-wrapper-border-color" type="color" name="wrapper_border_color" value="${escapeHtml(settings.wrapper_border_color || "#ffffff")}">
+						<input id="mlgp-wrapper-border-color" type="color" name="wrapper_border_color" value="${escapeHtml(settings.wrapper_border_color || "#FFFFFF")}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-wrapper-border-opacity">Transparencia da borda externa (%)</label>
+						<label for="mlgp-wrapper-border-opacity">Transparência da borda externa (%)</label>
 						<input id="mlgp-wrapper-border-opacity" type="number" min="0" max="100" name="wrapper_border_opacity" value="${Number(settings.wrapper_border_opacity ?? 0)}">
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-wrapper-background-color">Fundo do bloco</label>
-						<input id="mlgp-wrapper-background-color" type="color" name="wrapper_background_color" value="${escapeHtml(settings.wrapper_background_color || "#ffffff")}">
+						<input id="mlgp-wrapper-background-color" type="color" name="wrapper_background_color" value="${escapeHtml(settings.wrapper_background_color || "#FFFFFF")}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-wrapper-background-opacity">Transparencia do fundo do bloco (%)</label>
+						<label for="mlgp-wrapper-background-opacity">Transparência do fundo do bloco (%)</label>
 						<input id="mlgp-wrapper-background-opacity" type="number" min="0" max="100" name="wrapper_background_opacity" value="${Number(settings.wrapper_background_opacity ?? 0)}">
 					</div>
 					<div class="mlgp-field">
@@ -1866,12 +1867,12 @@ if (root || config.isPostEditor) {
 						<input id="mlgp-wrapper-shadow-opacity" type="number" min="0" max="100" name="wrapper_shadow_opacity" value="${Number(settings.wrapper_shadow_opacity ?? 0)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-wrapper-max-width">Largura maxima do container (px, 0 = livre)</label>
+						<label for="mlgp-wrapper-max-width">Largura máxima do container (px, 0 = livre)</label>
 						<input id="mlgp-wrapper-max-width" type="number" min="0" max="3840" name="wrapper_max_width" value="${Number(settings.wrapper_max_width ?? 0)}">
 					</div>
 				</div>
 				<div class="mlgp-settings-callout">
-					Esses controles viram o default das novas galerias e tambem entram no botao de aplicar configuracao em lote para o acervo existente.
+					Esses controles viram o padrão das novas galerias e também entram no botão de aplicar configuração em lote para o acervo existente.
 				</div>
 				<div class="mlgp-check">
 					<input id="mlgp-enable-lightbox" type="checkbox" name="enable_lightbox" ${Number(settings.enable_lightbox || 0) ? "checked" : ""}>
@@ -1879,7 +1880,7 @@ if (root || config.isPostEditor) {
 				</div>
 				<div class="mlgp-check">
 					<input id="mlgp-enable-lazy-load" type="checkbox" name="enable_lazy_load" ${Number(settings.enable_lazy_load || 0) ? "checked" : ""}>
-					<label for="mlgp-enable-lazy-load">Ativar lazy load por padrão</label>
+					<label for="mlgp-enable-lazy-load">Ativar carregamento sob demanda por padrão</label>
 				</div>
 				<div class="mlgp-check">
 					<input id="mlgp-rounded-corners" type="checkbox" name="rounded_corners" ${Number(settings.rounded_corners ?? 0) ? "checked" : ""}>
@@ -1887,7 +1888,7 @@ if (root || config.isPostEditor) {
 				</div>
 				<div class="mlgp-check">
 					<input id="mlgp-pagination-enabled" type="checkbox" name="pagination_enabled" ${Number(settings.pagination_enabled ?? 1) ? "checked" : ""}>
-					<label for="mlgp-pagination-enabled">Paginar galerias por padrão no frontend</label>
+					<label for="mlgp-pagination-enabled">Paginar galerias por padrão no site</label>
 				</div>
 				<div class="mlgp-settings-callout">
 					Caminho operacional do plugin: <code class="mlgp-inline-code">${escapeHtml(storageLabel)}</code>
@@ -1901,11 +1902,11 @@ if (root || config.isPostEditor) {
 
 		return renderSettingsSection(
 			"Conteúdo e visibilidade",
-			"Defina o que nasce visível no frontend e quais recursos ficam opcionais nas novas galerias.",
+			"Defina o que nasce visível no site e quais recursos ficam opcionais nas novas galerias.",
 			`
 				<div class="mlgp-check">
 					<input id="mlgp-hide-all-titles" type="checkbox" name="hide_all_titles" ${hideAllTitles ? "checked" : ""}>
-					<label for="mlgp-hide-all-titles">Ocultar todos os títulos no frontend</label>
+					<label for="mlgp-hide-all-titles">Ocultar todos os títulos no site</label>
 				</div>
 				<div class="mlgp-settings-callout">
 					Essa chave global suprime títulos principais, títulos das imagens, títulos dos cards de álbum e nomes de galeria nas visualizações por tag.
@@ -1932,7 +1933,7 @@ if (root || config.isPostEditor) {
 				</div>
 				<div class="mlgp-check">
 					<input id="mlgp-show-item-tags" type="checkbox" name="show_item_tags" ${Number(settings.show_item_tags ?? 0) ? "checked" : ""}>
-					<label for="mlgp-show-item-tags">Exibir tags das imagens por padrão no frontend</label>
+					<label for="mlgp-show-item-tags">Exibir tags das imagens por padrão no site</label>
 				</div>
 			`
 		);
@@ -1971,7 +1972,7 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-heading-color">Cor do título principal</label>
-						<input id="mlgp-heading-color" type="color" name="heading_color" value="${escapeHtml(settings.heading_color || "#172033")}">
+						<input id="mlgp-heading-color" type="color" name="heading_color" value="${escapeHtml(settings.heading_color || PAL.ink)}">
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-item-title-font-size">Tamanho do título das imagens (px)</label>
@@ -1979,7 +1980,7 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-item-title-color">Cor do título das imagens</label>
-						<input id="mlgp-item-title-color" type="color" name="item_title_color" value="${escapeHtml(settings.item_title_color || "#172033")}">
+						<input id="mlgp-item-title-color" type="color" name="item_title_color" value="${escapeHtml(settings.item_title_color || PAL.ink)}">
 					</div>
 				</div>
 			`
@@ -1989,7 +1990,7 @@ if (root || config.isPostEditor) {
 	function renderSettingsAlbumsTab(settings) {
 		return renderSettingsSection(
 			"Álbuns",
-			"Controle completo do grid de álbuns no frontend. O default nasce daqui.",
+			"Controle completo do quadro de álbuns no site. O padrão nasce daqui.",
 			`
 				<div class="mlgp-settings-grid">
 					<div class="mlgp-field">
@@ -2020,11 +2021,11 @@ if (root || config.isPostEditor) {
 						<input id="mlgp-album-card-gap" type="number" min="0" max="48" name="album_card_gap" value="${Number(settings.album_card_gap ?? 18)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-album-card-padding">Padding interno do card (px)</label>
+						<label for="mlgp-album-card-padding">Respiro interno do card (px)</label>
 						<input id="mlgp-album-card-padding" type="number" min="0" max="80" name="album_card_padding" value="${Number(settings.album_card_padding ?? 0)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-album-card-margin">Margin externa do card (px)</label>
+						<label for="mlgp-album-card-margin">Margem externa do card (px)</label>
 						<input id="mlgp-album-card-margin" type="number" min="0" max="40" name="album_card_margin" value="${Number(settings.album_card_margin ?? 0)}">
 					</div>
 					<div class="mlgp-field">
@@ -2033,7 +2034,7 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-card-border-color">Cor da borda</label>
-						<input id="mlgp-album-card-border-color" type="color" name="album_card_border_color" value="${escapeHtml(settings.album_card_border_color || "#d7e0ea")}">
+						<input id="mlgp-album-card-border-color" type="color" name="album_card_border_color" value="${escapeHtml(settings.album_card_border_color || PAL.line)}">
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-card-border-opacity">Transparência da borda (%)</label>
@@ -2041,14 +2042,14 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-gap-bg-color">Cor do espaço entre cards</label>
-						<input id="mlgp-album-gap-bg-color" type="color" name="album_gap_background_color" value="${escapeHtml(settings.album_gap_background_color || "#ffffff")}">
+						<input id="mlgp-album-gap-bg-color" type="color" name="album_gap_background_color" value="${escapeHtml(settings.album_gap_background_color || "#FFFFFF")}">
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-gap-bg-opacity">Transparência do espaço (%)</label>
 						<input id="mlgp-album-gap-bg-opacity" type="number" min="0" max="100" name="album_gap_background_opacity" value="${Number(settings.album_gap_background_opacity ?? 100)}">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-album-card-radius">Radius do card (px)</label>
+						<label for="mlgp-album-card-radius">Arredondamento do card (px)</label>
 						<input id="mlgp-album-card-radius" type="number" min="0" max="80" name="album_card_radius" value="${Number(settings.album_card_radius ?? 0)}">
 					</div>
 					<div class="mlgp-field">
@@ -2061,12 +2062,12 @@ if (root || config.isPostEditor) {
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-item-title-color">Cor do título do card do álbum</label>
-						<input id="mlgp-album-item-title-color" type="color" name="album_item_title_color" value="${escapeHtml(settings.album_item_title_color || settings.item_title_color || "#172033")}">
+						<input id="mlgp-album-item-title-color" type="color" name="album_item_title_color" value="${escapeHtml(settings.album_item_title_color || settings.item_title_color || PAL.ink)}">
 					</div>
 				</div>
 				<div class="mlgp-settings-callout">
 					<strong>Botão de navegação do álbum</strong><br>
-					Controle visual e posição do botão Voltar para a coleção no frontend do álbum.
+					Controle visual e posição do botão Voltar para a coleção no site do álbum.
 				</div>
 				<div class="mlgp-check">
 					<input id="mlgp-album-nav-button-enabled" type="checkbox" name="album_nav_button_enabled" ${Number(settings.album_nav_button_enabled ?? 1) ? "checked" : ""}>
@@ -2075,27 +2076,27 @@ if (root || config.isPostEditor) {
 				<div class="mlgp-settings-grid">
 					<div class="mlgp-field">
 						<label for="mlgp-album-nav-button-bg-picker">Cor de fundo do botão</label>
-						<input id="mlgp-album-nav-button-bg-picker" type="color" data-mlgp-color-sync="album_nav_button_bg_color" value="${escapeHtml(settings.album_nav_button_bg_color || "#1f6f7a")}">
+						<input id="mlgp-album-nav-button-bg-picker" type="color" data-mlgp-color-sync="album_nav_button_bg_color" value="${escapeHtml(settings.album_nav_button_bg_color || PAL.accent)}">
 						<input id="mlgp-album-nav-button-bg-color" type="text" name="album_nav_button_bg_color" value="${escapeHtml(settings.album_nav_button_bg_color || "")}" placeholder="herdar do tema">
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-nav-button-text-picker">Cor do texto do botão</label>
-						<input id="mlgp-album-nav-button-text-picker" type="color" data-mlgp-color-sync="album_nav_button_text_color" value="${escapeHtml(settings.album_nav_button_text_color || "#ffffff")}">
+						<input id="mlgp-album-nav-button-text-picker" type="color" data-mlgp-color-sync="album_nav_button_text_color" value="${escapeHtml(settings.album_nav_button_text_color || "#FFFFFF")}">
 						<input id="mlgp-album-nav-button-text-color" type="text" name="album_nav_button_text_color" value="${escapeHtml(settings.album_nav_button_text_color || "")}" placeholder="herdar do tema">
 					</div>
 					<div class="mlgp-field">
 						<label for="mlgp-album-nav-button-border-picker">Cor da borda do botão</label>
-						<input id="mlgp-album-nav-button-border-picker" type="color" data-mlgp-color-sync="album_nav_button_border_color" value="${escapeHtml(settings.album_nav_button_border_color || "#1f6f7a")}">
+						<input id="mlgp-album-nav-button-border-picker" type="color" data-mlgp-color-sync="album_nav_button_border_color" value="${escapeHtml(settings.album_nav_button_border_color || PAL.accent)}">
 						<input id="mlgp-album-nav-button-border-color" type="text" name="album_nav_button_border_color" value="${escapeHtml(settings.album_nav_button_border_color || "")}" placeholder="herdar do tema">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-album-nav-button-hover-bg-picker">Cor de fundo no hover</label>
-						<input id="mlgp-album-nav-button-hover-bg-picker" type="color" data-mlgp-color-sync="album_nav_button_hover_bg_color" value="${escapeHtml(settings.album_nav_button_hover_bg_color || "#1f6f7a")}">
+						<label for="mlgp-album-nav-button-hover-bg-picker">Cor de fundo ao passar o mouse</label>
+						<input id="mlgp-album-nav-button-hover-bg-picker" type="color" data-mlgp-color-sync="album_nav_button_hover_bg_color" value="${escapeHtml(settings.album_nav_button_hover_bg_color || PAL.accent)}">
 						<input id="mlgp-album-nav-button-hover-bg-color" type="text" name="album_nav_button_hover_bg_color" value="${escapeHtml(settings.album_nav_button_hover_bg_color || "")}" placeholder="herdar do tema">
 					</div>
 					<div class="mlgp-field">
-						<label for="mlgp-album-nav-button-hover-text-picker">Cor do texto no hover</label>
-						<input id="mlgp-album-nav-button-hover-text-picker" type="color" data-mlgp-color-sync="album_nav_button_hover_text_color" value="${escapeHtml(settings.album_nav_button_hover_text_color || "#ffffff")}">
+						<label for="mlgp-album-nav-button-hover-text-picker">Cor do texto ao passar o mouse</label>
+						<input id="mlgp-album-nav-button-hover-text-picker" type="color" data-mlgp-color-sync="album_nav_button_hover_text_color" value="${escapeHtml(settings.album_nav_button_hover_text_color || "#FFFFFF")}">
 						<input id="mlgp-album-nav-button-hover-text-color" type="text" name="album_nav_button_hover_text_color" value="${escapeHtml(settings.album_nav_button_hover_text_color || "")}" placeholder="herdar do tema">
 					</div>
 					<div class="mlgp-field">
@@ -2163,7 +2164,7 @@ if (root || config.isPostEditor) {
 	function renderSettingsImagesTab(settings) {
 		return renderSettingsSection(
 			"Perfis de imagem",
-			"Defina os tamanhos gerados no storage próprio do plugin para thumbs, grids, slideshow e regeneração.",
+			"Defina os tamanhos gerados no armazenamento próprio do plugin para miniaturas, grids, slideshow e regeneração.",
 			`
 				<div class="mlgp-settings-grid">
 					<div class="mlgp-field">
@@ -2272,12 +2273,12 @@ if (root || config.isPostEditor) {
 				</div>
 				<div class="mlgp-settings-callout">
 					<strong>Zona de limpeza total</strong><br>
-					Use estas ações quando precisar zerar o plugin sem mexer manualmente no banco ou no storage.
+					Use estas ações quando precisar zerar o plugin sem mexer manualmente no banco ou no armazenamento.
 				</div>
 				<div class="mlgp-actions">
 					<button type="button" class="mlgp-button mlgp-button--danger" data-mlgp-delete-all-images="1">${escapeHtml(config.strings.deleteAllImagesAction || "Excluir todas as imagens")}</button>
 					<button type="button" class="mlgp-button mlgp-button--danger" data-mlgp-delete-all-galleries="1">${escapeHtml(config.strings.deleteAllGalleriesAction || "Excluir todas as galerias")}</button>
-					<button type="button" class="mlgp-button mlgp-button--danger" data-mlgp-factory-reset="1">${escapeHtml(config.strings.factoryResetAction || "Resetar plugin para o estado de fabrica")}</button>
+					<button type="button" class="mlgp-button mlgp-button--danger" data-mlgp-factory-reset="1">${escapeHtml(config.strings.factoryResetAction || "Resetar plugin para o estado de fábrica")}</button>
 				</div>
 			`
 		);
@@ -2287,8 +2288,8 @@ if (root || config.isPostEditor) {
 		const normalized = ["ok", "warning", "error"].includes(String(status || "")) ? String(status) : "warning";
 		const labels = {
 			ok: "OK",
-			warning: "Atencao",
-			error: "Critico",
+			warning: "Atenção",
+			error: "Crítico",
 		};
 		const classes = {
 			ok: "mlgp-status-pill is-clean",
@@ -2321,8 +2322,8 @@ if (root || config.isPostEditor) {
 		const source = summary && typeof summary === "object" ? summary : {};
 		const items = [
 			{ label: "OK", value: Number(source.ok || 0), detail: "checks consistentes" },
-			{ label: "Atencao", value: Number(source.warning || 0), detail: "pontos para revisar" },
-			{ label: "Critico", value: Number(source.error || 0), detail: "itens que podem travar fluxo" },
+			{ label: "Atenção", value: Number(source.warning || 0), detail: "pontos para revisar" },
+			{ label: "Crítico", value: Number(source.error || 0), detail: "itens que podem travar fluxo" },
 		];
 
 		return `
@@ -2436,22 +2437,22 @@ if (root || config.isPostEditor) {
 
 		if (!sections.length) {
 			return renderSettingsSection(
-				"Validacao do produto",
-				"Confere storage, banco, versao e ambiente para nao avancarmos no escuro.",
+				"Validação do produto",
+				"Confere armazenamento, banco, versão e ambiente para não avançarmos no escuro.",
 				`
 					<div class="mlgp-settings-callout">
-						Nao foi possivel gerar o diagnostico agora. Tente atualizar esta aba novamente.
+						Não foi possível gerar o diagnóstico agora. Tente atualizar esta aba novamente.
 					</div>
 					<div class="mlgp-actions">
-						<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-refresh-validation="1">Atualizar diagnostico</button>
+						<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-refresh-validation="1">Atualizar diagnóstico</button>
 					</div>
 				`
 			);
 		}
 
 		return renderSettingsSection(
-			"Validacao do produto",
-			"Resumo confiavel da instalacao atual para storage, banco, ambiente e linha de update.",
+			"Validação do produto",
+			"Resumo confiável da instalação atual para armazenamento, banco, ambiente e linha de atualização.",
 			`
 				${renderLicensePanel(state.license)}
 				${renderValidationSummary(source.summary || {})}
@@ -2460,7 +2461,7 @@ if (root || config.isPostEditor) {
 						<div class="mlgp-validation-section">
 							<header class="mlgp-validation-section__header">
 								<div>
-									<strong>${escapeHtml(section.title || "Diagnostico")}</strong>
+									<strong>${escapeHtml(section.title || "Diagnóstico")}</strong>
 									${section.intro ? `<p>${escapeHtml(section.intro)}</p>` : ""}
 								</div>
 								${renderValidationStatus((section.summary || {}).status || "warning")}
@@ -2472,7 +2473,7 @@ if (root || config.isPostEditor) {
 					`).join("")}
 				</div>
 				<div class="mlgp-actions">
-					<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-refresh-validation="1">Atualizar diagnostico</button>
+					<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-refresh-validation="1">Atualizar diagnóstico</button>
 				</div>
 			`
 		);
@@ -2483,7 +2484,7 @@ if (root || config.isPostEditor) {
 			<section class="mlgp-panel mlgp-license-page">
 				<div class="mlgp-panel-header-inline">
 					<div>
-						<h2>${escapeHtml(config.strings.licenseTitle || "Licenca / Serial")}</h2>
+						<h2>${escapeHtml(config.strings.licenseTitle || "Licença / Serial")}</h2>
 						<p class="mlgp-panel__intro">A licença do ML Gallery Pro vale para 1 site. Sem licença, as galerias publicadas continuam no ar; só a criação e a edição ficam travadas.</p>
 					</div>
 				</div>
@@ -2508,7 +2509,7 @@ if (root || config.isPostEditor) {
 			{ key: "labels", label: "Rótulos" },
 			{ key: "tools", label: "Ferramentas" },
 			{ key: "license", label: "Licença" },
-			{ key: "validation", label: "Validacao" },
+			{ key: "validation", label: "Validação" },
 		];
 		const activeTab = tabs.some((tab) => tab.key === state.settingsUi.tab) ? state.settingsUi.tab : "general";
 		const storageLabel = config.storageLabel || "wp-content/ml-gallery";
@@ -2523,7 +2524,7 @@ if (root || config.isPostEditor) {
 			labels: () => renderSettingsLabelsTab(settings),
 			tools: () => renderSettingsToolsTab(settings, isRegenerating, storageLabel),
 			license: () => renderSettingsSection(
-				config.strings.licenseTitle || "Licenca / Serial",
+				config.strings.licenseTitle || "Licença / Serial",
 				"A licença vale para 1 site. Teste grátis de 30 dias.",
 				renderLicensePanel(state.license)
 			),
@@ -2563,10 +2564,10 @@ if (root || config.isPostEditor) {
 
 		root.innerHTML = `
 			<section class="mlgp-panel">
-				<h2>Configuracoes globais</h2>
-				<p class="mlgp-panel__intro">Esses padroes agora controlam o grid, os perfis de imagem, o watermark e a regeneracao operacional de toda a biblioteca local do plugin.</p>
+				<h2>Configurações globais</h2>
+				<p class="mlgp-panel__intro">Esses padrões agora controlam o grid, os perfis de imagem, a marca d’água e a regeneração operacional de toda a biblioteca local do plugin.</p>
 				<form id="mlgp-settings-form" class="mlgp-form">
-					<h3>Display base</h3>
+					<h3>Exibição base</h3>
 					<div class="mlgp-settings-grid">
 						<div class="mlgp-field">
 							<label for="mlgp-columns-desktop">Colunas desktop</label>
@@ -2581,7 +2582,7 @@ if (root || config.isPostEditor) {
 							<input id="mlgp-columns-mobile" type="number" min="1" max="4" name="columns_mobile" value="${Number(settings.columns_mobile || 2)}">
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-items-per-page">Itens por pagina</label>
+							<label for="mlgp-items-per-page">Itens por página</label>
 							<input id="mlgp-items-per-page" type="number" min="500" max="5000" name="items_per_page" value="${perPageValue(settings.items_per_page)}">
 						</div>
 						<div class="mlgp-field">
@@ -2589,7 +2590,7 @@ if (root || config.isPostEditor) {
 							<input id="mlgp-image-quality" type="number" min="30" max="100" name="image_quality" value="${Number(settings.image_quality || 82)}">
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-default-gallery-preset">Preset padrao para novas galerias</label>
+							<label for="mlgp-default-gallery-preset">Modelo padrão para novas galerias</label>
 							<select id="mlgp-default-gallery-preset" name="default_gallery_preset">
 								<option value="masonry-default" ${String(settings.default_gallery_preset || "masonry-default") === "masonry-default" ? "selected" : ""}>Masonry sem margem</option>
 							<option value="clean-grid" ${String(settings.default_gallery_preset || "masonry-default") === "clean-grid" ? "selected" : ""}>Clean Grid</option>
@@ -2608,76 +2609,76 @@ if (root || config.isPostEditor) {
 
 					<div class="mlgp-check">
 						<input id="mlgp-enable-lazy-load" type="checkbox" name="enable_lazy_load" ${Number(settings.enable_lazy_load || 0) ? "checked" : ""}>
-						<label for="mlgp-enable-lazy-load">Ativar lazy load como padrao</label>
+						<label for="mlgp-enable-lazy-load">Ativar carregamento sob demanda como padrão</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-rounded-corners" type="checkbox" name="rounded_corners" ${Number(settings.rounded_corners ?? 0) ? "checked" : ""}>
-						<label for="mlgp-rounded-corners">Arredondar cantos das galerias e thumbs no frontend</label>
+						<label for="mlgp-rounded-corners">Arredondar cantos das galerias e miniaturas no site</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-pagination-enabled" type="checkbox" name="pagination_enabled" ${Number(settings.pagination_enabled ?? 1) ? "checked" : ""}>
-						<label for="mlgp-pagination-enabled">Paginar galerias por padrao no frontend</label>
+						<label for="mlgp-pagination-enabled">Paginar galerias por padrão no site</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-enable-frontend-filters" type="checkbox" name="enable_frontend_filters" ${Number(settings.enable_frontend_filters ?? 0) ? "checked" : ""}>
-						<label for="mlgp-enable-frontend-filters">Ativar filtros de busca e tag por padrao nas novas galerias</label>
+						<label for="mlgp-enable-frontend-filters">Ativar filtros de busca e tag por padrão nas novas galerias</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-show-titles" type="checkbox" name="show_titles" ${Number(settings.show_titles ?? 0) ? "checked" : ""}>
-						<label for="mlgp-show-titles">Exibir titulos das imagens por padrao nas novas galerias</label>
+						<label for="mlgp-show-titles">Exibir títulos das imagens por padrão nas novas galerias</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-show-captions" type="checkbox" name="show_captions" ${Number(settings.show_captions ?? 0) ? "checked" : ""}>
-						<label for="mlgp-show-captions">Exibir legendas das imagens por padrao nas novas galerias</label>
+						<label for="mlgp-show-captions">Exibir legendas das imagens por padrão nas novas galerias</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-show-item-tags" type="checkbox" name="show_item_tags" ${Number(settings.show_item_tags ?? 0) ? "checked" : ""}>
-						<label for="mlgp-show-item-tags">Exibir tags das imagens por padrao no frontend</label>
+						<label for="mlgp-show-item-tags">Exibir tags das imagens por padrão no site</label>
 					</div>
 
 					<h3>Slideshow</h3>
-					<p class="mlgp-panel__intro">Defina o comportamento padrao dos controles visuais do slideshow para novas galerias.</p>
+					<p class="mlgp-panel__intro">Defina o comportamento padrão dos controles visuais do slideshow para novas galerias.</p>
 					<div class="mlgp-check">
 						<input id="mlgp-slideshow-show-arrows" type="checkbox" name="slideshow_show_arrows" ${Number(settings.slideshow_show_arrows ?? 1) ? "checked" : ""}>
-						<label for="mlgp-slideshow-show-arrows">Exibir setas por padrao no slideshow</label>
+						<label for="mlgp-slideshow-show-arrows">Exibir setas por padrão no slideshow</label>
 					</div>
 
 					<div class="mlgp-check">
 						<input id="mlgp-slideshow-show-thumbs" type="checkbox" name="slideshow_show_thumbs" ${Number(settings.slideshow_show_thumbs ?? 1) ? "checked" : ""}>
-						<label for="mlgp-slideshow-show-thumbs">Exibir miniaturas por padrao no slideshow</label>
+						<label for="mlgp-slideshow-show-thumbs">Exibir miniaturas por padrão no slideshow</label>
 					</div>
 
 					<h3>Setas personalizadas</h3>
-					<p class="mlgp-panel__intro">O plugin usa a seta padrao nativa por default, mas voce pode enviar um PNG proprio para os controles anterior e proximo do slideshow.</p>
+					<p class="mlgp-panel__intro">O plugin usa a seta padrão nativa por padrão, mas você pode enviar um PNG próprio para os controles anterior e próximo do slideshow.</p>
 					<div class="mlgp-settings-grid">
-						${renderMediaPicker("nav_arrow_prev_url", "Seta anterior (PNG)", settings.nav_arrow_prev_url || "", "Se vazio, o plugin usa o icone padrao para voltar.")}
-						${renderMediaPicker("nav_arrow_next_url", "Seta proxima (PNG)", settings.nav_arrow_next_url || "", "Se vazio, o plugin usa o icone padrao para avancar.")}
+						${renderMediaPicker("nav_arrow_prev_url", "Seta anterior (PNG)", settings.nav_arrow_prev_url || "", "Se vazio, o plugin usa o ícone padrão para voltar.")}
+						${renderMediaPicker("nav_arrow_next_url", "Seta próxima (PNG)", settings.nav_arrow_next_url || "", "Se vazio, o plugin usa o ícone padrão para avançar.")}
 					</div>
 
-					<h3>Tipografia dos titulos</h3>
-					<p class="mlgp-panel__intro">Controle o titulo principal da galeria e os titulos das imagens sem depender de CSS manual.</p>
+					<h3>Tipografia dos títulos</h3>
+					<p class="mlgp-panel__intro">Controle o título principal da galeria e os títulos das imagens sem depender de CSS manual.</p>
 					<div class="mlgp-settings-grid">
 						<div class="mlgp-field">
-							<label for="mlgp-heading-font-size">Tamanho do titulo principal (px)</label>
+							<label for="mlgp-heading-font-size">Tamanho do título principal (px)</label>
 						<input id="mlgp-heading-font-size" type="number" min="20" max="96" name="heading_font_size" value="${Number(settings.heading_font_size || DEFAULT_HEADING_FONT_SIZE)}">
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-heading-color">Cor do titulo principal</label>
-							<input id="mlgp-heading-color" type="color" name="heading_color" value="${escapeHtml(settings.heading_color || "#172033")}">
+							<label for="mlgp-heading-color">Cor do título principal</label>
+							<input id="mlgp-heading-color" type="color" name="heading_color" value="${escapeHtml(settings.heading_color || PAL.ink)}">
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-item-title-font-size">Tamanho do titulo das imagens (px)</label>
+							<label for="mlgp-item-title-font-size">Tamanho do título das imagens (px)</label>
 							<input id="mlgp-item-title-font-size" type="number" min="10" max="48" name="item_title_font_size" value="${Number(settings.item_title_font_size || 18)}">
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-item-title-color">Cor do titulo das imagens</label>
-							<input id="mlgp-item-title-color" type="color" name="item_title_color" value="${escapeHtml(settings.item_title_color || "#172033")}">
+							<label for="mlgp-item-title-color">Cor do título das imagens</label>
+							<input id="mlgp-item-title-color" type="color" name="item_title_color" value="${escapeHtml(settings.item_title_color || PAL.ink)}">
 						</div>
 					</div>
 				</form>
@@ -2738,7 +2739,7 @@ if (root || config.isPostEditor) {
 				<article class="mlgp-stat">
 					<span class="mlgp-stat__label">Tags</span>
 					<div class="mlgp-stat__value">${Number(stats.tags || 0)}</div>
-					<p class="mlgp-stat__detail">Termos ativos no catalogo</p>
+					<p class="mlgp-stat__detail">Termos ativos no catálogo</p>
 				</article>
 				<article class="mlgp-stat">
 					<span class="mlgp-stat__label">Imagens marcadas</span>
@@ -2760,8 +2761,8 @@ if (root || config.isPostEditor) {
 			<section class="mlgp-panel mlgp-panel--wide mlgp-panel--album-index">
 				<div class="mlgp-panel-header-inline">
 					<div>
-						<h2>Catalogo de tags</h2>
-						<p class="mlgp-panel__intro">Cada tag nasce das imagens do manager e pode ser reutilizada em shortcode global para montar galerias tematicas sem duplicar arquivos.</p>
+						<h2>Catálogo de tags</h2>
+						<p class="mlgp-panel__intro">Cada tag nasce das imagens do gerenciador e pode ser reutilizada em shortcode global para montar galerias temáticas sem duplicar arquivos.</p>
 					</div>
 					<div class="mlgp-gallery-search">
 						<input type="search" value="${escapeHtml(tagState.query || "")}" placeholder="Buscar tags..." data-mlgp-tag-search="1">
@@ -2802,6 +2803,58 @@ if (root || config.isPostEditor) {
 		form.elements.slug.value = item.slug || "";
 		form.elements.status.value = item.status || "draft";
 		form.elements.description.value = item.description || "";
+	}
+
+	// Apagar tudo: a pessoa digita a palavra e o plugin salva e confere uma copia das tabelas antes.
+	function confirmWipe(message) {
+		return new Promise((resolve) => {
+			const box = document.createElement("div");
+			box.className = "mlgp-wipe";
+			box.innerHTML = `
+				<div class="mlgp-wipe__box" role="dialog" aria-modal="true" aria-labelledby="mlgp-wipe-t">
+					<h2 id="mlgp-wipe-t">Apagar tudo</h2>
+					<p>${escapeHtml(message)}</p>
+					<p>Antes de apagar, o plugin salva uma cópia das tabelas em Auditoria. As fotos apagadas do servidor não voltam por essa cópia.</p>
+					<label class="mlgp-field"><span>Digite APAGAR para confirmar</span><input type="text" autocomplete="off" spellcheck="false"></label>
+					<p class="mlgp-wipe__msg" role="status"></p>
+					<div class="mlgp-actions">
+						<button type="button" class="mlgp-button mlgp-button--ghost" data-no>Cancelar</button>
+						<button type="button" class="mlgp-button mlgp-button--danger" data-yes disabled>Salvar cópia e apagar</button>
+					</div>
+				</div>`;
+			document.body.appendChild(box);
+			const last = document.activeElement;
+			const input = box.querySelector("input");
+			const yes = box.querySelector("[data-yes]");
+			const msg = box.querySelector(".mlgp-wipe__msg");
+			let busy = false;
+			const close = (ok) => { box.remove(); if (last && last.focus) { last.focus(); } resolve(ok); };
+			input.addEventListener("input", () => { yes.disabled = input.value.trim().toUpperCase() !== "APAGAR"; });
+			box.querySelector("[data-no]").addEventListener("click", () => { if (!busy) { close(false); } });
+			box.addEventListener("keydown", (event) => { if (event.key === "Escape" && !busy) { close(false); } });
+			yes.addEventListener("click", async () => {
+				busy = true;
+				yes.disabled = true;
+				input.disabled = true;
+				msg.textContent = "Salvando cópia das tabelas...";
+				try {
+					let state = await request("mlgp_audit", { op: "start", job: "backup" });
+					while (state.job && state.job.job === "backup" && !state.job.finished) {
+						state = await request("mlgp_audit", { op: "step" });
+					}
+					if (!state.backup || !state.backup.verified) {
+						throw new Error("A cópia não pôde ser conferida. Nada foi apagado.");
+					}
+					close(true);
+				} catch (error) {
+					busy = false;
+					input.disabled = false;
+					yes.disabled = false;
+					msg.textContent = error.message || config.strings.genericError;
+				}
+			});
+			input.focus();
+		});
 	}
 
 	function resetForm(formId) {
@@ -2876,7 +2929,7 @@ if (root || config.isPostEditor) {
 		textarea.remove();
 
 		if (!copied) {
-			throw new Error("Nao foi possivel copiar o shortcode.");
+			throw new Error("Não foi possível copiar o shortcode.");
 		}
 	}
 
@@ -3133,14 +3186,14 @@ if (root || config.isPostEditor) {
 			}
 
 			state.settingsOps.progressPercent = 100;
-			state.settingsOps.progressText = `Concluido: ${processed} imagens regeneradas em ${total || processed} analisadas. Falhas: ${failed}.`;
+			state.settingsOps.progressText = `Concluído: ${processed} imagens regeneradas em ${total || processed} analisadas. Falhas: ${failed}.`;
 			renderSettings();
 
 			return {
 				...(lastResponse || {}),
 				message: failed > 0
-					? `Reconstrucao em lotes concluida com ressalvas: ${processed} imagens regeneradas e ${failed} falhas.`
-					: `Reconstrucao em lotes concluida: ${processed} imagens regeneradas com sucesso.`,
+					? `Reconstrução em lotes concluída com ressalvas: ${processed} imagens regeneradas e ${failed} falhas.`
+					: `Reconstrução em lotes concluída: ${processed} imagens regeneradas com sucesso.`,
 			};
 		} finally {
 			state.settingsOps.regenerating = false;
@@ -3170,7 +3223,7 @@ if (root || config.isPostEditor) {
 		renderAlbums();
 
 		if (showNoticeAfterSave) {
-			showNotice(response.message || "Album salvo com sucesso.");
+			showNotice(response.message || "Álbum salvo com sucesso.");
 		}
 	}
 
@@ -3194,7 +3247,7 @@ if (root || config.isPostEditor) {
 		renderAlbums();
 
 		if (showNoticeAfterSave) {
-			showNotice(response.message || "Estrutura do album salva com sucesso.");
+			showNotice(response.message || "Estrutura do álbum salva com sucesso.");
 		}
 	}
 
@@ -3418,7 +3471,7 @@ if (root || config.isPostEditor) {
 
 		if (target.dataset.mlgpMoveGallery) {
 			if ((state.sorting && state.sorting.galleries) !== "manual") {
-				showNotice("Mude o modo de ordenacao para Manual (arrastar) para usar as setas.", "error");
+				showNotice("Mude o modo de ordenação para Manual (arrastar) para usar as setas.", "error");
 				return;
 			}
 
@@ -3464,7 +3517,7 @@ if (root || config.isPostEditor) {
 			await copyToClipboard(target.dataset.mlgpCopyShortcode);
 			showNotice("Shortcode copiado com sucesso.");
 		} catch (error) {
-			showNotice(error.message || "Nao foi possivel copiar o shortcode.", "error");
+			showNotice(error.message || "Não foi possível copiar o shortcode.", "error");
 		}
 	});
 
@@ -3541,7 +3594,7 @@ if (root || config.isPostEditor) {
 					target.disabled = true;
 					await Promise.all([loadGalleries(false), loadAlbums(false)]);
 				} catch (e) {
-					console.error("Failed to load picker data", e);
+					console.error("Não foi possível carregar a lista.", e);
 				} finally {
 					target.disabled = false;
 				}
@@ -3677,7 +3730,7 @@ if (root || config.isPostEditor) {
 			try {
 				await request("mlgp_delete_gallery", { id: target.dataset.deleteGallery });
 				clearGallerySelection();
-				showNotice("Galeria excluida com sucesso.");
+				showNotice("Galeria excluída com sucesso.");
 				await loadGalleries();
 			} catch (error) {
 				showNotice(error.message || config.strings.genericError, "error");
@@ -3701,7 +3754,7 @@ if (root || config.isPostEditor) {
 			try {
 				await request("mlgp_delete_galleries_bulk", { ids: JSON.stringify(ids) });
 				clearGallerySelection();
-				showNotice("Galerias selecionadas excluidas com sucesso.");
+				showNotice("Galerias selecionadas excluídas com sucesso.");
 				await loadGalleries();
 			} catch (error) {
 				showNotice(error.message || config.strings.genericError, "error");
@@ -3711,18 +3764,18 @@ if (root || config.isPostEditor) {
 		}
 
 		if (target.dataset.mlgpDeleteAllGalleries) {
-			if (!window.confirm(config.strings.confirmDeleteAllGalleries || "Deseja excluir todas as galerias?")) {
+			if (!(await confirmWipe(config.strings.confirmDeleteAllGalleries || "Deseja excluir todas as galerias?"))) {
 				return;
 			}
 
 			const originalLabel = target.textContent;
 			try {
 				target.disabled = true;
-				const response = await request("mlgp_delete_all_galleries", {});
+				const response = await request("mlgp_delete_all_galleries", { confirm_word: "APAGAR" });
 				clearGallerySelection();
 				resetAlbumEditor();
 				await Promise.all([loadGalleries(), loadAlbums(), loadTags()]);
-				showNotice(response.message || "Todas as galerias foram excluidas com sucesso.");
+				showNotice(response.message || "Todas as galerias foram excluídas com sucesso.");
 			} catch (error) {
 				showNotice(error.message || config.strings.genericError, "error");
 			} finally {
@@ -3734,17 +3787,17 @@ if (root || config.isPostEditor) {
 		}
 
 		if (target.dataset.mlgpDeleteAllImages) {
-			if (!window.confirm(config.strings.confirmDeleteAllImages || "Deseja excluir todas as imagens?")) {
+			if (!(await confirmWipe(config.strings.confirmDeleteAllImages || "Deseja excluir todas as imagens?"))) {
 				return;
 			}
 
 			const originalLabel = target.textContent;
 			try {
 				target.disabled = true;
-				const response = await request("mlgp_delete_all_gallery_images", {});
+				const response = await request("mlgp_delete_all_gallery_images", { confirm_word: "APAGAR" });
 				clearGallerySelection();
 				await Promise.all([loadGalleries(), loadTags()]);
-				showNotice(response.message || "Todas as imagens foram excluidas com sucesso.");
+				showNotice(response.message || "Todas as imagens foram excluídas com sucesso.");
 				if (state.page === "settings") {
 					renderSettings();
 				}
@@ -3764,7 +3817,7 @@ if (root || config.isPostEditor) {
 			if (
 				hasAlbumPendingChanges() &&
 				albumId !== Number(state.albumEditor.activeId || 0) &&
-				!window.confirm("Existem alteracoes pendentes no album atual. Deseja abrir outro album mesmo assim?")
+				!window.confirm("Existem alterações pendentes no álbum atual. Deseja abrir outro álbum mesmo assim?")
 			) {
 				return;
 			}
@@ -3781,7 +3834,7 @@ if (root || config.isPostEditor) {
 		if (target.dataset.resetAlbum) {
 			if (
 				hasAlbumPendingChanges() &&
-				!window.confirm("Existem alteracoes pendentes no album atual. Deseja descartar e criar um novo album?")
+				!window.confirm("Existem alterações pendentes no álbum atual. Deseja descartar e criar um novo álbum?")
 			) {
 				return;
 			}
@@ -3860,7 +3913,7 @@ if (root || config.isPostEditor) {
 				await copyToClipboard(target.dataset.mlgpCopyShortcode);
 				showNotice("Shortcode copiado com sucesso.");
 			} catch (error) {
-				showNotice(error.message || "Nao foi possivel copiar o shortcode.", "error");
+				showNotice(error.message || "Não foi possível copiar o shortcode.", "error");
 			}
 
 			return;
@@ -3870,7 +3923,7 @@ if (root || config.isPostEditor) {
 			try {
 				openMediaPicker(target.dataset.mlgpMediaPick);
 			} catch (error) {
-				showNotice(error.message || "Nao foi possivel abrir a biblioteca de midia.", "error");
+				showNotice(error.message || "Não foi possível abrir a biblioteca de mídia.", "error");
 			}
 
 			return;
@@ -3882,13 +3935,13 @@ if (root || config.isPostEditor) {
 		}
 
 		if (target.dataset.mlgpRegenerateAll) {
-			if (!window.confirm(config.strings.confirmGlobalRegenerate || "Deseja regenerar todas as previews locais com os perfis e watermark atuais?")) {
+			if (!window.confirm(config.strings.confirmGlobalRegenerate || "Deseja regenerar todas as prévias locais com os perfis e marca d’água atuais?")) {
 				return;
 			}
 
 			try {
 				const response = await regenerateAllLocalItems();
-				showNotice(response.message || "Regeneracao global concluida com sucesso.");
+				showNotice(response.message || "Regeneração global concluída com sucesso.");
 			} catch (error) {
 				showNotice(error.message || config.strings.genericError, "error");
 			}
@@ -3897,14 +3950,14 @@ if (root || config.isPostEditor) {
 		}
 
 		if (target.dataset.mlgpFactoryReset) {
-			if (!window.confirm(config.strings.confirmFactoryReset || "Deseja resetar o plugin para o estado de fabrica?")) {
+			if (!(await confirmWipe(config.strings.confirmFactoryReset || "Deseja resetar o plugin para o estado de fábrica?"))) {
 				return;
 			}
 
 			const originalLabel = target.textContent;
 			try {
 				target.disabled = true;
-				const response = await request("mlgp_factory_reset", {});
+				const response = await request("mlgp_factory_reset", { confirm_word: "APAGAR" });
 				state.settings = response.settings || {};
 				state.settingsDraft = { ...(response.settings || {}) };
 				state.validation = response.validation || state.validation;
@@ -3939,7 +3992,7 @@ if (root || config.isPostEditor) {
 					resetAlbumEditor();
 				}
 
-				showNotice("Album excluido com sucesso.");
+				showNotice("Álbum excluído com sucesso.");
 				await loadAlbums();
 				renderAlbums();
 			} catch (error) {
@@ -3953,11 +4006,11 @@ if (root || config.isPostEditor) {
 			const ids = getSelectedAlbumIds();
 
 			if (!ids.length) {
-				showNotice("Selecione pelo menos um album para excluir.", "error");
+				showNotice("Selecione pelo menos um álbum para excluir.", "error");
 				return;
 			}
 
-			if (!window.confirm(config.strings.confirmDeleteSelectedAlbums || "Deseja realmente excluir os albuns selecionados?")) {
+			if (!window.confirm(config.strings.confirmDeleteSelectedAlbums || "Deseja realmente excluir os álbuns selecionados?")) {
 				return;
 			}
 
@@ -3969,7 +4022,7 @@ if (root || config.isPostEditor) {
 				}
 
 				clearAlbumSelection();
-				showNotice("Albuns selecionados excluidos com sucesso.");
+				showNotice("Álbuns selecionados excluídos com sucesso.");
 				await loadAlbums();
 				renderAlbums();
 			} catch (error) {

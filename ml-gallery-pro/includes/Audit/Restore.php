@@ -239,11 +239,11 @@ final class Restore {
 		}
 		$body = $request->get_body();
 		if ( strlen( $body ) !== (int) $map[ $sha ]['b'] || ! hash_equals( $sha, hash( 'sha256', $body ) ) ) {
-			return new \WP_Error( 'mlgp_restore_bad', 'conteudo diferente da lista', [ 'status' => 400 ] );
+			return new \WP_Error( 'mlgp_restore_bad', 'conteúdo diferente da lista', [ 'status' => 400 ] );
 		}
 		$info = @getimagesizefromstring( $body ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( ! $info || empty( $info[0] ) || 'image/webp' !== (string) $info['mime'] ) {
-			return new \WP_Error( 'mlgp_restore_img', 'nao e uma imagem WebP', [ 'status' => 400 ] );
+			return new \WP_Error( 'mlgp_restore_img', 'não é uma imagem WebP', [ 'status' => 400 ] );
 		}
 		if ( function_exists( 'wp_raise_memory_limit' ) ) {
 			wp_raise_memory_limit( 'image' );
@@ -254,7 +254,7 @@ final class Restore {
 			list( $id, $old, $dest ) = $t;
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$tables['gallery_items']} WHERE id = %d", (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
 			if ( ! $row ) {
-				$items[] = [ 'id' => (int) $id, 'ok' => false, 'why' => 'cadastro nao existe mais' ];
+				$items[] = [ 'id' => (int) $id, 'ok' => false, 'why' => 'cadastro não existe mais' ];
 				continue;
 			}
 			$abs = Audit::abs_path( (string) $row['file_path'], (string) $row['file_url'], dirname( (string) $dest ) );
@@ -286,17 +286,17 @@ final class Restore {
 		global $wpdb;
 		$dir = dirname( $dest );
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return 'pasta do album nao pode ser criada';
+			return 'pasta do álbum não pode ser criada';
 		}
 		if ( is_file( $dest ) ) {
 			if ( ! hash_equals( $sha, (string) hash_file( 'sha256', $dest ) ) ) {
-				return 'ja existe outro arquivo com esse nome';
+				return 'já existe outro arquivo com esse nome';
 			}
 		} else {
 			$tmp = $dir . '/.mlgp-' . wp_generate_password( 12, false ) . '.tmp';
 			if ( strlen( $body ) !== (int) @file_put_contents( $tmp, $body ) ) { // phpcs:ignore
 				@unlink( $tmp ); // phpcs:ignore
-				return 'sem espaco ou sem permissao para gravar';
+				return 'sem espaço ou sem permissão para gravar';
 			}
 			@chmod( $tmp, 0644 ); // phpcs:ignore
 			// link() falha se o destino ja existe: nunca grava por cima. Sem link(), confere e renomeia.
@@ -308,7 +308,7 @@ final class Restore {
 				@unlink( $tmp ); // phpcs:ignore
 			}
 			if ( ! $put ) {
-				return 'nao foi possivel gravar o arquivo';
+				return 'não foi possível gravar o arquivo';
 			}
 		}
 		$id     = (int) $row['id'];
@@ -326,12 +326,12 @@ final class Restore {
 				'updated_at' => current_time( 'mysql' ),
 			];
 			if ( ! $this->audit->log_undo( $run, $row ) || false === $wpdb->update( $tables['gallery_items'], $data, [ 'id' => $id ] ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				return 'cadastro nao gravado';
+				return 'cadastro não gravado';
 			}
 		}
 		$cfg = (array) get_option( 'mlgp_settings', [] );
 		if ( ! $this->audit->make_thumb( $run, $id, max( 80, min( 2400, absint( $cfg['thumb_width'] ?? 360 ) ) ), max( 80, min( 2400, absint( $cfg['thumb_height'] ?? 360 ) ) ), ! empty( $cfg['thumb_crop'] ) ) ) {
-			return 'miniatura nao criada';
+			return 'miniatura não criada';
 		}
 		$this->variants( $id, $dest, $cfg );
 		if ( $first ) {

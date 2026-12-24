@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package build (Linux/CI). Produces dist/ML-Gallery-Pro-vX_Y_Z.zip
+# Package build (Linux/CI). Produces dist/ml-gallery-pro-vX.Y.Z.zip
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,8 +22,7 @@ fi
 # Sync check
 bash "$SCRIPT_DIR/sync-version.sh"
 
-underscored=$(echo "$VERSION" | tr '.' '_')
-zip_name="ML-Gallery-Pro-v${underscored}.zip"
+zip_name="ml-gallery-pro-v${VERSION}.zip"
 zip_path="$DIST_DIR/$zip_name"
 
 mkdir -p "$DIST_DIR"
@@ -33,7 +32,7 @@ rm -f "$zip_path"
 (cd "$ROOT" && zip -r "$zip_path" ml-gallery-pro \
   -x "*.git/*" "*.DS_Store" "*Thumbs.db" "*Desktop.ini" \
      "*.log" "*.swp" "*.swo" "*/node_modules/*" "*/vendor/*" \
-     "*.zip")
+     "*.zip" "*/.omc/*" "*/AGENT_RULES.md")
 
 sha=$(sha256sum "$zip_path" | cut -d' ' -f1)
 size=$(stat -c%s "$zip_path")

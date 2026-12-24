@@ -326,7 +326,7 @@ final class Ajax {
 		if ( empty( $editor ) ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Galeria nao encontrada.', 'ml-gallery-pro' ),
+					'message' => __( 'Galeria não encontrada.', 'ml-gallery-pro' ),
 				],
 				404
 			);
@@ -676,34 +676,34 @@ final class Ajax {
 			);
 		}
 
-		$message = __( 'Acoes em massa aplicadas com sucesso.', 'ml-gallery-pro' );
+		$message = __( 'Ações em massa aplicadas com sucesso.', 'ml-gallery-pro' );
 
 		if ( 'delete' === $action ) {
-			$message = __( 'Imagens excluidas com sucesso.', 'ml-gallery-pro' );
+			$message = __( 'Imagens excluídas com sucesso.', 'ml-gallery-pro' );
 		} elseif ( 'hide' === $action ) {
 			$message = __( 'Imagens ocultadas com sucesso.', 'ml-gallery-pro' );
 		} elseif ( 'show' === $action ) {
 			$message = __( 'Imagens exibidas com sucesso.', 'ml-gallery-pro' );
 		} elseif ( 'replace_titles' === $action ) {
-			$message = __( 'Titulos substituidos com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
+			$message = __( 'Títulos substituídos com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'clear_titles' === $action ) {
-			$message = __( 'Titulos removidos com sucesso das imagens selecionadas.', 'ml-gallery-pro' );
+			$message = __( 'Títulos removidos com sucesso das imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'replace_alts' === $action ) {
-			$message = __( 'ALT substituido com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
+			$message = __( 'ALT substituído com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'clear_alts' === $action ) {
 			$message = __( 'ALT removido com sucesso das imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'replace_captions' === $action ) {
-			$message = __( 'Legendas substituidas com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
+			$message = __( 'Legendas substituídas com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'clear_captions' === $action ) {
 			$message = __( 'Legendas removidas com sucesso das imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'append_tags' === $action ) {
 			$message = __( 'Tags adicionadas com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'replace_tags' === $action ) {
-			$message = __( 'Tags substituidas com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
+			$message = __( 'Tags substituídas com sucesso nas imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'clear_tags' === $action ) {
 			$message = __( 'Tags removidas com sucesso das imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'regenerate' === $action ) {
-			$message = __( 'Previews regeneradas com sucesso para as imagens selecionadas.', 'ml-gallery-pro' );
+			$message = __( 'Prévias regeneradas com sucesso para as imagens selecionadas.', 'ml-gallery-pro' );
 		} elseif ( 'rotate_left' === $action ) {
 			$message = __( 'Imagens rotacionadas com sucesso 90 graus para a esquerda.', 'ml-gallery-pro' );
 		} elseif ( 'rotate_right' === $action ) {
@@ -731,7 +731,7 @@ final class Ajax {
 		if ( ! $deleted ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Nao foi possivel excluir a galeria.', 'ml-gallery-pro' ),
+					'message' => __( 'Não foi possível excluir a galeria.', 'ml-gallery-pro' ),
 				],
 				422
 			);
@@ -739,7 +739,7 @@ final class Ajax {
 
 		wp_send_json_success(
 			[
-				'message' => __( 'Galeria excluida com sucesso.', 'ml-gallery-pro' ),
+				'message' => __( 'Galeria excluída com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -767,7 +767,7 @@ final class Ajax {
 		wp_send_json_success(
 			[
 				'deleted_count' => (int) $deleted,
-				'message'       => __( 'Galerias selecionadas excluidas com sucesso.', 'ml-gallery-pro' ),
+				'message'       => __( 'Galerias selecionadas excluídas com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -779,6 +779,7 @@ final class Ajax {
 	 */
 	public function delete_all_galleries(): void {
 		$this->authorize();
+		$this->guard_wipe();
 
 		$deleted = $this->repository->delete_all_galleries();
 
@@ -794,7 +795,7 @@ final class Ajax {
 		wp_send_json_success(
 			[
 				'deleted_count' => (int) $deleted,
-				'message'       => __( 'Todas as galerias foram excluidas com sucesso.', 'ml-gallery-pro' ),
+				'message'       => __( 'Todas as galerias foram excluídas com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -806,6 +807,7 @@ final class Ajax {
 	 */
 	public function delete_all_gallery_images(): void {
 		$this->authorize();
+		$this->guard_wipe();
 
 		$deleted = $this->repository->delete_all_gallery_images();
 
@@ -821,7 +823,7 @@ final class Ajax {
 		wp_send_json_success(
 			[
 				'deleted_count' => (int) $deleted,
-				'message'       => __( 'Todas as imagens foram excluidas com sucesso.', 'ml-gallery-pro' ),
+				'message'       => __( 'Todas as imagens foram excluídas com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -857,7 +859,7 @@ final class Ajax {
 		if ( empty( $editor ) ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Album nao encontrado.', 'ml-gallery-pro' ),
+					'message' => __( 'Álbum não encontrado.', 'ml-gallery-pro' ),
 				],
 				404
 			);
@@ -904,7 +906,7 @@ final class Ajax {
 			[
 				'item'    => $album,
 				'editor'  => $this->repository->get_album_editor( (int) $album['id'] ),
-				'message' => __( 'Album salvo com sucesso.', 'ml-gallery-pro' ),
+				'message' => __( 'Álbum salvo com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -933,7 +935,7 @@ final class Ajax {
 		wp_send_json_success(
 			[
 				'editor'  => $editor,
-				'message' => __( 'Estrutura do album salva com sucesso.', 'ml-gallery-pro' ),
+				'message' => __( 'Estrutura do álbum salva com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -951,7 +953,7 @@ final class Ajax {
 		if ( ! $deleted ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Nao foi possivel excluir o album.', 'ml-gallery-pro' ),
+					'message' => __( 'Não foi possível excluir o álbum.', 'ml-gallery-pro' ),
 				],
 				422
 			);
@@ -959,7 +961,7 @@ final class Ajax {
 
 		wp_send_json_success(
 			[
-				'message' => __( 'Album excluido com sucesso.', 'ml-gallery-pro' ),
+				'message' => __( 'Álbum excluído com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -987,7 +989,7 @@ final class Ajax {
 		wp_send_json_success(
 			[
 				'deleted_count' => (int) $deleted,
-				'message'       => __( 'Albuns selecionados excluidos com sucesso.', 'ml-gallery-pro' ),
+				'message'       => __( 'Álbuns selecionados excluídos com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -1141,7 +1143,7 @@ final class Ajax {
 			[
 				'settings'   => $settings,
 				'validation' => $this->repository->get_validation_report(),
-				'message'    => __( 'Configuracoes salvas com sucesso.', 'ml-gallery-pro' ),
+				'message'    => __( 'Configurações salvas com sucesso.', 'ml-gallery-pro' ),
 			]
 		);
 	}
@@ -1266,7 +1268,7 @@ final class Ajax {
 				'validation' => $this->repository->get_validation_report(),
 				'message'    => sprintf(
 					/* translators: %d: number of updated albums. */
-					__( 'Configuracao aplicada a %d albuns.', 'ml-gallery-pro' ),
+					__( 'Configuração aplicada a %d álbuns.', 'ml-gallery-pro' ),
 					(int) $updated
 				),
 			]
@@ -1399,6 +1401,7 @@ final class Ajax {
 	 */
 	public function factory_reset(): void {
 		$this->authorize();
+		$this->guard_wipe();
 
 		$result = $this->repository->factory_reset();
 
@@ -1446,7 +1449,7 @@ final class Ajax {
 
 		wp_send_json_success(
 			[
-				'message'     => __( 'Lote de regeneracao processado com sucesso.', 'ml-gallery-pro' ),
+				'message'     => __( 'Lote de regeneração processado com sucesso.', 'ml-gallery-pro' ),
 				'processed'   => (int) ( $result['processed'] ?? 0 ),
 				'failed'      => (int) ( $result['failed'] ?? 0 ),
 				'total'       => (int) ( $result['total'] ?? 0 ),
@@ -1482,7 +1485,7 @@ final class Ajax {
 		$total     = (int) ( $result['total'] ?? 0 );
 		$message   = sprintf(
 			/* translators: 1: processed images, 2: total images. */
-			__( 'Regeneracao global concluida: %1$d de %2$d imagens locais processadas com sucesso.', 'ml-gallery-pro' ),
+			__( 'Regeneração global concluída: %1$d de %2$d imagens locais processadas com sucesso.', 'ml-gallery-pro' ),
 			$processed,
 			$total
 		);
@@ -1490,7 +1493,7 @@ final class Ajax {
 		if ( $failed > 0 ) {
 			$message = sprintf(
 				/* translators: 1: processed images, 2: total images, 3: failed images. */
-				__( 'Regeneracao global concluida com ressalvas: %1$d de %2$d imagens processadas e %3$d falhas.', 'ml-gallery-pro' ),
+				__( 'Regeneração global concluída com ressalvas: %1$d de %2$d imagens processadas e %3$d falhas.', 'ml-gallery-pro' ),
 				$processed,
 				$total,
 				$failed
@@ -1508,6 +1511,25 @@ final class Ajax {
 		);
 	}
 
+	/** Palavra que a pessoa digita antes de apagar tudo. */
+	public const WIPE_WORD = 'APAGAR';
+
+	/**
+	 * Apagar tudo so com a palavra digitada e com uma copia das tabelas feita e conferida agora (ate 10 minutos).
+	 *
+	 * @return void
+	 */
+	private function guard_wipe(): void {
+		$word = strtoupper( trim( sanitize_text_field( (string) $this->post( 'confirm_word' ) ) ) );
+		if ( self::WIPE_WORD !== $word ) {
+			wp_send_json_error( [ 'message' => sprintf( /* translators: %s: word */ __( 'Nada foi apagado. Digite %s para confirmar.', 'ml-gallery-pro' ), self::WIPE_WORD ) ], 422 );
+		}
+		$backup = get_option( \MLGP\Audit\Audit::OPT_BACKUP, [] );
+		if ( ! is_array( $backup ) || empty( $backup['verified'] ) || (int) ( $backup['at'] ?? 0 ) < time() - 10 * MINUTE_IN_SECONDS ) {
+			wp_send_json_error( [ 'message' => __( 'Nada foi apagado: falta a cópia das tabelas feita agora. Tente de novo.', 'ml-gallery-pro' ) ], 422 );
+		}
+	}
+
 	/**
 	 * Basic auth for admin AJAX calls.
 	 *
@@ -1517,7 +1539,7 @@ final class Ajax {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Voce nao tem permissao para esta operacao.', 'ml-gallery-pro' ),
+					'message' => __( 'Você não tem permissão para esta operação.', 'ml-gallery-pro' ),
 				],
 				403
 			);
@@ -1528,7 +1550,7 @@ final class Ajax {
 		if ( empty( $nonce ) || ! wp_verify_nonce( sanitize_text_field( $nonce ), 'mlgp_admin_nonce' ) ) {
 			wp_send_json_error(
 				[
-					'message' => __( 'Falha de seguranca. Recarregue a pagina e tente novamente.', 'ml-gallery-pro' ),
+					'message' => __( 'Falha de segurança. Recarregue a página e tente novamente.', 'ml-gallery-pro' ),
 				],
 				403
 			);
@@ -1591,7 +1613,7 @@ final class Ajax {
 
 			wp_send_json_error(
 				[
-					'message' => __( 'A importacao terminou sem resposta JSON valida.', 'ml-gallery-pro' ),
+					'message' => __( 'A importação terminou sem resposta JSON válida.', 'ml-gallery-pro' ),
 				],
 				500
 			);
@@ -1704,7 +1726,7 @@ final class Ajax {
 		$folder_name = sanitize_text_field( $this->post( 'folder_name' ) );
 
 		if ( $gallery_id <= 0 ) {
-			wp_send_json_error( [ 'message' => __( 'ID da galeria invalido.', 'ml-gallery-pro' ) ], 400 );
+			wp_send_json_error( [ 'message' => __( 'ID da galeria inválido.', 'ml-gallery-pro' ) ], 400 );
 		}
 
 		if ( '' === $folder_name ) {
@@ -1725,7 +1747,7 @@ final class Ajax {
 				'editor'  => $result['editor'] ?? [],
 				'message' => $synced > 0
 					? sprintf(
-						__( 'Escaneamento concluido: %d imagens da pasta "%s" sincronizadas na galeria.', 'ml-gallery-pro' ),
+						__( 'Escaneamento concluído: %d imagens da pasta "%s" sincronizadas na galeria.', 'ml-gallery-pro' ),
 						$synced,
 						$folder_name
 					)

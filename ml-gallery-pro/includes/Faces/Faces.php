@@ -501,7 +501,7 @@ final class Faces {
 			"SELECT g.id AS gid, i.attachment_id, i.large_path, i.large_url, i.file_path, i.file_url
 			 FROM {$tables['galleries']} g
 			 INNER JOIN {$tables['gallery_items']} i ON i.gallery_id = g.id AND i.is_visible = 1
-			 WHERE g.status IN ('publish','published')
+			 WHERE g.status IN " . Installer::published_sql() . "
 			 ORDER BY g.id DESC, i.sort_order, i.id"
 		);
 		$skip = [];
@@ -705,7 +705,7 @@ final class Faces {
 		if ( false === strpos( $hook, 'mlgp-faces' ) ) {
 			return;
 		}
-		wp_enqueue_style( 'mlgp-faces-admin', MLGP_URL . 'assets/css/faces.css', [], MLGP_VERSION );
+		wp_enqueue_style( 'mlgp-faces-admin', MLGP_URL . 'assets/css/faces-admin.css', [], MLGP_VERSION );
 		wp_enqueue_script( 'mlgp-faces-admin', MLGP_URL . 'assets/js/faces-admin.js', [], MLGP_VERSION, true );
 		wp_localize_script(
 			'mlgp-faces-admin',
@@ -724,24 +724,23 @@ final class Faces {
 	 */
 	public function render_admin(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Voce nao tem permissao para acessar esta pagina.', 'ml-gallery-pro' ) );
+			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 		$s = $this->settings();
 		?>
-		<div class="wrap mlgp-faces-admin">
-			<h1><?php esc_html_e( 'ML Gallery Pro - Reconhecimento facial', 'ml-gallery-pro' ); ?> <span class="mlgp-faces-ver"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span></h1>
+		<div class="wrap mlgp-shell mlgp-faces-admin">
+			<?php \MLGP\Admin\Admin::render_brand( __( 'Reconhecimento facial', 'ml-gallery-pro' ), __( 'Permite que o visitante envie uma selfie e encontre suas fotos em todos os álbuns. O processamento é local (sem serviço pago), os vetores ficam em arquivos e não no banco de dados.', 'ml-gallery-pro' ) ); ?>
 			<?php do_action( 'mlgp_faces_admin_top' ); ?>
-			<p class="description"><?php esc_html_e( 'Permite que o visitante envie uma selfie e encontre suas fotos em todos os albuns. O processamento e local (sem servico pago), os vetores ficam em arquivos e nao no banco de dados.', 'ml-gallery-pro' ); ?></p>
 
 			<div class="mlgp-faces-card" id="mlgp-faces-status">
 				<h2><?php esc_html_e( 'Estado', 'ml-gallery-pro' ); ?></h2>
-				<div class="mlgp-faces-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="<?php esc_attr_e( 'Progresso da indexacao', 'ml-gallery-pro' ); ?>"><span id="mlgp-faces-bar-fill"></span></div>
+				<div class="mlgp-faces-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="<?php esc_attr_e( 'Progresso da indexação', 'ml-gallery-pro' ); ?>"><span id="mlgp-faces-bar-fill"></span></div>
 					<p class="mlgp-faces-pct" id="mlgp-faces-pct"></p>
 					<dl class="mlgp-faces-prog" id="mlgp-faces-prog"></dl>
 				<p id="mlgp-faces-line"><?php esc_html_e( 'Carregando...', 'ml-gallery-pro' ); ?></p>
 				<p class="mlgp-faces-actions">
 					<button type="button" class="button" data-faces-act="setup"><?php esc_html_e( 'Preparar motor', 'ml-gallery-pro' ); ?></button>
-					<button type="button" class="button button-primary" data-faces-act="start"><?php esc_html_e( 'Iniciar / retomar indexacao', 'ml-gallery-pro' ); ?></button>
+					<button type="button" class="button button-primary" data-faces-act="start"><?php esc_html_e( 'Iniciar / retomar indexação', 'ml-gallery-pro' ); ?></button>
 					<button type="button" class="button" data-faces-act="pause"><?php esc_html_e( 'Pausar / continuar', 'ml-gallery-pro' ); ?></button>
 					<button type="button" class="button" data-faces-act="stop"><?php esc_html_e( 'Parar', 'ml-gallery-pro' ); ?></button>
 				</p>
@@ -770,16 +769,16 @@ final class Faces {
 			</div>
 
 			<form class="mlgp-faces-card" id="mlgp-faces-form">
-				<h2><?php esc_html_e( 'Configuracoes', 'ml-gallery-pro' ); ?></h2>
+				<h2><?php esc_html_e( 'Configurações', 'ml-gallery-pro' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Busca por selfie no site', 'ml-gallery-pro' ); ?></th>
 						<td><label><input type="checkbox" name="enabled" value="1" <?php checked( ! empty( $s['enabled'] ) ); ?>> <?php esc_html_e( 'Ativar o shortcode [mlgp_face_search]', 'ml-gallery-pro' ); ?></label></td></tr>
 					<tr><th><?php esc_html_e( 'Indexar novas fotos', 'ml-gallery-pro' ); ?></th>
 						<td><label><input type="checkbox" name="auto_index" value="1" <?php checked( ! empty( $s['auto_index'] ) ); ?>> <?php esc_html_e( 'Automaticamente, uma vez por dia (somente o que for novo)', 'ml-gallery-pro' ); ?></label></td></tr>
-					<tr><th><?php esc_html_e( 'Contato para remocao', 'ml-gallery-pro' ); ?></th>
-						<td><input type="text" class="regular-text" name="contact" value="<?php echo esc_attr( (string) $s['contact'] ); ?>" placeholder="https://... ou email@..."><p class="description"><?php esc_html_e( 'Exibido ao visitante: "Nao quero ser encontrado".', 'ml-gallery-pro' ); ?></p></td></tr>
-					<tr><th><?php esc_html_e( 'Exclusoes', 'ml-gallery-pro' ); ?></th>
-						<td><textarea name="exclusions" rows="5" class="large-text code" placeholder="123&#10;456:arquivo-1001-large.webp"><?php echo esc_textarea( (string) $s['exclusions'] ); ?></textarea><p class="description"><?php esc_html_e( 'Uma por linha: ID da galeria (exclui o album inteiro) ou ID:arquivo (exclui uma foto). Valem na busca e na proxima indexacao.', 'ml-gallery-pro' ); ?></p></td></tr>
+					<tr><th><?php esc_html_e( 'Contato para remoção', 'ml-gallery-pro' ); ?></th>
+						<td><input type="text" class="regular-text" name="contact" value="<?php echo esc_attr( (string) $s['contact'] ); ?>" placeholder="https://... ou email@..."><p class="description"><?php esc_html_e( 'Exibido ao visitante: "Não quero ser encontrado".', 'ml-gallery-pro' ); ?></p></td></tr>
+					<tr><th><?php esc_html_e( 'Exclusões', 'ml-gallery-pro' ); ?></th>
+						<td><textarea name="exclusions" rows="5" class="large-text code" placeholder="123&#10;456:arquivo-1001-large.webp"><?php echo esc_textarea( (string) $s['exclusions'] ); ?></textarea><p class="description"><?php esc_html_e( 'Uma por linha: ID da galeria (exclui o álbum inteiro) ou ID:arquivo (exclui uma foto). Valem na busca e na próxima indexação.', 'ml-gallery-pro' ); ?></p></td></tr>
 					<tr><th><?php esc_html_e( 'Limite por visitante', 'ml-gallery-pro' ); ?></th>
 						<td><input type="number" min="1" max="60" name="limit_ip" value="<?php echo esc_attr( (string) $s['limit_ip'] ); ?>" class="small-text"> <?php esc_html_e( 'buscas a cada', 'ml-gallery-pro' ); ?> <input type="number" min="1" max="1440" name="limit_min" value="<?php echo esc_attr( (string) $s['limit_min'] ); ?>" class="small-text"> <?php esc_html_e( 'minutos', 'ml-gallery-pro' ); ?></td></tr>
 					<tr><th><?php esc_html_e( 'Servidor', 'ml-gallery-pro' ); ?></th>
@@ -800,12 +799,12 @@ final class Faces {
 	 */
 	public function handle_export(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sem permissao.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'Sem permissão.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'mlgp_faces_export' );
 		global $wpdb;
 		$tables = Installer::get_tables();
-		$ids    = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$tables['galleries']} WHERE status IN ('publish','published') ORDER BY id" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ids    = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$tables['galleries']} WHERE status IN " . Installer::published_sql() . ' ORDER BY id' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="galerias.json"' );
@@ -910,7 +909,7 @@ final class Faces {
 	 */
 	public function handle_import(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sem permissao.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'Sem permissão.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'mlgp_faces_import', 'mlgp_imp_nonce' );
 		$back = admin_url( 'admin.php?page=mlgp-faces' );
@@ -1045,7 +1044,7 @@ final class Faces {
 	private function admin_guard(): void {
 		check_ajax_referer( 'mlgp_admin_nonce', 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( [ 'message' => __( 'Sem permissao.', 'ml-gallery-pro' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Sem permissão.', 'ml-gallery-pro' ) ], 403 );
 		}
 	}
 
@@ -1130,7 +1129,7 @@ final class Faces {
 		file_put_contents( $this->data_dir() . '/admin.halt', '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		file_put_contents( $this->data_dir() . '/stop', '1' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		@unlink( $this->data_dir() . '/pause' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
-		wp_send_json_success( [ 'message' => __( 'Parando apos a foto atual.', 'ml-gallery-pro' ) ] );
+		wp_send_json_success( [ 'message' => __( 'Parando após a foto atual.', 'ml-gallery-pro' ) ] );
 	}
 
 	public function ajax_admin_pause(): void {
@@ -1807,7 +1806,7 @@ final class Faces {
 		$t   = Installer::get_tables()['galleries'];
 		$out = [];
 		foreach ( array_chunk( array_filter( array_map( 'intval', $ids ) ), 500 ) as $part ) {
-			foreach ( (array) $wpdb->get_results( "SELECT id, title, slug, published_at, created_at FROM {$t} WHERE id IN (" . implode( ',', $part ) . ") AND status IN ('publish','published')" ) as $g ) { // phpcs:ignore WordPress.DB
+			foreach ( (array) $wpdb->get_results( "SELECT id, title, slug, published_at, created_at FROM {$t} WHERE id IN (" . implode( ',', $part ) . ") AND status IN " . Installer::published_sql() ) as $g ) { // phpcs:ignore WordPress.DB
 				$out[ (int) $g->id ] = $g;
 			}
 		}

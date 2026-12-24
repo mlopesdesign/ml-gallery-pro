@@ -4,13 +4,13 @@
  * Plugin URI: https://mlopesdesign.com/
  * Update URI: https://github.com/mlopesdesign/ml-gallery-pro-releases
  * Description: Galerias e álbuns profissionais para WordPress com painel dedicado, AJAX e estrutura escalável.
- * Version: 0.37.5
+ * Version: 0.38.0
  * Author: Mlopesdesign
  * Author URI: https://mlopesdesign.com/
  * Text Domain: ml-gallery-pro
  * Domain Path: /languages
  * Requires at least: 6.0
- * Requires PHP: 7.4
+ * Requires PHP: 8.1
  *
  * @package MLGalleryPro
  */
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MLGP_VERSION', '0.37.5' );
+define( 'MLGP_VERSION', '0.38.0' );
 define( 'MLGP_FILE', __FILE__ );
 define( 'MLGP_BASENAME', plugin_basename( __FILE__ ) );
 define( 'MLGP_DIR', plugin_dir_path( __FILE__ ) );
@@ -27,12 +27,19 @@ define( 'MLGP_URL', plugin_dir_url( __FILE__ ) );
 // Imagens/itens por página: padrão e mínimo em todos os modelos (pedido do Marcio, 16/11/2026).
 define( 'MLGP_MIN_PER_PAGE', 500 );
 
+// Licença e atualização: peças comuns dos plugins ML (sempre a cópia mais nova do site).
+require_once __DIR__ . '/includes/ml-comum/carregar.php';
+
+if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	new ML_Comum_Atualizador( __FILE__, array( 'testado' => '7.2' ) );
+}
+
+require_once MLGP_DIR . 'includes/Core/Colors.php';
 require_once MLGP_DIR . 'includes/Media/Storage.php';
 require_once MLGP_DIR . 'includes/Database/Installer.php';
 require_once MLGP_DIR . 'includes/Database/Repository.php';
 require_once MLGP_DIR . 'includes/Admin/Admin.php';
 require_once MLGP_DIR . 'includes/Admin/Ajax.php';
-require_once MLGP_DIR . 'includes/class-ml-license-client.php';
 require_once MLGP_DIR . 'includes/License/Manager.php';
 require_once MLGP_DIR . 'includes/Frontend/Shortcodes.php';
 require_once MLGP_DIR . 'includes/Audit/Restore.php';
@@ -41,8 +48,8 @@ require_once MLGP_DIR . 'includes/Faces/Members.php';
 require_once MLGP_DIR . 'includes/Faces/Faces.php';
 require_once MLGP_DIR . 'includes/Faces/Addon.php';
 require_once MLGP_DIR . 'includes/Blocks/GalleryBlock.php';
-require_once MLGP_DIR . 'includes/Core/Updater.php';
 require_once MLGP_DIR . 'includes/Core/Plugin.php';
+require_once MLGP_DIR . 'includes/api.php';
 
 register_activation_hook( __FILE__, [ 'MLGP\Database\Installer', 'activate' ] );
 

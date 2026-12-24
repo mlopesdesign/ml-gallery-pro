@@ -1974,9 +1974,8 @@ final class Audit {
 			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 		?>
-		<div class="wrap mlgp-audit">
-			<h1><?php esc_html_e( 'ML Gallery Pro - Auditoria banco x disco', 'ml-gallery-pro' ); ?> <span class="mlgp-audit-ver"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span></h1>
-			<p class="description"><?php esc_html_e( 'Confere cada foto cadastrada com o arquivo que existe de verdade no servidor. A correção só troca o nome do arquivo no cadastro: ordem, legenda, tags, capa e álbum não mudam, nenhuma foto é apagada e tudo pode ser desfeito.', 'ml-gallery-pro' ); ?></p>
+		<div class="wrap mlgp-shell mlgp-audit">
+			<?php \MLGP\Admin\Admin::render_brand( __( 'Auditoria banco x disco', 'ml-gallery-pro' ), __( 'Confere cada foto cadastrada com o arquivo que existe de verdade no servidor. A correção só troca o nome do arquivo no cadastro: ordem, legenda, tags, capa e álbum não mudam, nenhuma foto é apagada e tudo pode ser desfeito.', 'ml-gallery-pro' ) ); ?>
 
 			<div class="mlgp-audit-card" id="mlgp-audit-job" aria-live="polite">
 				<h2><?php esc_html_e( 'Andamento', 'ml-gallery-pro' ); ?></h2>

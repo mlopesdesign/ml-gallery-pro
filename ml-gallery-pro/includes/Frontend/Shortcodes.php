@@ -806,7 +806,7 @@ final class Shortcodes {
 				<?php if ( empty( $config['hide_all_titles'] ) ) : ?>
 					<h2><?php echo esc_html( $title ); ?></h2>
 				<?php endif; ?>
-				<div class="mlgp-frontend__description"><?php esc_html_e( 'Galeria dinamica gerada a partir das tags selecionadas.', 'ml-gallery-pro' ); ?></div>
+				<div class="mlgp-frontend__description"><?php esc_html_e( 'Galeria dinâmica gerada a partir das tags selecionadas.', 'ml-gallery-pro' ); ?></div>
 			</div>
 			<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php echo $pagination; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -835,16 +835,16 @@ final class Shortcodes {
 			'card_padding'       => $this->sanitize_integer( $gallery_settings['card_padding'] ?? $global_settings['card_padding'] ?? 0, 0, 80 ),
 			'card_margin'        => $this->sanitize_integer( $gallery_settings['card_margin'] ?? $global_settings['card_margin'] ?? 0, 0, 40 ),
 			'card_border_width'  => $this->sanitize_integer( $gallery_settings['card_border_width'] ?? $global_settings['card_border_width'] ?? 0, 0, 20 ),
-			'card_border_color'  => $this->sanitize_color( $gallery_settings['card_border_color'] ?? $global_settings['card_border_color'] ?? '#d7e0ea', '#d7e0ea' ),
+			'card_border_color'  => $this->sanitize_color( $gallery_settings['card_border_color'] ?? $global_settings['card_border_color'] ?? \MLGP\Core\Colors::get( 'line' ), \MLGP\Core\Colors::get( 'line' ) ),
 			'card_border_opacity'=> $this->sanitize_integer( $gallery_settings['card_border_opacity'] ?? $global_settings['card_border_opacity'] ?? 100, 0, 100 ),
-			'gap_background_color' => $this->sanitize_color( $gallery_settings['gap_background_color'] ?? $global_settings['gap_background_color'] ?? '#ffffff', '#ffffff' ),
+			'gap_background_color' => $this->sanitize_color( $gallery_settings['gap_background_color'] ?? $global_settings['gap_background_color'] ?? '#FFFFFF', '#FFFFFF' ),
 			'gap_background_opacity' => $this->sanitize_integer( $gallery_settings['gap_background_opacity'] ?? $global_settings['gap_background_opacity'] ?? 100, 0, 100 ),
 			'wrapper_padding'    => $this->sanitize_integer( $global_settings['wrapper_padding'] ?? 0, 0, 120 ),
 			'wrapper_radius'     => $this->sanitize_integer( $global_settings['wrapper_radius'] ?? 0, 0, 80 ),
 			'wrapper_border_width' => $this->sanitize_integer( $global_settings['wrapper_border_width'] ?? 0, 0, 20 ),
-			'wrapper_border_color' => $this->sanitize_color( $global_settings['wrapper_border_color'] ?? '#ffffff', '#ffffff' ),
+			'wrapper_border_color' => $this->sanitize_color( $global_settings['wrapper_border_color'] ?? '#FFFFFF', '#FFFFFF' ),
 			'wrapper_border_opacity' => $this->sanitize_integer( $global_settings['wrapper_border_opacity'] ?? 0, 0, 100 ),
-			'wrapper_background_color' => $this->sanitize_color( $global_settings['wrapper_background_color'] ?? '#ffffff', '#ffffff' ),
+			'wrapper_background_color' => $this->sanitize_color( $global_settings['wrapper_background_color'] ?? '#FFFFFF', '#FFFFFF' ),
 			'wrapper_background_opacity' => $this->sanitize_integer( $global_settings['wrapper_background_opacity'] ?? 0, 0, 100 ),
 			'wrapper_shadow_opacity' => $this->sanitize_integer( $global_settings['wrapper_shadow_opacity'] ?? 0, 0, 100 ),
 			'wrapper_max_width'  => $this->sanitize_integer( $global_settings['wrapper_max_width'] ?? 0, 0, 3840 ),
@@ -869,9 +869,9 @@ final class Shortcodes {
 			'nav_arrow_next_url' => esc_url_raw( (string) ( $global_settings['nav_arrow_next_url'] ?? '' ) ),
 			'items_per_page'     => $this->sanitize_integer( $atts['per_page'] ?: ( $gallery_settings['items_per_page'] ?? $global_settings['items_per_page'] ?? MLGP_MIN_PER_PAGE ), MLGP_MIN_PER_PAGE, 5000 ),
 			'heading_font_size'  => $this->sanitize_integer( $atts['heading_font_size'] ?: ( $gallery_settings['heading_font_size'] ?? $global_settings['heading_font_size'] ?? 34 ), 20, 96 ),
-			'heading_color'      => $this->sanitize_color( $atts['heading_color'] ?: ( $gallery_settings['heading_color'] ?? $global_settings['heading_color'] ?? '#172033' ), '#172033' ),
+			'heading_color'      => $this->sanitize_color( $atts['heading_color'] ?: ( $gallery_settings['heading_color'] ?? $global_settings['heading_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ), \MLGP\Core\Colors::get( 'ink' ) ),
 			'item_title_font_size' => $this->sanitize_integer( $atts['item_title_font_size'] ?: ( $gallery_settings['item_title_font_size'] ?? $global_settings['item_title_font_size'] ?? 18 ), 10, 48 ),
-			'item_title_color'     => $this->sanitize_color( $atts['item_title_color'] ?: ( $gallery_settings['item_title_color'] ?? $global_settings['item_title_color'] ?? '#172033' ), '#172033' ),
+			'item_title_color'     => $this->sanitize_color( $atts['item_title_color'] ?: ( $gallery_settings['item_title_color'] ?? $global_settings['item_title_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ), \MLGP\Core\Colors::get( 'ink' ) ),
 			'enable_lightbox'    => ! empty( $global_settings['enable_lightbox'] ),
 			'enable_lazy_load'   => ! empty( $global_settings['enable_lazy_load'] ),
 			'tag_filters'        => $this->normalize_tag_filters( (string) ( $atts['tag'] ?: $atts['tags'] ) ),
@@ -891,15 +891,15 @@ final class Shortcodes {
 		$card_padding       = $this->sanitize_integer( $config['card_padding'] ?? 0, 0, 80 );
 		$card_margin        = $this->sanitize_integer( $config['card_margin'] ?? 0, 0, 40 );
 		$card_border_width  = $this->sanitize_integer( $config['card_border_width'] ?? 0, 0, 20 );
-		$card_border_color  = $this->sanitize_color( $config['card_border_color'] ?? '#d7e0ea', '#d7e0ea' );
+		$card_border_color  = $this->sanitize_color( $config['card_border_color'] ?? \MLGP\Core\Colors::get( 'line' ), \MLGP\Core\Colors::get( 'line' ) );
 		$card_border_rgba   = $this->hex_to_rgba( $card_border_color, $this->sanitize_integer( $config['card_border_opacity'] ?? 100, 0, 100 ) );
-		$gap_background_rgba = $this->hex_to_rgba( $this->sanitize_color( $config['gap_background_color'] ?? '#ffffff', '#ffffff' ), $this->sanitize_integer( $config['gap_background_opacity'] ?? 100, 0, 100 ) );
+		$gap_background_rgba = $this->hex_to_rgba( $this->sanitize_color( $config['gap_background_color'] ?? '#FFFFFF', '#FFFFFF' ), $this->sanitize_integer( $config['gap_background_opacity'] ?? 100, 0, 100 ) );
 		$wrapper_padding     = $this->sanitize_integer( $config['wrapper_padding'] ?? 0, 0, 120 );
 		$wrapper_radius      = $this->sanitize_integer( $config['wrapper_radius'] ?? 0, 0, 80 );
 		$wrapper_border_width = $this->sanitize_integer( $config['wrapper_border_width'] ?? 0, 0, 20 );
-		$wrapper_border_rgba = $this->hex_to_rgba( $this->sanitize_color( $config['wrapper_border_color'] ?? '#ffffff', '#ffffff' ), $this->sanitize_integer( $config['wrapper_border_opacity'] ?? 0, 0, 100 ) );
-		$wrapper_background_rgba = $this->hex_to_rgba( $this->sanitize_color( $config['wrapper_background_color'] ?? '#ffffff', '#ffffff' ), $this->sanitize_integer( $config['wrapper_background_opacity'] ?? 0, 0, 100 ) );
-		$wrapper_shadow_rgba = $this->hex_to_rgba( '#111827', $this->sanitize_integer( $config['wrapper_shadow_opacity'] ?? 0, 0, 100 ) );
+		$wrapper_border_rgba = $this->hex_to_rgba( $this->sanitize_color( $config['wrapper_border_color'] ?? '#FFFFFF', '#FFFFFF' ), $this->sanitize_integer( $config['wrapper_border_opacity'] ?? 0, 0, 100 ) );
+		$wrapper_background_rgba = $this->hex_to_rgba( $this->sanitize_color( $config['wrapper_background_color'] ?? '#FFFFFF', '#FFFFFF' ), $this->sanitize_integer( $config['wrapper_background_opacity'] ?? 0, 0, 100 ) );
+		$wrapper_shadow_rgba = $this->hex_to_rgba( \MLGP\Core\Colors::get( 'shadow' ), $this->sanitize_integer( $config['wrapper_shadow_opacity'] ?? 0, 0, 100 ) );
 		$wrapper_shadow      = sprintf( '0 18px 48px %s', $wrapper_shadow_rgba );
 		$wrapper_max_width   = $this->sanitize_integer( $config['wrapper_max_width'] ?? 0, 0, 3840 );
 		$wrapper_max_width_css = $wrapper_max_width > 0 ? $wrapper_max_width . 'px' : 'none';
@@ -919,9 +919,9 @@ final class Shortcodes {
 			$thumb_radius,
 			(int) $config['justified_row_height'],
 			(int) ( $config['heading_font_size'] ?? 34 ),
-			$this->sanitize_color( $config['heading_color'] ?? '#172033', '#172033' ),
+			$this->sanitize_color( $config['heading_color'] ?? \MLGP\Core\Colors::get( 'ink' ), \MLGP\Core\Colors::get( 'ink' ) ),
 			(int) ( $config['item_title_font_size'] ?? 18 ),
-			$this->sanitize_color( $config['item_title_color'] ?? '#172033', '#172033' ),
+			$this->sanitize_color( $config['item_title_color'] ?? \MLGP\Core\Colors::get( 'ink' ), \MLGP\Core\Colors::get( 'ink' ) ),
 			$album_cover_width,
 			$album_cover_height,
 			$album_cover_fit,
@@ -974,23 +974,23 @@ final class Shortcodes {
 			'album_cover_fit'      => $this->sanitize_album_cover_fit( (string) ( $atts['album_cover_fit'] ?: ( $album_settings['album_cover_fit'] ?? $global_settings['album_cover_fit'] ?? 'contain' ) ) ),
 			'justified_row_height' => $this->sanitize_integer( $atts['row_height'] ?: ( $album_settings['justified_row_height'] ?? 220 ), 120, 520 ),
 			'heading_font_size'    => $this->sanitize_integer( $atts['heading_font_size'] ?: ( $album_settings['heading_font_size'] ?? $global_settings['heading_font_size'] ?? 34 ), 20, 96 ),
-			'heading_color'        => $this->sanitize_color( $atts['heading_color'] ?: ( $album_settings['heading_color'] ?? $global_settings['heading_color'] ?? '#172033' ), '#172033' ),
+			'heading_color'        => $this->sanitize_color( $atts['heading_color'] ?: ( $album_settings['heading_color'] ?? $global_settings['heading_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ), \MLGP\Core\Colors::get( 'ink' ) ),
 			'item_title_font_size' => $this->sanitize_integer( $atts['item_title_font_size'] ?: ( $album_settings['item_title_font_size'] ?? $global_settings['album_item_title_font_size'] ?? $global_settings['item_title_font_size'] ?? 18 ), 10, 48 ),
-			'item_title_color'     => $this->sanitize_color( $atts['item_title_color'] ?: ( $album_settings['item_title_color'] ?? $global_settings['album_item_title_color'] ?? $global_settings['item_title_color'] ?? '#172033' ), '#172033' ),
+			'item_title_color'     => $this->sanitize_color( $atts['item_title_color'] ?: ( $album_settings['item_title_color'] ?? $global_settings['album_item_title_color'] ?? $global_settings['item_title_color'] ?? \MLGP\Core\Colors::get( 'ink' ) ), \MLGP\Core\Colors::get( 'ink' ) ),
 			'card_padding'        => $this->sanitize_integer( $album_settings['card_padding'] ?? $global_settings['album_card_padding'] ?? 0, 0, 80 ),
 			'card_margin'         => $this->sanitize_integer( $album_settings['card_margin'] ?? $global_settings['album_card_margin'] ?? 0, 0, 40 ),
 			'card_border_width'   => $this->sanitize_integer( $album_settings['card_border_width'] ?? $global_settings['album_card_border_width'] ?? 0, 0, 20 ),
-			'card_border_color'   => $this->sanitize_color( $album_settings['card_border_color'] ?? $global_settings['album_card_border_color'] ?? '#d7e0ea', '#d7e0ea' ),
+			'card_border_color'   => $this->sanitize_color( $album_settings['card_border_color'] ?? $global_settings['album_card_border_color'] ?? \MLGP\Core\Colors::get( 'line' ), \MLGP\Core\Colors::get( 'line' ) ),
 			'card_border_opacity' => $this->sanitize_integer( $album_settings['card_border_opacity'] ?? $global_settings['album_card_border_opacity'] ?? 100, 0, 100 ),
-			'gap_background_color' => $this->sanitize_color( $album_settings['gap_background_color'] ?? $global_settings['album_gap_background_color'] ?? '#ffffff', '#ffffff' ),
+			'gap_background_color' => $this->sanitize_color( $album_settings['gap_background_color'] ?? $global_settings['album_gap_background_color'] ?? '#FFFFFF', '#FFFFFF' ),
 			'gap_background_opacity' => $this->sanitize_integer( $album_settings['gap_background_opacity'] ?? $global_settings['album_gap_background_opacity'] ?? 100, 0, 100 ),
 			'card_radius'         => $this->sanitize_integer( $album_settings['card_radius'] ?? $global_settings['album_card_radius'] ?? -1, -1, 80 ),
 			'wrapper_padding' => $this->sanitize_integer( $global_settings['wrapper_padding'] ?? 0, 0, 120 ),
 			'wrapper_radius' => $this->sanitize_integer( $global_settings['wrapper_radius'] ?? 0, 0, 80 ),
 			'wrapper_border_width' => $this->sanitize_integer( $global_settings['wrapper_border_width'] ?? 0, 0, 20 ),
-			'wrapper_border_color' => $this->sanitize_color( $global_settings['wrapper_border_color'] ?? '#ffffff', '#ffffff' ),
+			'wrapper_border_color' => $this->sanitize_color( $global_settings['wrapper_border_color'] ?? '#FFFFFF', '#FFFFFF' ),
 			'wrapper_border_opacity' => $this->sanitize_integer( $global_settings['wrapper_border_opacity'] ?? 0, 0, 100 ),
-			'wrapper_background_color' => $this->sanitize_color( $global_settings['wrapper_background_color'] ?? '#ffffff', '#ffffff' ),
+			'wrapper_background_color' => $this->sanitize_color( $global_settings['wrapper_background_color'] ?? '#FFFFFF', '#FFFFFF' ),
 			'wrapper_background_opacity' => $this->sanitize_integer( $global_settings['wrapper_background_opacity'] ?? 0, 0, 100 ),
 			'wrapper_shadow_opacity' => $this->sanitize_integer( $global_settings['wrapper_shadow_opacity'] ?? 0, 0, 100 ),
 			'wrapper_max_width' => $this->sanitize_integer( $global_settings['wrapper_max_width'] ?? 0, 0, 3840 ),
@@ -1181,13 +1181,13 @@ final class Shortcodes {
 
 		ob_start();
 		?>
-		<nav class="mlgp-pagination" aria-label="<?php esc_attr_e( 'Paginacao da galeria', 'ml-gallery-pro' ); ?>">
+		<nav class="mlgp-pagination" aria-label="<?php esc_attr_e( 'Paginação da galeria', 'ml-gallery-pro' ); ?>">
 			<div class="mlgp-pagination__meta">
 				<?php
 				echo esc_html(
 					sprintf(
 						/* translators: 1: current page, 2: total pages. */
-						__( 'Pagina %1$d de %2$d', 'ml-gallery-pro' ),
+						__( 'Página %1$d de %2$d', 'ml-gallery-pro' ),
 						$current_page,
 						$total_pages
 					)
@@ -1209,7 +1209,7 @@ final class Shortcodes {
 				<?php endforeach; ?>
 
 				<?php if ( $current_page < $total_pages ) : ?>
-					<a class="mlgp-pagination__link is-nav" href="<?php echo esc_url( add_query_arg( $query_key, $current_page + 1, $base_url ) ); ?>"><?php esc_html_e( 'Proxima', 'ml-gallery-pro' ); ?></a>
+					<a class="mlgp-pagination__link is-nav" href="<?php echo esc_url( add_query_arg( $query_key, $current_page + 1, $base_url ) ); ?>"><?php esc_html_e( 'Próxima', 'ml-gallery-pro' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</nav>
@@ -1460,7 +1460,7 @@ final class Shortcodes {
 			<?php echo $hidden; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<div class="mlgp-gallery-filters__field mlgp-gallery-filters__field--search">
 				<label for="<?php echo esc_attr( (string) $filter_state['search_key'] ); ?>"><?php esc_html_e( 'Buscar nesta galeria', 'ml-gallery-pro' ); ?></label>
-				<input id="<?php echo esc_attr( (string) $filter_state['search_key'] ); ?>" type="search" name="<?php echo esc_attr( (string) $filter_state['search_key'] ); ?>" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Buscar por titulo, legenda ou tag...', 'ml-gallery-pro' ); ?>">
+				<input id="<?php echo esc_attr( (string) $filter_state['search_key'] ); ?>" type="search" name="<?php echo esc_attr( (string) $filter_state['search_key'] ); ?>" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Buscar por título, legenda ou tag...', 'ml-gallery-pro' ); ?>">
 			</div>
 			<?php if ( ! empty( $tags ) ) : ?>
 				<div class="mlgp-gallery-filters__field">
@@ -1483,7 +1483,7 @@ final class Shortcodes {
 				<?php
 				echo esc_html(
 					sprintf(
-						_n( '%1$d imagem pronta para exibicao', '%1$d imagens prontas para exibicao', $filtered, 'ml-gallery-pro' ),
+						_n( '%1$d imagem pronta para exibição', '%1$d imagens prontas para exibição', $filtered, 'ml-gallery-pro' ),
 						$filtered
 					)
 				);
@@ -1755,7 +1755,7 @@ final class Shortcodes {
 					</article>
 				<?php endforeach; ?>
 				<?php if ( $show_arrows ) : ?>
-					<button type="button" class="mlgp-nav-button mlgp-slideshow__nav mlgp-slideshow__nav--next" data-mlgp-slide-next="1" aria-label="<?php esc_attr_e( 'Proximo slide', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+					<button type="button" class="mlgp-nav-button mlgp-slideshow__nav mlgp-slideshow__nav--next" data-mlgp-slide-next="1" aria-label="<?php esc_attr_e( 'Próximo slide', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				<?php endif; ?>
 			</div>
 			<?php if ( $show_thumbs ) : ?>
@@ -1783,7 +1783,7 @@ final class Shortcodes {
 							</div>
 						</div>
 						<?php if ( $show_arrows ) : ?>
-							<button type="button" class="mlgp-nav-button mlgp-slideshow__thumb-nav mlgp-slideshow__thumb-nav--next" data-mlgp-slide-thumb-next="1" aria-label="<?php esc_attr_e( 'Proximas miniaturas', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+							<button type="button" class="mlgp-nav-button mlgp-slideshow__thumb-nav mlgp-slideshow__thumb-nav--next" data-mlgp-slide-thumb-next="1" aria-label="<?php esc_attr_e( 'Próximas miniaturas', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 						<?php endif; ?>
 					</div>
 				</div>
@@ -1820,7 +1820,7 @@ final class Shortcodes {
 					</article>
 				<?php endforeach; ?>
 				<?php if ( $show_arrows ) : ?>
-					<button type="button" class="mlgp-nav-button mlgp-slideshow__nav mlgp-slideshow__nav--next" data-mlgp-slide-next="1" aria-label="<?php esc_attr_e( 'Proximo slide', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+					<button type="button" class="mlgp-nav-button mlgp-slideshow__nav mlgp-slideshow__nav--next" data-mlgp-slide-next="1" aria-label="<?php esc_attr_e( 'Próximo slide', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				<?php endif; ?>
 			</div>
 			<?php if ( $show_strip ) : ?>
@@ -1848,7 +1848,7 @@ final class Shortcodes {
 							</div>
 						</div>
 						<?php if ( $show_arrows ) : ?>
-							<button type="button" class="mlgp-nav-button mlgp-slideshow__thumb-nav mlgp-slideshow__thumb-nav--next" data-mlgp-slide-thumb-next="1" aria-label="<?php esc_attr_e( 'Proximas miniaturas', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+							<button type="button" class="mlgp-nav-button mlgp-slideshow__thumb-nav mlgp-slideshow__thumb-nav--next" data-mlgp-slide-thumb-next="1" aria-label="<?php esc_attr_e( 'Próximas miniaturas', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 						<?php endif; ?>
 					</div>
 				</div>
@@ -1898,7 +1898,7 @@ final class Shortcodes {
 				</div>
 				<div class="mlgp-imagebrowser__nav">
 					<button type="button" class="mlgp-nav-button" data-mlgp-browser-prev="1" aria-label="<?php esc_attr_e( 'Imagem anterior', 'ml-gallery-pro' ); ?>"><?php echo $prev_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
-					<button type="button" class="mlgp-nav-button" data-mlgp-browser-next="1" aria-label="<?php esc_attr_e( 'Proxima imagem', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+					<button type="button" class="mlgp-nav-button" data-mlgp-browser-next="1" aria-label="<?php esc_attr_e( 'Próxima imagem', 'ml-gallery-pro' ); ?>"><?php echo $next_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</div>
 			</div>
 		</div>
@@ -2394,7 +2394,7 @@ final class Shortcodes {
 		}
 
 		if ( ! is_string( $hex ) || 6 !== strlen( $hex ) ) {
-			return 'rgba(215, 224, 234, 1)';
+			return 'rgba(31,31,31,.16)';
 		}
 
 		$red   = hexdec( substr( $hex, 0, 2 ) );

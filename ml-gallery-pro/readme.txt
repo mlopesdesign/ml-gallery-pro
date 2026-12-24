@@ -2,8 +2,8 @@
 Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
-Requires PHP: 7.4
-Stable tag: 0.37.5
+Requires PHP: 8.1
+Stable tag: 0.38.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,16 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.38.0 =
+* Painel na paleta oficial ML Lopes Design, com a logo em destaque e o mesmo cabeçalho em todas as telas. O desenho, os botões e as funções são os mesmos.
+* As cores de fábrica das galerias, da busca por selfie e da tela de login passam a ser as da paleta. Site que já usava o plugin continua com as cores que tinha.
+* Apagar tudo (galerias, imagens e padrão de fábrica) agora pede para digitar uma palavra e salva uma cópia conferida das tabelas antes.
+* Textos do painel revisados, em português com acento.
+* Licença e atualização pelas peças comuns dos plugins ML: o aviso de falha na renovação aparece mesmo com outros plugins ML no site, e "Verificar novamente" consulta na hora.
+* Novo: funções públicas para outros plugins lerem galerias, fotos e álbuns (includes/api.php).
+* Painel de galerias e álbuns ajustado para celular.
+* Requer PHP 8.1. O pacote passa a se chamar ml-gallery-pro-vX.Y.Z.zip.
 
 = 0.37.5 =
 * Melhorias de segurança.

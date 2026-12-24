@@ -3,7 +3,7 @@
  * Handles licensing operations.
  *
  * 0.27.0: a licença passa a ser emitida e conferida pelo site tools.mlopesdesign.com.br
- * (cliente ML_License_Client_V2). O servidor antigo (license.mlopesdesign.com.br) não é
+ * (cliente ML_Comum_Licenca). O servidor antigo (license.mlopesdesign.com.br) não é
  * mais chamado. Regras: 1 licença = 1 site; teste grátis de 30 dias por site; sem
  * teste/licença válidos, o painel do plugin trava (as galerias publicadas continuam
  * aparecendo no site — nenhum dado é apagado).
@@ -44,7 +44,7 @@ final class Manager {
 	/**
 	 * Cliente de licenças.
 	 *
-	 * @var \ML_License_Client_V2|null
+	 * @var \ML_Comum_Licenca|null
 	 */
 	private $client = null;
 
@@ -62,11 +62,11 @@ final class Manager {
 	/**
 	 * Cliente compartilhado.
 	 *
-	 * @return \ML_License_Client_V2
+	 * @return \ML_Comum_Licenca
 	 */
-	public function client(): \ML_License_Client_V2 {
+	public function client(): \ML_Comum_Licenca {
 		if ( null === $this->client ) {
-			$this->client = new \ML_License_Client_V2(
+			$this->client = new \ML_Comum_Licenca(
 				[
 					'api_base'   => self::API_BASE,
 					'product'    => self::PRODUCT_ID,

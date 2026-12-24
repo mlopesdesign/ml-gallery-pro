@@ -9,9 +9,9 @@
 
 .mlgp-block-editor__preview {
 	padding: 18px;
-	border: 1px solid #d9e2ec;
+	border: 1px solid rgba(242,242,242,.18);
 	border-radius: 18px;
-	background: linear-gradient(180deg, #ffffff 0%, #f8fbfc 100%);
+	background: linear-gradient(180deg, #2D2D2D 0%, #2D2D2D 100%);
 }
 
 .mlgp-block-editor__preview-label {
@@ -19,7 +19,7 @@
 	align-items: center;
 	gap: 12px;
 	margin-bottom: 14px;
-	color: #52606d;
+	color: rgba(242,242,242,.72);
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 0.08em;
@@ -57,7 +57,7 @@
 
 .mlgp-block-editor__empty-copy {
 	margin: 0;
-	color: #52606d;
+	color: rgba(242,242,242,.72);
 	font-size: 13px;
 	line-height: 1.6;
 }
@@ -82,17 +82,17 @@
 	min-height: 28px;
 	padding: 0 10px;
 	border-radius: 999px;
-	background: #0f172a;
-	color: #f8fafc;
+	background: #1F1F1F;
+	color: #FFFFFF;
 	font-size: 11px;
 }
 
 .mlgp-block-editor__preview .components-placeholder {
 	margin: 0;
 	min-height: 160px;
-	border: 1px dashed #c8d7de;
+	border: 1px dashed rgba(242,242,242,.18);
 	border-radius: 16px;
-	background: #fff;
+	background: #2D2D2D;
 	box-shadow: none;
 }
 
@@ -138,7 +138,7 @@
 
 .mlgp-insert-modal__empty {
 	margin: 0;
-	color: #52606d;
+	color: rgba(242,242,242,.72);
 	font-size: 13px;
 }
 

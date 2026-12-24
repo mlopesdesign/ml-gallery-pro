@@ -1,5 +1,6 @@
 (function () {
 	const config = window.MLGPAdmin || {};
+	const PAL = Object.assign({ ink: "#1F1F1F", line: "#F2F2F2", accent: "#E8711A" }, (window.MLGPAdmin && window.MLGPAdmin.colors) || {});
 	const root = document.getElementById("mlgp-admin-app");
 	const currentPage = root ? (root.dataset.page || config.page || "galleries") : "galleries";
 	const isAddImagesPage = currentPage === "add-images";
@@ -45,9 +46,9 @@
 				showCaptions: 0,
 				showItemTags: 0,
 				headingFontSize: DEFAULT_HEADING_FONT_SIZE,
-				headingColor: "#172033",
+				headingColor: PAL.ink,
 				itemTitleFontSize: 18,
-				itemTitleColor: "#172033",
+				itemTitleColor: PAL.ink,
 				justifiedRowHeight: 220,
 				slideshowAutoplay: 1,
 				slideshowShowArrows: 1,
@@ -186,9 +187,9 @@
 			showCaptions: toggleValue(settings.show_captions, 0),
 			showItemTags: toggleValue(settings.show_item_tags, 0),
 			headingFontSize: integerValue(settings.heading_font_size, DEFAULT_HEADING_FONT_SIZE),
-			headingColor: String(settings.heading_color || "#172033"),
+			headingColor: String(settings.heading_color || PAL.ink),
 			itemTitleFontSize: integerValue(settings.item_title_font_size, 18),
-			itemTitleColor: String(settings.item_title_color || "#172033"),
+			itemTitleColor: String(settings.item_title_color || PAL.ink),
 			justifiedRowHeight: 220,
 			slideshowAutoplay: 1,
 			slideshowShowArrows: toggleValue(settings.slideshow_show_arrows, 1),
@@ -271,7 +272,7 @@
 			{
 				id: "editorial-tile",
 				label: "Editorial Tile",
-				description: "Composicao mais premium para eventos, portfolio e destaque.",
+				description: "Composição mais premium para eventos, portfolio e destaque.",
 				displayType: "tile",
 				settings: {
 					displayType: "tile",
@@ -308,7 +309,7 @@
 			{
 				id: "story-justified",
 				label: "Story Justified",
-				description: "Linha editorial para acervo fotografico e cobertura de evento.",
+				description: "Linha editorial para acervo fotográfico e cobertura de evento.",
 				displayType: "justified",
 				settings: {
 					displayType: "justified",
@@ -326,7 +327,7 @@
 			{
 				id: "showcase-filmstrip",
 				label: "Showcase Filmstrip",
-				description: "Apresentacao guiada com destaque grande e trilha horizontal.",
+				description: "Apresentação guiada com destaque grande e trilha horizontal.",
 				displayType: "filmstrip",
 				settings: {
 					displayType: "filmstrip",
@@ -399,7 +400,7 @@
 				try {
 					parsed = JSON.parse(text);
 				} catch (parseError) {
-					const error = new Error(config.strings.genericError || "Nao foi possivel concluir a operacao.");
+					const error = new Error(config.strings.genericError || "Não foi possível concluir a operação.");
 					error.responseText = text;
 					error.responseStatus = response.status;
 					throw error;
@@ -466,7 +467,7 @@
 			? "mlgp-shortcode-box__code is-copyable"
 			: "mlgp-inline-code is-copyable";
 
-		return `<code class="${classes}" tabindex="0" title="Clique para copiar" aria-label="Copiar shortcode para a area de transferencia" data-mlgp-copy-shortcode="${escapeHtml(shortcode)}">${escapeHtml(shortcode)}</code>`;
+		return `<code class="${classes}" tabindex="0" title="Clique para copiar" aria-label="Copiar shortcode para a área de transferência" data-mlgp-copy-shortcode="${escapeHtml(shortcode)}">${escapeHtml(shortcode)}</code>`;
 	}
 
 	function renderShortcodeBox(label, value) {
@@ -667,7 +668,7 @@
 			<div class="mlgp-server-import">
 				<div class="mlgp-server-import__header">
 					<strong>${escapeHtml(config.strings.serverImportAction || "Pasta do servidor")}</strong>
-					<p>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta ja existente no servidor")}</p>
+					<p>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta já existente no servidor")}</p>
 				</div>
 				<div class="mlgp-server-import__grid">
 					<div class="mlgp-field">
@@ -953,9 +954,9 @@
 			show_captions: toggleValue(state.editor.form.showCaptions, 0),
 			show_item_tags: toggleValue(state.editor.form.showItemTags, 0),
 			heading_font_size: Math.max(20, Math.min(96, integerValue(state.editor.form.headingFontSize, DEFAULT_HEADING_FONT_SIZE))),
-			heading_color: String(state.editor.form.headingColor || "#172033"),
+			heading_color: String(state.editor.form.headingColor || PAL.ink),
 			item_title_font_size: Math.max(10, Math.min(48, integerValue(state.editor.form.itemTitleFontSize, 18))),
-			item_title_color: String(state.editor.form.itemTitleColor || "#172033"),
+			item_title_color: String(state.editor.form.itemTitleColor || PAL.ink),
 			justified_row_height: Math.max(120, Math.min(520, integerValue(state.editor.form.justifiedRowHeight, 220))),
 			slideshow_autoplay: toggleValue(state.editor.form.slideshowAutoplay, 1),
 			slideshow_show_arrows: toggleValue(state.editor.form.slideshowShowArrows, 1),
@@ -1069,7 +1070,7 @@
 			<div class="mlgp-list__item mlgp-gallery-row ${isActive ? "is-active" : ""}">
 				${cover}
 				<div class="mlgp-gallery-row__main">
-					<h3>${escapeHtml(item.title || "Galeria sem titulo")}</h3>
+					<h3>${escapeHtml(item.title || "Galeria sem título")}</h3>
 					<span class="mlgp-pill">${escapeHtml(statusLabel)}</span>
 				</div>
 				<div class="mlgp-gallery-row__meta">
@@ -1093,7 +1094,7 @@
 		return `
 			<article class="mlgp-media-card ${item.is_cover ? "is-cover" : ""} ${selected ? "is-selected" : ""}" data-item-id="${item.id}" data-mlgp-drop-item="${item.id}">
 				<div class="mlgp-media-card__media">
-					${attachment.thumb_url ? `<img src="${escapeHtml(attachment.thumb_url)}" alt="${escapeHtml(item.item_alt || attachment.alt || attachment.title || "")}">` : '<div class="mlgp-media-card__placeholder">Sem preview</div>'}
+					${attachment.thumb_url ? `<img src="${escapeHtml(attachment.thumb_url)}" alt="${escapeHtml(item.item_alt || attachment.alt || attachment.title || "")}">` : '<div class="mlgp-media-card__placeholder">Sem prévia</div>'}
 					<button type="button" class="mlgp-cover-chip ${item.is_cover ? "is-active" : ""}" data-mlgp-set-cover="${item.id}">${item.is_cover ? "Capa ativa" : "Definir capa"}</button>
 				</div>
 				<div class="mlgp-media-card__content">
@@ -1112,7 +1113,7 @@
 					</div>
 					<div class="mlgp-media-card__fields">
 						<div class="mlgp-field mlgp-media-card__field--title">
-							<label>Titulo</label>
+							<label>Título</label>
 							<input type="text" value="${escapeHtml(item.item_title || "")}" data-mlgp-item-field="item_title" data-item-id="${item.id}">
 						</div>
 						<div class="mlgp-field">
@@ -1133,7 +1134,7 @@
 						</div>
 						<label class="mlgp-check mlgp-media-card__visibility">
 							<input type="checkbox" ${Number(item.is_visible || 0) ? "checked" : ""} data-mlgp-item-field="is_visible" data-item-id="${item.id}">
-							<span>Visivel no frontend</span>
+							<span>Visível no site</span>
 						</label>
 					</div>
 				</div>
@@ -1161,7 +1162,7 @@
 		return `
 			<article class="mlgp-thumb-card ${isCover ? "is-cover" : ""} ${selected ? "is-selected" : ""}" data-item-id="${item.id}" data-mlgp-drop-item="${item.id}">
 				<div class="mlgp-thumb-card__img">
-					${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.item_alt || attachment.alt || "")}" loading="lazy">` : '<div class="mlgp-thumb-card__placeholder">Sem preview</div>'}
+					${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.item_alt || attachment.alt || "")}" loading="lazy">` : '<div class="mlgp-thumb-card__placeholder">Sem prévia</div>'}
 					${isCover ? '<span class="mlgp-thumb-card__badge">Capa</span>' : ""}
 					${orientation ? `<span class="mlgp-thumb-card__orient">${orientation}</span>` : ""}
 					<div class="mlgp-thumb-card__overlay">
@@ -1240,7 +1241,7 @@
 					</div>
 					<div class="mlgp-modal__body">
 						<div class="mlgp-field">
-							<label for="mlgp-create-gallery-title">Titulo da galeria</label>
+							<label for="mlgp-create-gallery-title">Título da galeria</label>
 							<input id="mlgp-create-gallery-title" type="text" value="${escapeHtml(state.createModal.title)}" data-mlgp-create-field="title" placeholder="Ex.: Ensaio Samba Oke">
 						</div>
 						<div class="mlgp-modal__grid">
@@ -1258,7 +1259,7 @@
 							</div>
 						</div>
 						<div class="mlgp-field">
-							<label for="mlgp-create-gallery-description">Descricao</label>
+							<label for="mlgp-create-gallery-description">Descrição</label>
 							<textarea id="mlgp-create-gallery-description" data-mlgp-create-field="description" placeholder="Opcional">${escapeHtml(state.createModal.description)}</textarea>
 						</div>
 						<div class="mlgp-source-grid">
@@ -1277,7 +1278,7 @@
 							${hasServerImport() ? `
 								<button type="button" class="mlgp-source-card ${state.createModal.source === "server" ? "is-active" : ""}" data-mlgp-open-create-source="server">
 									<strong>${escapeHtml(config.strings.serverImportAction || "Pasta do servidor")}</strong>
-									<span>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta ja existente no servidor")}</span>
+									<span>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta já existente no servidor")}</span>
 								</button>
 							` : `
 								<button type="button" class="mlgp-source-card is-disabled" disabled>
@@ -1296,7 +1297,7 @@
 									<div class="mlgp-next-dropzone__icon" aria-hidden="true">&#8682;</div>
 									<strong>${escapeHtml(dropTitle)}</strong>
 									<p>${escapeHtml(sourceDescription)}</p>
-									<p class="mlgp-next-dropzone__path">Diretorio: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</p>
+									<p class="mlgp-next-dropzone__path">Diretório: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</p>
 									${renderCreateFilesList()}
 								</div>
 							`}
@@ -1310,7 +1311,7 @@
 					<div class="mlgp-modal__footer">
 						<div class="mlgp-modal__footer-meta">${isServerSource
 							? `${escapeHtml(sourceLabel)}: ${escapeHtml(normalizeServerPath(state.createModal.serverPath) || "Informe a pasta relativa")}`
-							: (hasCreateSelection() ? `${escapeHtml(sourceLabel)}: ${getCreateSelectionCount()} ${escapeHtml(config.strings.imagesSelected || "arquivo(s) selecionado(s)")}` : "Voce pode criar a galeria mesmo sem imagens.")}</div>
+							: (hasCreateSelection() ? `${escapeHtml(sourceLabel)}: ${getCreateSelectionCount()} ${escapeHtml(config.strings.imagesSelected || "arquivo(s) selecionado(s)")}` : "Você pode criar a galeria mesmo sem imagens.")}</div>
 						<div class="mlgp-actions">
 							<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-close-create-modal="1">Cancelar</button>
 							<button type="button" class="mlgp-button mlgp-button--accent" data-mlgp-submit-create-gallery="1">${escapeHtml(getCreateSubmitLabel())}</button>
@@ -1358,12 +1359,12 @@
 						<div class="mlgp-add-images-page__hero-stats">
 							<span class="mlgp-add-images-chip"><strong>Fonte</strong><em>${escapeHtml(sourceLabel)}</em></span>
 							<span class="mlgp-add-images-chip"><strong>Status</strong><em>${escapeHtml(statusLabel)}</em></span>
-							<span class="mlgp-add-images-chip"><strong>Storage</strong><em>${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</em></span>
+							<span class="mlgp-add-images-chip"><strong>Armazenamento</strong><em>${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</em></span>
 						</div>
 					</div>
 					<div class="mlgp-actions">
 						<a class="mlgp-button mlgp-button--ghost" href="${escapeHtml(getBackUrl())}">${escapeHtml(config.strings.backToGalleriesAction || "Voltar para galerias")}</a>
-						${state.editor.activeId ? `<a class="mlgp-button mlgp-button--accent" href="${escapeHtml(galleryUrl)}">${escapeHtml(config.strings.openGalleryManagerAction || "Abrir manager da galeria")}</a>` : ""}
+						${state.editor.activeId ? `<a class="mlgp-button mlgp-button--accent" href="${escapeHtml(galleryUrl)}">${escapeHtml(config.strings.openGalleryManagerAction || "Abrir gerenciador da galeria")}</a>` : ""}
 					</div>
 				</div>
 				<div class="mlgp-add-images-layout">
@@ -1374,7 +1375,7 @@
 						</div>
 						<div class="mlgp-add-images-page__form">
 							<div class="mlgp-field">
-								<label for="mlgp-inline-gallery-title">Titulo da galeria</label>
+								<label for="mlgp-inline-gallery-title">Título da galeria</label>
 								<input id="mlgp-inline-gallery-title" type="text" value="${escapeHtml(state.createModal.title)}" data-mlgp-create-field="title" placeholder="Ex.: Evento Samba Oke">
 							</div>
 							<div class="mlgp-modal__grid">
@@ -1392,7 +1393,7 @@
 								</div>
 							</div>
 							<div class="mlgp-field">
-								<label for="mlgp-inline-gallery-description">Descricao</label>
+								<label for="mlgp-inline-gallery-description">Descrição</label>
 								<textarea id="mlgp-inline-gallery-description" data-mlgp-create-field="description" placeholder="Opcional">${escapeHtml(state.createModal.description)}</textarea>
 							</div>
 						</div>
@@ -1414,7 +1415,7 @@
 								${hasServerImport() ? `
 									<button type="button" class="mlgp-source-card ${state.createModal.source === "server" ? "is-active" : ""}" data-mlgp-open-create-source="server">
 										<strong>${escapeHtml(config.strings.serverImportAction || "Pasta do servidor")}</strong>
-										<span>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta ja existente no servidor")}</span>
+										<span>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta já existente no servidor")}</span>
 									</button>
 								` : ""}
 							</div>
@@ -1428,7 +1429,7 @@
 										<div class="mlgp-next-dropzone__icon" aria-hidden="true">&#8682;</div>
 										<strong>${escapeHtml(dropTitle)}</strong>
 										<p>${escapeHtml(sourceDescription)}</p>
-										<p class="mlgp-next-dropzone__path">Diretorio: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</p>
+										<p class="mlgp-next-dropzone__path">Diretório: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</p>
 										${renderCreateFilesList()}
 									</div>
 								`}
@@ -1454,9 +1455,9 @@
 							<h3>Fluxo comercial</h3>
 							<p>Monte a galeria no mesmo passo, com origem controlada, status definido e entrega pronta para shortcode.</p>
 							<div class="mlgp-add-images-steps">
-								<div class="mlgp-add-images-step"><strong>1.</strong><span>Defina o titulo, o slug e o status da nova galeria.</span></div>
+								<div class="mlgp-add-images-step"><strong>1.</strong><span>Defina o título, o slug e o status da nova galeria.</span></div>
 								<div class="mlgp-add-images-step"><strong>2.</strong><span>Escolha a origem dos arquivos e envie computador, pasta local, ZIP ou pasta do servidor.</span></div>
-								<div class="mlgp-add-images-step"><strong>3.</strong><span>O plugin cria a galeria, salva no storage proprio e entrega o shortcode pronto para uso.</span></div>
+								<div class="mlgp-add-images-step"><strong>3.</strong><span>O plugin cria a galeria, salva no armazenamento próprio e entrega o shortcode pronto para uso.</span></div>
 							</div>
 						</div>
 						<div class="mlgp-add-images-sidecard">
@@ -1464,15 +1465,15 @@
 							<div class="mlgp-add-images-sidecard__facts">
 								<div><strong>Origem ativa</strong><span>${escapeHtml(sourceLabel)}</span></div>
 								<div><strong>Status</strong><span>${escapeHtml(statusLabel)}</span></div>
-								<div><strong>Storage</strong><span>${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</span></div>
+								<div><strong>Armazenamento</strong><span>${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</span></div>
 							</div>
 						</div>
 						${activeShortcode ? `
-							${renderShortcodeBox("Ultima galeria criada", activeShortcode)}
+							${renderShortcodeBox("Última galeria criada", activeShortcode)}
 						` : `
 							<div class="mlgp-add-images-sidecard">
 								<span class="mlgp-add-images-sidecard__label">Shortcode pronto</span>
-								<p>Depois da criacao, o shortcode nativo da galeria aparece aqui para copiar e publicar.</p>
+								<p>Depois da criação, o shortcode nativo da galeria aparece aqui para copiar e publicar.</p>
 							</div>
 						`}
 					</aside>
@@ -1541,7 +1542,7 @@
 						<div class="mlgp-actions mlgp-actions--bulk">
 							<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-bulk-action="rotate_left" ${selectedCount ? "" : "disabled"}>${escapeHtml(config.strings.bulkRotateLeft || "Rotacionar 90° para a esquerda")}</button>
 							<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-bulk-action="rotate_right" ${selectedCount ? "" : "disabled"}>${escapeHtml(config.strings.bulkRotateRight || "Rotacionar 90° para a direita")}</button>
-							<button type="button" class="mlgp-button" data-mlgp-bulk-action="regenerate" ${selectedCount ? "" : "disabled"}>${escapeHtml(config.strings.bulkRegenerate || "Regenerar previews")}</button>
+							<button type="button" class="mlgp-button" data-mlgp-bulk-action="regenerate" ${selectedCount ? "" : "disabled"}>${escapeHtml(config.strings.bulkRegenerate || "Regenerar prévias")}</button>
 						</div>
 					</section>
 				`;
@@ -1568,7 +1569,7 @@
 			return `
 				<section class="mlgp-panel mlgp-panel--wide">
 					<div class="mlgp-empty">
-						<p>Crie ou selecione uma galeria para abrir o manager de imagens.</p>
+						<p>Crie ou selecione uma galeria para abrir o gerenciador de imagens.</p>
 						<div class="mlgp-actions mlgp-actions--center">
 							${isAddImagesPage
 								? `<button type="button" class="mlgp-button mlgp-button--accent" data-mlgp-open-create-source="${escapeHtml(state.createModal.source || "files")}">${escapeHtml(config.strings.addImagesPrimaryAction || "Criar galeria com imagens")}</button>`
@@ -1593,7 +1594,7 @@
 				<div class="mlgp-editor" data-mlgp-editor-shell="1">
 					<div class="mlgp-editor__toolbar">
 						<div>
-							<h2>${escapeHtml(state.editor.gallery.title || "Galeria sem titulo")}</h2>
+							<h2>${escapeHtml(state.editor.gallery.title || "Galeria sem título")}</h2>
 							<div class="mlgp-list__meta">
 								<span class="mlgp-pill">ID ${Number(state.editor.gallery.id || 0)}</span>
 								<span>slug: ${escapeHtml(state.editor.gallery.slug || "")}</span>
@@ -1604,10 +1605,10 @@
 							</div>
 						</div>
 						<div class="mlgp-actions">
-							<span class="mlgp-status-pill ${hasPendingChanges() ? "is-warning" : "is-clean"}" data-mlgp-editor-status>${hasPendingChanges() ? "Alteracoes pendentes" : "Sincronizado"}</span>
+							<span class="mlgp-status-pill ${hasPendingChanges() ? "is-warning" : "is-clean"}" data-mlgp-editor-status>${hasPendingChanges() ? "Alterações pendentes" : "Sincronizado"}</span>
 							${!isAddImagesPage ? `<button type="button" class="mlgp-button mlgp-button--ghost" data-mlgp-close-editor="1">${escapeHtml(config.strings.backToGalleriesAction || "Voltar para galerias")}</button>` : ""}
 							<button type="button" class="mlgp-button mlgp-button--accent" data-mlgp-open-upload="files">Adicionar imagens</button>
-							<button type="button" class="mlgp-button" data-mlgp-save-all="1" ${hasPendingChanges() ? "" : "disabled"}>Salvar alteracoes</button>
+							<button type="button" class="mlgp-button" data-mlgp-save-all="1" ${hasPendingChanges() ? "" : "disabled"}>Salvar alterações</button>
 						</div>
 					</div>
 					<div class="mlgp-editor-layout">
@@ -1625,7 +1626,7 @@
 							<section class="mlgp-editor-panel">
 								<h3>Dados da galeria</h3>
 								<div class="mlgp-field">
-									<label for="mlgp-editor-gallery-title">Titulo</label>
+									<label for="mlgp-editor-gallery-title">Título</label>
 									<input id="mlgp-editor-gallery-title" type="text" value="${escapeHtml(state.editor.form.title)}" data-mlgp-gallery-field="title">
 								</div>
 								<div class="mlgp-field">
@@ -1641,13 +1642,13 @@
 									</select>
 								</div>
 								<div class="mlgp-field">
-									<label for="mlgp-editor-gallery-description">Descricao</label>
+									<label for="mlgp-editor-gallery-description">Descrição</label>
 									<textarea id="mlgp-editor-gallery-description" data-mlgp-gallery-field="description">${escapeHtml(state.editor.form.description)}</textarea>
 								</div>
 								<div class="mlgp-field">
-									<label for="mlgp-editor-gallery-published-at">Data de publicacao</label>
+									<label for="mlgp-editor-gallery-published-at">Data de publicação</label>
 									<input id="mlgp-editor-gallery-published-at" type="datetime-local" value="${escapeHtml((state.editor.form.publishedAt || "").replace(" ", "T").substring(0, 16))}" data-mlgp-gallery-field="publishedAt">
-									<small class="mlgp-field__hint">Data do evento ou publicacao. Editavel para eventos retroativos.</small>
+									<small class="mlgp-field__hint">Data do evento ou publicação. Editável para eventos retroativos.</small>
 								</div>
 								<div class="mlgp-field mlgp-field--inline-dates">
 									<div>
@@ -1661,8 +1662,8 @@
 								</div>
 							</section>
 							<section class="mlgp-editor-panel">
-								<h3>Exibicao da galeria</h3>
-								<p class="mlgp-panel__intro">Defina o modo visual principal do shortcode e os ajustes base de grid, texto e navegacao visual.</p>
+								<h3>Exibição da galeria</h3>
+								<p class="mlgp-panel__intro">Defina o modo visual principal do shortcode e os ajustes base de grid, texto e navegação visual.</p>
 								<div class="mlgp-preset-grid">
 									${getGalleryPresets().map((preset) => `
 										<button type="button" class="mlgp-preset-card ${state.editor.form.displayType === preset.displayType ? "is-active" : ""}" data-mlgp-apply-preset="${escapeHtml(preset.id)}">
@@ -1672,7 +1673,7 @@
 									`).join("")}
 								</div>
 								<div class="mlgp-field">
-									<label for="mlgp-editor-display-type">Display type</label>
+									<label for="mlgp-editor-display-type">Tipo de exibição</label>
 									<select id="mlgp-editor-display-type" data-mlgp-gallery-field="displayType">
 										<option value="grid" ${state.editor.form.displayType === "grid" ? "selected" : ""}>Thumbnails Grid</option>
 										<option value="tile" ${state.editor.form.displayType === "tile" ? "selected" : ""}>Tile</option>
@@ -1698,7 +1699,7 @@
 										<input id="mlgp-editor-columns-mobile" type="number" min="1" max="4" value="${Number(state.editor.form.columnsMobile || 2)}" data-mlgp-gallery-field="columnsMobile">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-card-gap">Espacamento</label>
+										<label for="mlgp-editor-card-gap">Espaçamento</label>
 										<input id="mlgp-editor-card-gap" type="number" min="0" max="48" value="${Number(state.editor.form.cardGap || 18)}" data-mlgp-gallery-field="cardGap">
 									</div>
 								</div>
@@ -1708,15 +1709,15 @@
 								</label>
 								<label class="mlgp-check">
 									<input type="checkbox" ${Number(state.editor.form.enableFrontendFilters || 0) ? "checked" : ""} data-mlgp-gallery-field="enableFrontendFilters">
-									<span>Exibir busca e filtro por tag no frontend desta galeria</span>
+									<span>Exibir busca e filtro por tag no site desta galeria</span>
 								</label>
 								<div class="mlgp-editor-fields">
 									<label class="mlgp-check">
 										<input type="checkbox" ${Number(state.editor.form.paginationEnabled || 0) ? "checked" : ""} data-mlgp-gallery-field="paginationEnabled">
-										<span>Paginar esta galeria no frontend</span>
+										<span>Paginar esta galeria no site</span>
 									</label>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-items-per-page">Imagens por pagina</label>
+										<label for="mlgp-editor-items-per-page">Imagens por página</label>
 										<input id="mlgp-editor-items-per-page" type="number" min="500" max="5000" value="${perPageValue(state.editor.form.itemsPerPage)}" data-mlgp-gallery-field="itemsPerPage">
 									</div>
 								</div>
@@ -1730,34 +1731,34 @@
 								</label>
 								<label class="mlgp-check">
 									<input type="checkbox" ${Number(state.editor.form.showTitles || 0) ? "checked" : ""} data-mlgp-gallery-field="showTitles">
-									<span>Exibir titulos das imagens no frontend</span>
+									<span>Exibir títulos das imagens no site</span>
 								</label>
 								<label class="mlgp-check">
 									<input type="checkbox" ${Number(state.editor.form.showCaptions || 0) ? "checked" : ""} data-mlgp-gallery-field="showCaptions">
-									<span>Exibir legendas das imagens no frontend</span>
+									<span>Exibir legendas das imagens no site</span>
 								</label>
 								<label class="mlgp-check">
 									<input type="checkbox" ${Number(state.editor.form.showItemTags || 0) ? "checked" : ""} data-mlgp-gallery-field="showItemTags">
-									<span>Exibir tags das imagens no frontend</span>
+									<span>Exibir tags das imagens no site</span>
 								</label>
 								<div class="mlgp-editor-fields">
 									<div class="mlgp-field">
-										<label for="mlgp-editor-heading-font-size">Tamanho do titulo principal (px)</label>
+										<label for="mlgp-editor-heading-font-size">Tamanho do título principal (px)</label>
 										<input id="mlgp-editor-heading-font-size" type="number" min="20" max="96" value="${Number(state.editor.form.headingFontSize || DEFAULT_HEADING_FONT_SIZE)}" data-mlgp-gallery-field="headingFontSize">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-heading-color">Cor do titulo principal</label>
-										<input id="mlgp-editor-heading-color" type="color" value="${escapeHtml(state.editor.form.headingColor || "#172033")}" data-mlgp-gallery-field="headingColor">
+										<label for="mlgp-editor-heading-color">Cor do título principal</label>
+										<input id="mlgp-editor-heading-color" type="color" value="${escapeHtml(state.editor.form.headingColor || PAL.ink)}" data-mlgp-gallery-field="headingColor">
 									</div>
 								</div>
 								<div class="mlgp-editor-fields">
 									<div class="mlgp-field">
-										<label for="mlgp-editor-item-title-font-size">Tamanho do titulo das imagens (px)</label>
+										<label for="mlgp-editor-item-title-font-size">Tamanho do título das imagens (px)</label>
 										<input id="mlgp-editor-item-title-font-size" type="number" min="10" max="48" value="${Number(state.editor.form.itemTitleFontSize || 18)}" data-mlgp-gallery-field="itemTitleFontSize">
 									</div>
 									<div class="mlgp-field">
-										<label for="mlgp-editor-item-title-color">Cor do titulo das imagens</label>
-										<input id="mlgp-editor-item-title-color" type="color" value="${escapeHtml(state.editor.form.itemTitleColor || "#172033")}" data-mlgp-gallery-field="itemTitleColor">
+										<label for="mlgp-editor-item-title-color">Cor do título das imagens</label>
+										<input id="mlgp-editor-item-title-color" type="color" value="${escapeHtml(state.editor.form.itemTitleColor || PAL.ink)}" data-mlgp-gallery-field="itemTitleColor">
 									</div>
 								</div>
 								<div class="mlgp-field">
@@ -1767,7 +1768,7 @@
 								<div class="mlgp-editor-fields">
 									<label class="mlgp-check">
 										<input type="checkbox" ${Number(state.editor.form.slideshowAutoplay || 0) ? "checked" : ""} data-mlgp-gallery-field="slideshowAutoplay">
-										<span>Autoplay no slideshow</span>
+										<span>Reprodução automática no slideshow</span>
 									</label>
 									<label class="mlgp-check">
 										<input type="checkbox" ${Number(state.editor.form.slideshowShowArrows || 0) ? "checked" : ""} data-mlgp-gallery-field="slideshowShowArrows">
@@ -1786,8 +1787,8 @@
 							<section class="mlgp-editor-panel">
 								<h3>Shortcodes</h3>
 								<div class="mlgp-shortcode-stack">
-									${renderShortcodeBox("Padrao", shortcode)}
-									${renderShortcodeBox("URL canonica", publicUrl)}
+									${renderShortcodeBox("Padrão", shortcode)}
+									${renderShortcodeBox("URL canônica", publicUrl)}
 									${renderShortcodeBox("Compatibilidade", legacyShortcode)}
 								</div>
 								<p class="mlgp-panel__intro">Storage: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</p>
@@ -1821,13 +1822,13 @@
 										${hasServerImport() ? `
 											<div class="mlgp-source-card mlgp-source-card--compact mlgp-source-card--server">
 												<strong>${escapeHtml(config.strings.serverImportAction || "Pasta do servidor")}</strong>
-												<span>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta ja existente no servidor")}</span>
+												<span>${escapeHtml(config.strings.serverImportHint || "Importar imagens de uma pasta já existente no servidor")}</span>
 											</div>
 										` : ""}
 									</div>
 									<div class="mlgp-scan-storage-row">
 										<strong>Escanear pasta de armazenamento</strong>
-										<span>Sincronize imagens enviadas via FTP. Registros existentes sao atualizados sem duplicar.</span>
+										<span>Sincronize imagens enviadas via FTP. Registros existentes são atualizados sem duplicar.</span>
 										<div class="mlgp-scan-storage-filter">
 											<input type="text" data-mlgp-scan-filter="1" placeholder="Filtrar pastas..." autocomplete="off">
 										</div>
@@ -1838,8 +1839,8 @@
 											<button type="button" class="mlgp-button mlgp-button--accent" data-mlgp-scan-folder="1" ${state.upload.uploading ? "disabled" : ""}>Escanear</button>
 										</div>
 									</div>
-									<strong>Diretorio: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</strong>
-									<p>Arraste imagens para esta area ou use os atalhos acima para subir arquivos, pasta local ou um ZIP diretamente para a galeria.</p>
+									<strong>Diretório: ${escapeHtml(config.storageLabel || "wp-content/ml-gallery")}</strong>
+									<p>Arraste imagens para esta área ou use os atalhos acima para subir arquivos, pasta local ou um ZIP diretamente para a galeria.</p>
 									${renderServerImportFields("upload")}
 									<div class="mlgp-upload-progress" data-mlgp-upload-progress ${state.upload.uploading || state.upload.progress > 0 ? "" : "hidden"}>
 										<div class="mlgp-upload-progress__bar">
@@ -1852,11 +1853,11 @@
 							<section class="mlgp-editor-panel mlgp-editor-panel--wide">
 								<div class="mlgp-panel-header-inline">
 									<div>
-										<h3>Manager de imagens</h3>
-										<p class="mlgp-panel__intro">${getViewMode() === "visual" ? "Visualize e selecione a capa. Ative o modo avancado para editar campos." : "Edite titulo, legenda, alt, link, visibilidade, capa, tags e organize a ordem."}</p>
+										<h3>Gerenciador de imagens</h3>
+										<p class="mlgp-panel__intro">${getViewMode() === "visual" ? "Visualize e selecione a capa. Ative o modo avançado para editar campos." : "Edite título, legenda, alt, link, visibilidade, capa, tags e organize a ordem."}</p>
 									</div>
 									<div class="mlgp-list__meta">
-										<button type="button" class="mlgp-button ${getViewMode() === "advanced" ? "mlgp-button--accent" : "mlgp-button--ghost"} mlgp-button--sm" data-mlgp-toggle-view="1">${getViewMode() === "visual" ? "Avancado" : "Visual"}</button>
+										<button type="button" class="mlgp-button ${getViewMode() === "advanced" ? "mlgp-button--accent" : "mlgp-button--ghost"} mlgp-button--sm" data-mlgp-toggle-view="1">${getViewMode() === "visual" ? "Avançado" : "Visual"}</button>
 										<span>${items.length} imagens</span>
 										<span>${selectedCount} selecionadas</span>
 									</div>
@@ -1947,7 +1948,7 @@
 		const filtered = getFilteredGalleries();
 		const emptyListMessage = state.searchTerm
 			? String(config.strings.noGalleryFound || "Nenhuma galeria encontrada para a busca aplicada.")
-			: "Nenhuma galeria criada ainda. Use o botao para adicionar a primeira.";
+			: "Nenhuma galeria criada ainda. Use o botão para adicionar a primeira.";
 
 		if (state.editor.activeId) {
 			root.innerHTML = `
@@ -1966,9 +1967,9 @@
 			root.innerHTML = `
 				<section class="mlgp-stats mlgp-stats--dashboard">
 					${renderMetricCard("Galerias", String(totals.galleries), "Base ativa do plugin")}
-					${renderMetricCard("Imagens", String(totals.images), "Arquivos no storage proprio")}
+					${renderMetricCard("Imagens", String(totals.images), "Arquivos no armazenamento próprio")}
 					${renderMetricCard("Publicadas", String(totals.published), "Galerias prontas para shortcode")}
-					${renderMetricCard("Storage", config.storageLabel || "wp-content/ml-gallery", "Diretorio proprio", "storage")}
+					${renderMetricCard("Armazenamento", config.storageLabel || "wp-content/ml-gallery", "Diretório próprio", "storage")}
 				</section>
 				${renderAddImagesPage()}
 				${state.createModal.open ? renderCreateModal() : ""}
@@ -1979,12 +1980,12 @@
 					${renderMetricCard("Galerias", String(totals.galleries), "Total cadastrado no produto")}
 					${renderMetricCard("Imagens", String(totals.images), "Itens armazenados no plugin")}
 					${renderMetricCard("Publicadas", String(totals.published), "Galerias prontas para shortcode")}
-					${renderMetricCard("Storage", config.storageLabel || "wp-content/ml-gallery", "Diretorio proprio", "storage")}
+					${renderMetricCard("Armazenamento", config.storageLabel || "wp-content/ml-gallery", "Diretório próprio", "storage")}
 				</section>
 				<section class="mlgp-panel mlgp-gallery-dashboard">
 					<div class="mlgp-gallery-toolbar">
 						<div class="mlgp-gallery-toolbar__meta">
-							<span class="mlgp-pill">${filtered.length} visiveis</span>
+							<span class="mlgp-pill">${filtered.length} visíveis</span>
 							<span>${totals.galleries} galerias no total</span>
 							<span>${totals.images} imagens</span>
 						</div>
@@ -2342,10 +2343,10 @@
 	function createUploadError(error, uploadedCount, totalFiles, lastEditor) {
 		const baseMessage = error instanceof Error && error.message
 			? error.message
-			: (config.strings.genericError || "Nao foi possivel concluir a operacao.");
+			: (config.strings.genericError || "Não foi possível concluir a operação.");
 		const wrappedError = new Error(
 			uploadedCount > 0
-				? `Falha apos enviar ${uploadedCount} de ${totalFiles} imagens. ${baseMessage}`
+				? `Falha após enviar ${uploadedCount} de ${totalFiles} imagens. ${baseMessage}`
 				: baseMessage
 		);
 
@@ -2743,7 +2744,7 @@
 
 	function createGalleryWithUploads() {
 		if (!String(state.createModal.title || "").trim()) {
-			showNotice("Informe um titulo para a galeria.", "error");
+			showNotice("Informe um título para a galeria.", "error");
 			return Promise.resolve(false);
 		}
 
@@ -3609,7 +3610,7 @@
 				return;
 			}
 
-			if (action === "regenerate" && !window.confirm(config.strings.confirmRegenerateSelectedItems || "Deseja regenerar as previews das imagens selecionadas?")) {
+			if (action === "regenerate" && !window.confirm(config.strings.confirmRegenerateSelectedItems || "Deseja regenerar as prévias das imagens selecionadas?")) {
 				return;
 			}
 

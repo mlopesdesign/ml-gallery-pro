@@ -64,7 +64,7 @@
 		fill.style.width = pct + '%';
 		bar.setAttribute('aria-valuenow', String(pct));
 		if (running) {
-			var unit = j.job === 'backup' ? 'tabelas' : (j.job === 'undo' ? 'do registro' : (j.job === 'scan' && j.phase === 'locate' ? 'pastas (procurando as sumidas)' : 'albuns'));
+			var unit = j.job === 'backup' ? 'tabelas' : (j.job === 'undo' ? 'do registro' : (j.job === 'scan' && j.phase === 'locate' ? 'pastas (procurando as sumidas)' : 'álbuns'));
 			var extra = (j.job === 'fix' || j.job === 'convert' || j.job === 'thumbs' || j.job === 'undo') ? ' - ' + num(j.changed) + ' alterados' + (Number(j.errors) ? ', ' + num(j.errors) + ' mantidos como estavam' : '') : '';
 			line.textContent = (JOBS[j.job] || j.job) + ': ' + (j.job === 'undo' ? pct + '%' : num(j.done) + ' de ' + num(j.total) + ' ' + unit + ' (' + pct + '%)') + extra;
 			setMsg('');
@@ -194,7 +194,7 @@
 		runs.forEach(function (r) {
 			var row = el('tr');
 			row.appendChild(el('td', '', when(r.at)));
-			row.appendChild(el('td', '', (r.job === 'convert' ? 'Conversão para WebP' : (r.job === 'thumbs' ? 'Miniaturas criadas' : r.job === 'restore' ? 'Fotos sumidas repostas' : 'Correção de nomes')) + (r.gallery ? ' - album #' + r.gallery : ' - todos os álbuns')));
+			row.appendChild(el('td', '', (r.job === 'convert' ? 'Conversão para WebP' : (r.job === 'thumbs' ? 'Miniaturas criadas' : r.job === 'restore' ? 'Fotos sumidas repostas' : 'Correção de nomes')) + (r.gallery ? ' - álbum #' + r.gallery : ' - todos os álbuns')));
 			row.appendChild(el('td', '', num(r.changed)));
 			var td = el('td');
 			if (r.undone) { td.textContent = 'Desfeita'; }
