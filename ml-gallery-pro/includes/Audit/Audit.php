@@ -383,7 +383,7 @@ final class Audit {
 			case 'token':
 				return $this->make_token( sanitize_key( (string) ( $args['what'] ?? '' ) ) );
 		}
-		return new \WP_Error( 'mlgp_audit_op', __( 'Operacao desconhecida.', 'ml-gallery-pro' ) );
+		return new \WP_Error( 'mlgp_audit_op', __( 'Operação desconhecida.', 'ml-gallery-pro' ) );
 	}
 
 	/**
@@ -395,9 +395,10 @@ final class Audit {
 	 */
 	private function start( string $job, array $args ) {
 		global $wpdb;
+		$this->ls_cache = [];
 		$cur = $this->state();
 		if ( ! empty( $cur['job'] ) && empty( $cur['finished'] ) && ( time() - (int) ( $cur['updated'] ?? 0 ) ) < 120 ) {
-			return new \WP_Error( 'mlgp_audit_busy', __( 'Ja existe um trabalho em andamento. Aguarde terminar ou cancele.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_audit_busy', __( 'Já existe um trabalho em andamento. Aguarde terminar ou cancele.', 'ml-gallery-pro' ) );
 		}
 		$tables = Installer::get_tables();
 		$gid    = absint( $args['gallery_id'] ?? 0 );
@@ -415,7 +416,7 @@ final class Audit {
 		$ids = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$tables['galleries']} ORDER BY id" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
 		if ( $gid > 0 ) {
 			if ( ! in_array( $gid, $ids, true ) ) {
-				return new \WP_Error( 'mlgp_audit_gallery', __( 'Galeria nao encontrada.', 'ml-gallery-pro' ) );
+				return new \WP_Error( 'mlgp_audit_gallery', __( 'Galeria não encontrada.', 'ml-gallery-pro' ) );
 			}
 			$ids = [ $gid ];
 		}
@@ -442,17 +443,17 @@ final class Audit {
 			case 'thumbs':
 				$report = get_option( self::OPT_REPORT, [] );
 				if ( empty( $report['finished'] ) ) {
-					return new \WP_Error( 'mlgp_audit_noscan', __( 'Rode a conferencia banco x disco antes de corrigir.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_audit_noscan', __( 'Rode a conferência banco x disco antes de corrigir.', 'ml-gallery-pro' ) );
 				}
 				if ( ! empty( $report['stale'] ) ) {
-					return new \WP_Error( 'mlgp_audit_noscan', __( 'Houve um desfazer depois da ultima conferencia. Rode a conferencia banco x disco de novo antes de corrigir.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_audit_noscan', __( 'Houve um desfazer depois da última conferência. Rode a conferência banco x disco de novo antes de corrigir.', 'ml-gallery-pro' ) );
 				}
 				$backup = get_option( self::OPT_BACKUP, [] );
 				if ( empty( $backup['verified'] ) || (int) ( $backup['at'] ?? 0 ) < ( time() - 2 * DAY_IN_SECONDS ) ) {
-					return new \WP_Error( 'mlgp_audit_nobackup', __( 'Salve a copia das tabelas antes de corrigir (a ultima copia conferida tem mais de 2 dias ou nao existe).', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_audit_nobackup', __( 'Salve a cópia das tabelas antes de corrigir (a última cópia conferida tem mais de 2 dias ou não existe).', 'ml-gallery-pro' ) );
 				}
 				if ( 'fix' !== $job && ! $this->webp_supported() ) {
-					return new \WP_Error( 'mlgp_audit_nowebp', __( 'Este servidor nao gera WebP (falta suporte no GD/Imagick).', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_audit_nowebp', __( 'Este servidor não gera WebP (falta suporte no GD/Imagick).', 'ml-gallery-pro' ) );
 				}
 				$state['ids']   = $ids;
 				$state['total'] = count( $ids );
@@ -470,10 +471,10 @@ final class Audit {
 				$runs = get_option( self::OPT_RUNS, [] );
 				$runs = is_array( $runs ) ? $runs : [];
 				if ( '' === $run || ! isset( $runs[ $run ] ) ) {
-					return new \WP_Error( 'mlgp_audit_norun', __( 'Nao ha correcao registrada com esse codigo para desfazer.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_audit_norun', __( 'Não há correção registrada com esse código para desfazer.', 'ml-gallery-pro' ) );
 				}
 				if ( ! empty( $runs[ $run ]['undone'] ) ) {
-					return new \WP_Error( 'mlgp_audit_undone', __( 'Esta correcao ja foi desfeita.', 'ml-gallery-pro' ) );
+					return new \WP_Error( 'mlgp_audit_undone', __( 'Esta correção já foi desfeita.', 'ml-gallery-pro' ) );
 				}
 				// A lista esta na ordem em que as rodadas foram feitas: so a mais recente ainda ativa pode ser desfeita.
 				$after = false;
@@ -483,7 +484,7 @@ final class Audit {
 						continue;
 					}
 					if ( $after && empty( $other['undone'] ) && (int) $other['changed'] > 0 ) {
-						return new \WP_Error( 'mlgp_audit_order', __( 'Desfaca primeiro a correcao mais recente.', 'ml-gallery-pro' ) );
+						return new \WP_Error( 'mlgp_audit_order', __( 'Desfaça primeiro a correção mais recente.', 'ml-gallery-pro' ) );
 					}
 				}
 				if ( ! is_file( $file ) ) {
@@ -570,7 +571,7 @@ final class Audit {
 			'at'      => time(),
 			'c'       => [ 'ok' => 0, 'ext' => 0, 'case' => 0, 'dup' => 0, 'moved' => 0, 'missing' => 0 ],
 			'aux'     => [ 't_ok' => 0, 't_ext' => 0, 't_case' => 0, 't_missing' => 0, 't_none' => 0, 'l_ok' => 0, 'l_ext' => 0, 'l_case' => 0, 'l_missing' => 0, 'm_ok' => 0, 'm_ext' => 0, 'm_case' => 0, 'm_missing' => 0 ],
-			'fmt'     => [ 'f_webp' => 0, 'f_other' => 0, 't_webp' => 0, 't_other' => 0 ],
+			'fmt'     => [ 'f_webp' => 0, 'f_other' => 0, 't_webp' => 0, 't_other' => 0, 'l_webp' => 0, 'l_other' => 0, 'm_webp' => 0, 'm_other' => 0 ],
 			'fix'     => [],
 			'missing' => [],
 			'dup'     => [],
@@ -656,7 +657,7 @@ final class Audit {
 					$f_there = $f_there || 'f' === $key;
 					$t_there = $t_there || 't' === $key;
 				}
-				if ( ( 'f' === $key || 't' === $key ) && 'missing' !== $class ) {
+				if ( 'missing' !== $class ) {
 					$is_webp = 'webp' === self::ext( $real );
 					$res['fmt'][ $key . ( $is_webp ? '_webp' : '_other' ) ]++;
 					if ( ! $is_webp && in_array( self::ext( $real ), [ 'jpg', 'jpeg', 'png' ], true ) ) {
@@ -759,7 +760,7 @@ final class Audit {
 		// Fecha o relatorio.
 		$this->build_report( 0 === (int) $s['gallery'] );
 		$s['finished'] = true;
-		$s['message']  = __( 'Conferencia concluida.', 'ml-gallery-pro' );
+		$s['message']  = __( 'Conferência concluída.', 'ml-gallery-pro' );
 		return $s;
 	}
 
@@ -880,7 +881,7 @@ final class Audit {
 			'rows'       => 0,
 			'c'          => [ 'ok' => 0, 'ext' => 0, 'case' => 0, 'dup' => 0, 'moved' => 0, 'missing' => 0 ],
 			'aux'        => [],
-			'fmt'        => [ 'f_webp' => 0, 'f_other' => 0, 't_webp' => 0, 't_other' => 0 ],
+			'fmt'        => [ 'f_webp' => 0, 'f_other' => 0, 't_webp' => 0, 't_other' => 0, 'l_webp' => 0, 'l_other' => 0, 'm_webp' => 0, 'm_other' => 0 ],
 			'fix'        => 0,
 			'conv'       => 0,
 			'thumbs'     => 0,
@@ -955,7 +956,7 @@ final class Audit {
 	private function gallery_report( int $gid ) {
 		$r = $this->read_json( $this->data_dir() . '/scan/g' . $gid . '.json' );
 		if ( ! $r ) {
-			return new \WP_Error( 'mlgp_audit_gallery', __( 'Galeria ainda nao conferida.', 'ml-gallery-pro' ) );
+			return new \WP_Error( 'mlgp_audit_gallery', __( 'Galeria ainda não conferida.', 'ml-gallery-pro' ) );
 		}
 		$r['fix']     = array_slice( (array) $r['fix'], 0, 500 );
 		$r['conv']    = count( (array) $r['conv'] );
@@ -1060,7 +1061,7 @@ final class Audit {
 		if ( ! $fh ) {
 			$s['finished'] = true;
 			$s['errors']   = 1;
-			$s['message']  = __( 'Nao foi possivel gravar o arquivo da copia.', 'ml-gallery-pro' );
+			$s['message']  = __( 'Não foi possível gravar o arquivo da cópia.', 'ml-gallery-pro' );
 			return $s;
 		}
 		if ( 0 === (int) $s['pos'] && 0 === (int) $s['last'] && empty( $s['rows'] ) ) {
@@ -1165,7 +1166,7 @@ final class Audit {
 		);
 		$s['finished'] = true;
 		$s['errors']   = $ok ? 0 : 1;
-		$s['message']  = $ok ? __( 'Copia das tabelas salva e conferida.', 'ml-gallery-pro' ) : __( 'A copia foi gravada, mas a contagem nao bateu com o banco. Nada sera corrigido com ela.', 'ml-gallery-pro' );
+		$s['message']  = $ok ? __( 'Cópia das tabelas salva e conferida.', 'ml-gallery-pro' ) : __( 'A cópia foi gravada, mas a contagem não bateu com o banco. Nada será corrigido com ela.', 'ml-gallery-pro' );
 		return $s;
 	}
 
@@ -1335,7 +1336,7 @@ final class Audit {
 			$this->build_report( false );
 			$s['finished'] = true;
 			/* translators: 1: changed 2: skipped */
-			$s['message'] = sprintf( __( 'Correcao concluida: %1$d registros apontados para o arquivo certo; %2$d deixados como estavam.', 'ml-gallery-pro' ), (int) $s['changed'], (int) $s['errors'] );
+			$s['message'] = sprintf( __( 'Correção concluída: %1$d registros apontados para o arquivo certo; %2$d deixados como estavam.', 'ml-gallery-pro' ), (int) $s['changed'], (int) $s['errors'] );
 		}
 		return $s;
 	}
@@ -1415,7 +1416,7 @@ final class Audit {
 				$reuse  = false;
 				if ( is_file( $dest ) ) {
 					$like  = '%/' . $wpdb->esc_like( basename( $dest ) );
-					$users = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['gallery_items']} WHERE gallery_id = %d AND ( file_path LIKE %s OR thumb_path LIKE %s OR medium_path LIKE %s OR large_path LIKE %s )", $gid, $like, $like, $like, $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+					$users = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['gallery_items']} WHERE gallery_id = %d AND id <> %d AND ( file_path LIKE %s OR thumb_path LIKE %s OR medium_path LIKE %s OR large_path LIKE %s )", $gid, (int) $row['id'], $like, $like, $like, $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
 					$have  = @getimagesize( $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 					if ( 0 === $users && $have && IMAGETYPE_WEBP === (int) $have[2] && (int) $have[0] === $want_w && (int) $have[1] === $want_h ) {
 						$reuse = true;
@@ -1516,7 +1517,7 @@ final class Audit {
 			$this->build_report( false );
 			$s['finished'] = true;
 			/* translators: 1: converted 2: failed */
-			$s['message'] = sprintf( __( 'Conversao concluida: %1$d imagens em WebP no banco; %2$d nao puderam ser convertidas e ficaram como estavam. Nenhum original foi apagado.', 'ml-gallery-pro' ), (int) $s['changed'], (int) $s['errors'] );
+			$s['message'] = sprintf( __( 'Conversão concluída: %1$d imagens em WebP no banco; %2$d não puderam ser convertidas e ficaram como estavam. Nenhum original foi apagado.', 'ml-gallery-pro' ), (int) $s['changed'], (int) $s['errors'] );
 		}
 		return $s;
 	}
@@ -1580,7 +1581,7 @@ final class Audit {
 			$this->build_report( false );
 			$s['finished'] = true;
 			/* translators: 1: created 2: failed */
-			$s['message'] = sprintf( __( 'Miniaturas concluidas: %1$d fotos com miniatura no cadastro; %2$d nao puderam ser feitas e ficaram como estavam.', 'ml-gallery-pro' ), (int) $s['changed'], (int) $s['errors'] );
+			$s['message'] = sprintf( __( 'Miniaturas concluídas: %1$d fotos com miniatura no cadastro; %2$d não puderam ser feitas e ficaram como estavam.', 'ml-gallery-pro' ), (int) $s['changed'], (int) $s['errors'] );
 		}
 		return $s;
 	}
@@ -1742,7 +1743,7 @@ final class Audit {
 			}
 			$s['finished'] = true;
 			/* translators: %d: items */
-			$s['message'] = sprintf( __( 'Desfeito: %d registros voltaram ao que eram. Rode a conferencia de novo para atualizar os numeros.', 'ml-gallery-pro' ), (int) $s['changed'] );
+			$s['message'] = sprintf( __( 'Desfeito: %d registros voltaram ao que eram. Rode a conferência de novo para atualizar os números.', 'ml-gallery-pro' ), (int) $s['changed'] );
 			$report = get_option( self::OPT_REPORT, [] );
 			if ( is_array( $report ) ) {
 				$report['stale'] = true;
@@ -1791,14 +1792,14 @@ final class Audit {
 			$allowed = true;
 		}
 		if ( ! $allowed ) {
-			wp_die( esc_html__( 'Sem permissao.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'Sem permissão.', 'ml-gallery-pro' ), '', [ 'response' => 403 ] );
 		}
 		nocache_headers();
 		if ( 'backup' === $what ) {
 			$backup = get_option( self::OPT_BACKUP, [] );
 			$file   = is_array( $backup ) && ! empty( $backup['file'] ) ? $this->data_dir() . '/' . basename( (string) $backup['file'] ) : '';
 			if ( '' === $file || ! is_file( $file ) ) {
-				wp_die( esc_html__( 'Ainda nao existe copia das tabelas.', 'ml-gallery-pro' ), '', [ 'response' => 404 ] );
+				wp_die( esc_html__( 'Ainda não existe cópia das tabelas.', 'ml-gallery-pro' ), '', [ 'response' => 404 ] );
 			}
 			header( 'Content-Type: application/octet-stream' );
 			header( 'Content-Disposition: attachment; filename="' . basename( $file ) . '"' );
@@ -1814,7 +1815,7 @@ final class Audit {
 			header( 'Content-Disposition: attachment; filename="fotos-sumidas-por-album.csv"' );
 			$out = fopen( 'php://output', 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			fputcsv( $out, [ 'ID do album', 'Album', 'Fotos no album', 'ID da foto', 'Arquivo', 'Situacao', 'Achada em outra pasta' ], ';' );
+			fputcsv( $out, [ 'ID do álbum', 'Álbum', 'Fotos no álbum', 'ID da foto', 'Arquivo', 'Situação', 'Achada em outra pasta' ], ';' );
 			$list = $this->missing_list( 0 );
 			// Texto que comeca com = + - @ viraria formula ao abrir no Excel.
 			$safe = static function ( $v ) {
@@ -1853,7 +1854,7 @@ final class Audit {
 	 */
 	public function ajax(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( [ 'message' => __( 'Voce nao tem permissao para esta operacao.', 'ml-gallery-pro' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Você não tem permissão para esta operação.', 'ml-gallery-pro' ) ], 403 );
 		}
 		check_ajax_referer( self::NONCE, 'nonce' );
 		$op   = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';
@@ -1947,12 +1948,12 @@ final class Audit {
 	 */
 	public function render_admin(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Voce nao tem permissao para acessar esta pagina.', 'ml-gallery-pro' ) );
+			wp_die( esc_html__( 'Você não tem permissão para acessar esta página.', 'ml-gallery-pro' ) );
 		}
 		?>
 		<div class="wrap mlgp-audit">
 			<h1><?php esc_html_e( 'ML Gallery Pro - Auditoria banco x disco', 'ml-gallery-pro' ); ?> <span class="mlgp-audit-ver"><?php echo esc_html( 'v' . MLGP_VERSION ); ?></span></h1>
-			<p class="description"><?php esc_html_e( 'Confere cada foto cadastrada com o arquivo que existe de verdade no servidor. A correcao so troca o nome do arquivo no cadastro: ordem, legenda, tags, capa e album nao mudam, nenhuma foto e apagada e tudo pode ser desfeito.', 'ml-gallery-pro' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Confere cada foto cadastrada com o arquivo que existe de verdade no servidor. A correção só troca o nome do arquivo no cadastro: ordem, legenda, tags, capa e álbum não mudam, nenhuma foto é apagada e tudo pode ser desfeito.', 'ml-gallery-pro' ); ?></p>
 
 			<div class="mlgp-audit-card" id="mlgp-audit-job" aria-live="polite">
 				<h2><?php esc_html_e( 'Andamento', 'ml-gallery-pro' ); ?></h2>
@@ -1963,7 +1964,7 @@ final class Audit {
 
 			<div class="mlgp-audit-card">
 				<h2><?php esc_html_e( '1. Conferir', 'ml-gallery-pro' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'So leitura. Nada e alterado.', 'ml-gallery-pro' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Só leitura. Nada é alterado.', 'ml-gallery-pro' ); ?></p>
 				<p class="mlgp-audit-actions">
 					<button type="button" class="button button-primary" data-audit="scan"><?php esc_html_e( 'Conferir banco x disco', 'ml-gallery-pro' ); ?></button>
 					<a class="button" id="mlgp-audit-missing" href="#" hidden><?php esc_html_e( 'Baixar lista de fotos sumidas (CSV)', 'ml-gallery-pro' ); ?></a>
@@ -1974,10 +1975,10 @@ final class Audit {
 
 			<div class="mlgp-audit-card">
 				<h2><?php esc_html_e( '2. Proteger', 'ml-gallery-pro' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Salva uma copia das tabelas do ML Gallery Pro e confere se ela abre. A correcao so e liberada com uma copia conferida.', 'ml-gallery-pro' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Salva uma cópia das tabelas do ML Gallery Pro e confere se ela abre. A correção só é liberada com uma cópia conferida.', 'ml-gallery-pro' ); ?></p>
 				<p class="mlgp-audit-actions">
-					<button type="button" class="button" data-audit="backup"><?php esc_html_e( 'Salvar copia das tabelas', 'ml-gallery-pro' ); ?></button>
-					<a class="button" id="mlgp-audit-backup-dl" href="#" hidden><?php esc_html_e( 'Baixar a copia', 'ml-gallery-pro' ); ?></a>
+					<button type="button" class="button" data-audit="backup"><?php esc_html_e( 'Salvar cópia das tabelas', 'ml-gallery-pro' ); ?></button>
+					<a class="button" id="mlgp-audit-backup-dl" href="#" hidden><?php esc_html_e( 'Baixar a cópia', 'ml-gallery-pro' ); ?></a>
 				</p>
 				<p class="mlgp-audit-note" id="mlgp-audit-backup"></p>
 			</div>
@@ -1986,20 +1987,20 @@ final class Audit {
 				<h2><?php esc_html_e( '3. Corrigir', 'ml-gallery-pro' ); ?></h2>
 				<p class="description" id="mlgp-audit-sim"></p>
 				<p class="mlgp-audit-actions">
-					<label class="screen-reader-text" for="mlgp-audit-gallery"><?php esc_html_e( 'Album', 'ml-gallery-pro' ); ?></label>
-					<select id="mlgp-audit-gallery"><option value="0"><?php esc_html_e( 'Escolha um album para testar', 'ml-gallery-pro' ); ?></option></select>
-					<button type="button" class="button" data-audit="fix-one"><?php esc_html_e( 'Corrigir so este album', 'ml-gallery-pro' ); ?></button>
+					<label class="screen-reader-text" for="mlgp-audit-gallery"><?php esc_html_e( 'Álbum', 'ml-gallery-pro' ); ?></label>
+					<select id="mlgp-audit-gallery"><option value="0"><?php esc_html_e( 'Escolha um álbum para testar', 'ml-gallery-pro' ); ?></option></select>
+					<button type="button" class="button" data-audit="fix-one"><?php esc_html_e( 'Corrigir só este álbum', 'ml-gallery-pro' ); ?></button>
 					<button type="button" class="button button-primary" data-audit="fix-all"><?php esc_html_e( 'Corrigir todos, em lotes', 'ml-gallery-pro' ); ?></button>
 				</p>
 				<p class="mlgp-audit-actions">
-					<button type="button" class="button" data-audit="convert-one"><?php esc_html_e( 'Converter JPG/PNG deste album para WebP', 'ml-gallery-pro' ); ?></button>
+					<button type="button" class="button" data-audit="convert-one"><?php esc_html_e( 'Converter JPG/PNG deste álbum para WebP', 'ml-gallery-pro' ); ?></button>
 					<button type="button" class="button" data-audit="convert-all"><?php esc_html_e( 'Converter JPG/PNG de todos para WebP', 'ml-gallery-pro' ); ?></button>
 				</p>
 				<p class="mlgp-audit-actions">
-					<button type="button" class="button" data-audit="thumbs-one"><?php esc_html_e( 'Criar miniaturas que faltam neste album', 'ml-gallery-pro' ); ?></button>
+					<button type="button" class="button" data-audit="thumbs-one"><?php esc_html_e( 'Criar miniaturas que faltam neste álbum', 'ml-gallery-pro' ); ?></button>
 					<button type="button" class="button" data-audit="thumbs-all"><?php esc_html_e( 'Criar miniaturas que faltam em todos', 'ml-gallery-pro' ); ?></button>
 				</p>
-				<p class="mlgp-audit-note"><?php esc_html_e( 'A conversao cria o WebP ao lado do original, confere que abre e so entao troca no cadastro. O original fica onde esta.', 'ml-gallery-pro' ); ?></p>
+				<p class="mlgp-audit-note"><?php esc_html_e( 'A conversão cria o WebP ao lado do original, confere que abre e só então troca no cadastro. O original fica onde está.', 'ml-gallery-pro' ); ?></p>
 			</div>
 
 			<div class="mlgp-audit-card">
@@ -2008,7 +2009,7 @@ final class Audit {
 			</div>
 
 			<div class="mlgp-audit-card">
-				<h2><?php esc_html_e( 'Albuns com diferenca', 'ml-gallery-pro' ); ?></h2>
+				<h2><?php esc_html_e( 'Álbuns com diferença', 'ml-gallery-pro' ); ?></h2>
 				<div id="mlgp-audit-albums" class="mlgp-audit-albums"></div>
 			</div>
 		</div>

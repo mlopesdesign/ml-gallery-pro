@@ -12,7 +12,7 @@
 	var sim = $('mlgp-audit-sim'), select = $('mlgp-audit-gallery'), cancelBtn = document.querySelector('.mlgp-audit-cancel');
 	var busy = false, timer = null, filled = false, netFails = 0;
 
-	var JOBS = { scan: 'Conferindo banco x disco', backup: 'Salvando copia das tabelas', fix: 'Corrigindo registros', convert: 'Convertendo para WebP', thumbs: 'Criando miniaturas', undo: 'Desfazendo correcao' };
+	var JOBS = { scan: 'Conferindo banco x disco', backup: 'Salvando cópia das tabelas', fix: 'Corrigindo registros', convert: 'Convertendo para WebP', thumbs: 'Criando miniaturas', undo: 'Desfazendo correção' };
 
 	function num(n) { return Number(n || 0).toLocaleString('pt-BR'); }
 	function when(ts) { return ts ? new Date(ts * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'; }
@@ -69,7 +69,7 @@
 			line.textContent = (JOBS[j.job] || j.job) + ': ' + (j.job === 'undo' ? pct + '%' : num(j.done) + ' de ' + num(j.total) + ' ' + unit + ' (' + pct + '%)') + extra;
 			setMsg('');
 		} else if (j.job && j.cancelled) {
-			line.textContent = 'Cancelado pelo usuario em ' + when(j.updated) + '.';
+			line.textContent = 'Cancelado pelo usuário em ' + when(j.updated) + '.';
 		} else if (j.job) {
 			line.textContent = (JOBS[j.job] || j.job) + ': terminado em ' + when(j.updated) + '.';
 			setMsg(j.message || '', j.job === 'backup' && Number(j.errors) > 0);
@@ -84,19 +84,19 @@
 		clear(summary);
 		clear(albums);
 		if (!r.finished) {
-			summary.appendChild(el('p', 'mlgp-audit-empty', 'Ainda nao ha conferencia. Clique em "Conferir banco x disco".'));
+			summary.appendChild(el('p', 'mlgp-audit-empty', 'Ainda não há conferência. Clique em "Conferir banco x disco".'));
 			albums.appendChild(el('p', 'mlgp-audit-empty', 'Sem dados ainda.'));
-			sim.textContent = 'Rode a conferencia para ver quantos registros seriam alterados.';
+			sim.textContent = 'Rode a conferência para ver quantos registros seriam alterados.';
 			missingDl.hidden = true;
 			return;
 		}
 		var c = r.c || {}, a = r.aux || {}, f = r.fmt || {};
 		var total = el('p', 'mlgp-audit-total' + (r.closes ? '' : ' is-bad'),
-			(r.closes ? 'A conta fecha: ' : 'ATENCAO, a conta nao fecha: ') + num(r.rows) + ' fotos conferidas em ' + num(r.galleries) + ' albuns; o banco tem ' + num(r.db_rows) + ' fotos em ' + num(r.db_galleries) + ' albuns. Conferido em ' + when(r.at) + (r.stale ? ' (houve um desfazer depois: confira de novo).' : '.'));
+			(r.closes ? 'A conta fecha: ' : 'ATENÇÃO, a conta não fecha: ') + num(r.rows) + ' fotos conferidas em ' + num(r.galleries) + ' álbuns; o banco tem ' + num(r.db_rows) + ' fotos em ' + num(r.db_galleries) + ' álbuns. Conferido em ' + when(r.at) + (r.stale ? ' (houve um desfazer depois: confira de novo).' : '.'));
 		summary.appendChild(total);
 		summary.appendChild(stat(c.ok, 'fotos com o nome certo', 'is-ok'));
-		summary.appendChild(stat(c.ext, 'so mudou a extensao', c.ext ? 'is-warn' : ''));
-		summary.appendChild(stat(c['case'], 'maiuscula/minuscula ou nome codificado', c['case'] ? 'is-warn' : ''));
+		summary.appendChild(stat(c.ext, 'só mudou a extensão', c.ext ? 'is-warn' : ''));
+		summary.appendChild(stat(c['case'], 'maiúscula/minúscula ou nome codificado', c['case'] ? 'is-warn' : ''));
 		summary.appendChild(stat(c.dup, 'registro repetido da mesma foto', c.dup ? 'is-warn' : ''));
 		summary.appendChild(stat(c.moved, 'mesmo nome em outra pasta', c.moved ? 'is-warn' : ''));
 		summary.appendChild(stat(c.missing, 'sumidas de vez', c.missing ? 'is-bad' : ''));
@@ -104,11 +104,12 @@
 		summary.appendChild(stat((a.t_ext || 0) + (a.t_case || 0), 'miniaturas com nome trocado', ((a.t_ext || 0) + (a.t_case || 0)) ? 'is-warn' : ''));
 		summary.appendChild(stat((a.t_missing || 0) + (a.t_none || 0), 'fotos sem miniatura no disco', ((a.t_missing || 0) + (a.t_none || 0)) ? 'is-bad' : ''));
 		summary.appendChild(stat(f.f_other, 'fotos ainda em JPG/PNG', f.f_other ? 'is-warn' : 'is-ok'));
+		summary.appendChild(stat((f.l_other || 0) + (f.m_other || 0), 'versões grandes ainda em JPG/PNG', ((f.l_other || 0) + (f.m_other || 0)) ? 'is-warn' : 'is-ok'));
 		summary.appendChild(stat(f.t_other, 'miniaturas ainda em JPG/PNG', f.t_other ? 'is-warn' : 'is-ok'));
 		if ((r.unused_dirs || []).length) {
-			summary.appendChild(el('p', 'mlgp-audit-total', num(r.unused_dirs.length) + ' pastas no armazenamento nao pertencem a nenhum album: ' + r.unused_dirs.slice(0, 12).join(', ') + (r.unused_dirs.length > 12 ? '...' : '')));
+			summary.appendChild(el('p', 'mlgp-audit-total', num(r.unused_dirs.length) + ' pastas no armazenamento não pertencem a nenhum álbum: ' + r.unused_dirs.slice(0, 12).join(', ') + (r.unused_dirs.length > 12 ? '...' : '')));
 		}
-		sim.textContent = 'Simulacao: a correcao alteraria ' + num(r.fix) + ' registros (fotos e miniaturas que so mudaram de nome) e a conversao criaria ' + num(r.conv) + ' arquivos WebP; ' + num(r.thumbs || 0) + ' fotos podem ganhar a miniatura que falta. Nenhum registro e apagado.';
+		sim.textContent = 'Simulação: a correção alteraria ' + num(r.fix) + ' registros (fotos e miniaturas que só mudaram de nome) e a conversão criaria ' + num(r.conv) + ' arquivos WebP; ' + num(r.thumbs || 0) + ' fotos podem ganhar a miniatura que falta. Nenhum registro é apagado.';
 		missingDl.hidden = !(Number(c.missing) + Number(c.moved) + Number(c.dup || 0));
 		missingDl.href = cfg.missing;
 
@@ -126,11 +127,11 @@
 			filled = true;
 		}
 		if (!list.length) {
-			albums.appendChild(el('p', 'mlgp-audit-empty', 'Nenhum album com diferenca entre banco e disco.'));
+			albums.appendChild(el('p', 'mlgp-audit-empty', 'Nenhum álbum com diferença entre banco e disco.'));
 			return;
 		}
 		var table = el('table'), thead = el('thead'), tr = el('tr'), tbody = el('tbody');
-		[['Album', ''], ['Fotos', 'num'], ['Extensao', 'num'], ['Nome', 'num'], ['Repetidas', 'num'], ['Outra pasta', 'num'], ['Sumidas', 'num'], ['Sem registro', 'num']].forEach(function (h) { tr.appendChild(el('th', h[1], h[0])); });
+		[['Álbum', ''], ['Fotos', 'num'], ['Extensão', 'num'], ['Nome', 'num'], ['Repetidas', 'num'], ['Outra pasta', 'num'], ['Sumidas', 'num'], ['Sem registro', 'num']].forEach(function (h) { tr.appendChild(el('th', h[1], h[0])); });
 		thead.appendChild(tr); table.appendChild(thead);
 		list.forEach(function (al) {
 			var row = el('tr'), td = el('td'), link = el('a', '', '#' + al.g + ' - ' + al.title + (al.status !== 'publish' && al.status !== 'published' ? ' (rascunho)' : ''));
@@ -146,13 +147,13 @@
 	function renderBackup(d) {
 		var b = d.backup || {};
 		if (!b.file) {
-			backupNote.textContent = 'Ainda nao existe copia das tabelas.';
+			backupNote.textContent = 'Ainda não existe cópia das tabelas.';
 			backupDl.hidden = true;
 			return;
 		}
 		var rows = 0;
 		Object.keys(b.rows || {}).forEach(function (t) { rows += Number((b.rows[t] || {}).read || 0); });
-		backupNote.textContent = (b.verified ? 'Copia conferida' : 'Copia NAO conferida (contagem diferente do banco)') + ' em ' + when(b.at) + ': ' + num(rows) + ' linhas, ' + (Number(b.bytes) / 1048576).toFixed(1).replace('.', ',') + ' MB. Assinatura: ' + String(b.sha256 || '').slice(0, 16) + '...';
+		backupNote.textContent = (b.verified ? 'Cópia conferida' : 'Cópia NÃO conferida (contagem diferente do banco)') + ' em ' + when(b.at) + ': ' + num(rows) + ' linhas, ' + (Number(b.bytes) / 1048576).toFixed(1).replace('.', ',') + ' MB. Assinatura: ' + String(b.sha256 || '').slice(0, 16) + '...';
 		backupDl.hidden = false;
 		backupDl.href = cfg.backup;
 	}
@@ -161,7 +162,7 @@
 		var runs = (d.runs || []).slice().reverse();
 		clear(runsBox);
 		if (!runs.length) {
-			runsBox.appendChild(el('p', 'mlgp-audit-empty', 'Nenhuma correcao feita ainda. Cada correcao aparece aqui com um botao para desfazer.'));
+			runsBox.appendChild(el('p', 'mlgp-audit-empty', 'Nenhuma correção feita ainda. Cada correção aparece aqui com um botão para desfazer.'));
 			return;
 		}
 		var table = el('table'), thead = el('thead'), tr = el('tr'), tbody = el('tbody');
@@ -170,7 +171,7 @@
 		runs.forEach(function (r) {
 			var row = el('tr');
 			row.appendChild(el('td', '', when(r.at)));
-			row.appendChild(el('td', '', (r.job === 'convert' ? 'Conversao para WebP' : (r.job === 'thumbs' ? 'Miniaturas criadas' : 'Correcao de nomes')) + (r.gallery ? ' - album #' + r.gallery : ' - todos os albuns')));
+			row.appendChild(el('td', '', (r.job === 'convert' ? 'Conversão para WebP' : (r.job === 'thumbs' ? 'Miniaturas criadas' : 'Correção de nomes')) + (r.gallery ? ' - album #' + r.gallery : ' - todos os álbuns')));
 			row.appendChild(el('td', '', num(r.changed)));
 			var td = el('td');
 			if (r.undone) { td.textContent = 'Desfeita'; }
@@ -212,7 +213,7 @@
 			netFails++;
 			if (netFails > 12) {
 				setBusy(false);
-				setMsg('O servidor nao respondeu 12 vezes seguidas. O trabalho ficou parado onde estava: recarregue a pagina para continuar.', true);
+				setMsg('O servidor não respondeu 12 vezes seguidas. O trabalho ficou parado onde estava: recarregue a página para continuar.', true);
 				return;
 			}
 			setMsg('Erro de rede (' + netFails + ' de 12). Tentando de novo em 5 segundos...', true);
@@ -227,7 +228,7 @@
 		var gid = Number(select.value || 0);
 		if (act === 'cancel') { loop('cancel'); return; }
 		if (busy) { return; }
-		if ((act === 'fix-one' || act === 'convert-one' || act === 'thumbs-one') && !gid) { setMsg('Escolha um album na lista.', true); select.focus(); return; }
+		if ((act === 'fix-one' || act === 'convert-one' || act === 'thumbs-one') && !gid) { setMsg('Escolha um álbum na lista.', true); select.focus(); return; }
 		setMsg('');
 		setBusy(true);
 		if (act === 'scan') { loop('start', { job: 'scan' }); }
@@ -250,7 +251,7 @@
 			setBusy(false);
 			cancelBtn.hidden = false;
 			line.textContent = (JOBS[j.job] || j.job) + ' parou em ' + when(j.updated) + ' sem terminar.';
-			setMsg('Clique em "Continuar" para seguir de onde parou ou em "Cancelar". O que ja foi alterado continua na lista de desfazer.', true);
+			setMsg('Clique em "Continuar" para seguir de onde parou ou em "Cancelar". O que já foi alterado continua na lista de desfazer.', true);
 			var go = el('button', 'button button-primary', 'Continuar');
 			go.type = 'button';
 			go.addEventListener('click', function () { go.remove(); setMsg(''); setBusy(true); loop('step'); });

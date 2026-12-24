@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.37.0
+Stable tag: 0.37.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,11 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.37.1 =
+* A conversão para WebP inclui a versão grande e a média da foto (a que abre ao clicar), não só a foto e a miniatura.
+* A foto que só virou WebP aproveita a leitura de rosto já feita, sem ler de novo.
+* Corrigido: na tela Auditoria, botões que deviam ficar escondidos apareciam; textos com acento.
 
 = 0.37.0 =
 * Novo: tela ML Gallery Pro > Auditoria. Confere cada foto do banco com o arquivo que existe no servidor e separa: nome certo, só mudou a extensão, maiúscula/minúscula ou nome codificado, arquivo em outra pasta, sumida de vez e arquivo no disco sem registro. Os totais fecham com o número de fotos do banco.

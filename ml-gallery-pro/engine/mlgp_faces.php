@@ -164,9 +164,34 @@ def _cmd_index(a):
                     known = set(p for p in known if os.path.basename(p) in with_face)
             except Exception:
                 known = set()
+        # Foto que so mudou de extensao (x.jpg que virou x.webp) aproveita a leitura ja feita: troca o nome no indice em vez de ler
+        # de novo. So quando o nome antigo saiu do album e o par e unico (x.jpg e x.png juntos sao lidos de novo, por seguranca).
+        renamed = {}
+        if g.get('by_name') and known:
+            # So liga a leitura antiga ao arquivo novo quando o par e unico dos dois lados, o nome e unico no indice e o arquivo antigo
+            # continua no disco: a conversao nunca apaga o original. Qualquer outro caso (foto trocada, subpastas) e lido de novo.
+            stem = lambda n: n.rsplit('.', 1)[0].lower()
+            now = set(photos); old = {}; new = {}; bases = {}
+            for k in known:
+                if k not in now: old.setdefault(stem(k), []).append(k)
+            for p in photos:
+                if p not in known: new.setdefault(stem(p), []).append(p)
+            for k in list(known) + [p for p in photos if p not in known]:
+                b = os.path.basename(k); bases[b] = bases.get(b, 0) + 1
+            for s, ps in new.items():
+                ks = old.get(s, [])
+                if len(ps) == 1 and len(ks) == 1:
+                    k, p = ks[0], ps[0]
+                    if bases[os.path.basename(k)] == 1 and bases[os.path.basename(p)] == 1 and os.path.isfile(os.path.join(folder, k)):
+                        renamed[k] = p
+            if renamed:
+                known = set(renamed.get(k, k) for k in known)
+                names = dict((os.path.basename(a), os.path.basename(b)) for a, b in renamed.items())
+                if len(A):
+                    A = np.array([names.get(x, x) for x in A.tolist()])
         todo = [p for p in photos if p not in known]
         st['photos_done'] += len(photos) - len(todo)   # fotos ja indexadas em rodada anterior contam no progresso
-        if not todo and os.path.exists(dest):
+        if not todo and not renamed and os.path.exists(dest):
             st['done'] += 1; save(True); continue
         newE, newR, newA, processed = [], [], [], []
 

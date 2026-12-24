@@ -10,6 +10,15 @@ with this file.
 
 ---
 
+## [0.37.1] - 2026-12-24
+
+### Alterado
+- Auditoria: a conversao para WebP inclui a versao grande e a media (large/medium), com o mesmo registro de desfazer.
+- Motor facial: foto que so mudou de extensao aproveita a leitura ja feita (troca o nome no indice; so com a leitura pelo nome ligada por um clique).
+
+### Corrigido
+- Tela Auditoria: botoes com `hidden` apareciam por causa do estilo `.button` do WordPress; textos com acento.
+
 ## [0.37.0] - 2026-12-24
 
 ### Novo

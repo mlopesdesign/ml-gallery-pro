@@ -530,7 +530,11 @@ final class Faces {
 		$list = [];
 		foreach ( $by as $gid => $files ) {
 			// 'files' traz o caminho absoluto de cada foto: o motor indexa exatamente essas fotos.
-			$list[] = [ 'id' => (int) $gid, 'dir' => dirname( $files[0] ), 'files' => array_values( array_unique( $files ) ) ];
+			$entry = [ 'id' => (int) $gid, 'dir' => dirname( $files[0] ), 'files' => array_values( array_unique( $files ) ) ];
+			if ( $this->by_name() ) {
+				$entry['by_name'] = 1; // O motor aproveita a leitura da foto que so mudou de extensao.
+			}
+			$list[] = $entry;
 		}
 		$this->ensure_dirs();
 		$scan['galleries'] = count( $list ); $scan['at'] = time(); update_option( self::SCAN_OPT, $scan, false );
