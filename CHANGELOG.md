@@ -10,6 +10,10 @@ with this file.
 
 ---
 
+## [0.37.2] - 2026-12-24
+
+- Corrigido (crítico): os ganchos `wp_mail_failed` e `mlgp_resend_activation` apontavam para funções retiradas na 0.35.10. E-mail recusado pelo servidor derrubava a página de qualquer formulário.
+
 ## [0.37.1] - 2026-12-24
 
 ### Alterado

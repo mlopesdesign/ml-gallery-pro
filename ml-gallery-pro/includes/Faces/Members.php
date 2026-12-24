@@ -51,9 +51,6 @@ final class Members {
 		add_filter( 'registration_redirect', [ $this, 'registration_redirect' ] );
 		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
 		add_action( 'delete_user', [ $this, 'user_deleted' ] );
-		// 0.35.9: SMTP recusa de forma temporaria (ex.: 421 4.3.0) -> o cadastro nao pode ficar sem e-mail.
-		add_action( 'wp_mail_failed', [ $this, 'mail_failed' ] );
-		add_action( 'mlgp_resend_activation', [ $this, 'resend_activation' ], 10, 1 );
 		foreach ( [ 'login', 'register', 'lost' ] as $a ) {
 			add_action( 'wp_ajax_nopriv_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
 			add_action( 'wp_ajax_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );

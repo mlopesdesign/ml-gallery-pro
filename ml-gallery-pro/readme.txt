@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.37.1
+Stable tag: 0.37.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.37.2 =
+* Corrigido (crítico): quando o servidor de e-mail recusava uma mensagem, qualquer formulário do site mostrava "Há um erro crítico". O plugin chamava uma função retirada na 0.35.10.
 
 = 0.37.1 =
 * A conversão para WebP inclui a versão grande e a média da foto (a que abre ao clicar), não só a foto e a miniatura.
