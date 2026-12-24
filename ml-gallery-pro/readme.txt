@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.37.3
+Stable tag: 0.37.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.37.4 =
+* Novo: Auditoria > Repor fotos sumidas. Devolve ao álbum e à posição certa as fotos que o cadastro tem e o servidor perdeu, em WebP, com miniatura. Só aceita as fotos da lista aprovada pelo administrador, nunca grava por cima de arquivo que já existe e pode ser desfeito.
+* A tela mostra o espaço livre do servidor e recusa a reposição se não couber com folga.
 
 = 0.37.3 =
 * Corrigido (crítico): busca por selfie lenta em acervo grande, que podia terminar em erro do servidor. O índice de rostos fica pronto na memória (só o álbum que mudou é relido) e a resposta é montada só com as fotos achadas, em vez de conferir todas as fotos de cada álbum. O resultado é o mesmo.

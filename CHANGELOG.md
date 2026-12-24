@@ -10,6 +10,10 @@ with this file.
 
 ---
 
+## [0.37.4] - 2026-12-24
+
+- Novo: reposição de fotos sumidas (Auditoria), pela tela e pelo MCP (`restore_open`, `restore_close` em `mlgp/v1/audit`; envio em `mlgp/v1/restore`). Autorização pela assinatura SHA-256 de cada foto aprovada pelo administrador, sem chave.
+
 ## [0.37.3] - 2026-12-24
 
 - Corrigido (crítico): busca por selfie lenta em acervo grande (índice na memória do serviço, resposta montada só com as fotos achadas, busca acompanhada pela página em vez de um pedido longo). Mesmo resultado.

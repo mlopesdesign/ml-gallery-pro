@@ -158,6 +158,29 @@
 		backupDl.href = cfg.backup;
 	}
 
+	function gb(n) { return (Number(n) / 1073741824).toFixed(1).replace('.', ','); }
+
+	function renderRestore(d) {
+		var r = d.restore || {}, note = $('mlgp-restore-note'), closeBtn = document.querySelector('[data-audit="restore-close"]');
+		var disk = r.disk_free ? ' Espaço livre no servidor: ' + gb(r.disk_free) + ' GB de ' + gb(r.disk_total) + ' GB.' : '';
+		closeBtn.hidden = !r.open;
+		if (!r.run) { note.textContent = 'Nenhuma reposição aberta.' + disk; return; }
+		note.textContent = (r.open ? 'Recebendo: ' : 'Encerrada: ') + num(r.done) + ' de ' + num(r.total) + ' fotos repostas.' + (r.open ? ' Aberta até ' + when(r.until) + '.' : '') + disk;
+	}
+
+	function openRestore() {
+		var f = $('mlgp-restore-file').files[0];
+		if (!f) { setBusy(false); setMsg('Escolha a lista de fotos (.json).', true); return; }
+		f.text().then(function (t) { return post('restore_open', { list: t }); }).then(function (r) {
+			setBusy(false);
+			if (!r || !r.success) { setMsg((r && r.data && r.data.message) || 'Erro ao abrir a reposição.', true); return; }
+			var no = (r.data.refused || []).length;
+			renderRestore({ restore: r.data });
+			setMsg('Reposição aberta: ' + num(r.data.total) + ' fotos em ' + num(Object.keys(r.data.albums || {}).length) + ' álbuns.' + (no ? ' ' + num(no) + ' da lista ficaram de fora porque já estão no servidor ou não estão no cadastro.' : ''));
+			$('mlgp-restore-file').value = '';
+		}).catch(function () { setBusy(false); setMsg('Erro de rede ao abrir a reposição.', true); });
+	}
+
 	function renderRuns(d) {
 		var runs = (d.runs || []).slice().reverse();
 		clear(runsBox);
@@ -171,7 +194,7 @@
 		runs.forEach(function (r) {
 			var row = el('tr');
 			row.appendChild(el('td', '', when(r.at)));
-			row.appendChild(el('td', '', (r.job === 'convert' ? 'Conversão para WebP' : (r.job === 'thumbs' ? 'Miniaturas criadas' : 'Correção de nomes')) + (r.gallery ? ' - album #' + r.gallery : ' - todos os álbuns')));
+			row.appendChild(el('td', '', (r.job === 'convert' ? 'Conversão para WebP' : (r.job === 'thumbs' ? 'Miniaturas criadas' : r.job === 'restore' ? 'Fotos sumidas repostas' : 'Correção de nomes')) + (r.gallery ? ' - album #' + r.gallery : ' - todos os álbuns')));
 			row.appendChild(el('td', '', num(r.changed)));
 			var td = el('td');
 			if (r.undone) { td.textContent = 'Desfeita'; }
@@ -194,6 +217,7 @@
 		var running = renderJob(d);
 		renderReport(d);
 		renderBackup(d);
+		renderRestore(d);
 		setBusy(running);
 		renderRuns(d);
 		return running;
@@ -239,6 +263,8 @@
 		else if (act === 'convert-all') { loop('start', { job: 'convert' }); }
 		else if (act === 'thumbs-one') { loop('start', { job: 'thumbs', gallery_id: gid }); }
 		else if (act === 'thumbs-all') { loop('start', { job: 'thumbs' }); }
+		else if (act === 'restore-open') { openRestore(); }
+		else if (act === 'restore-close') { loop('restore_close'); }
 		else if (act === 'undo') { loop('start', { job: 'undo', run: b.getAttribute('data-run') }); }
 	});
 

@@ -48,6 +48,9 @@ final class Audit {
 	/** @var int Ultimo item gravado no registro de desfazer (guardado no estado entre requisicoes). */
 	private $last_logged = 0;
 
+	/** @var Restore|null */
+	private $restore = null;
+
 	/**
 	 * Liga menus, AJAX, REST e downloads.
 	 *
@@ -58,8 +61,19 @@ final class Audit {
 		add_action( 'admin_enqueue_scripts', [ $this, 'admin_assets' ] );
 		add_action( 'wp_ajax_mlgp_audit', [ $this, 'ajax' ] );
 		add_action( 'rest_api_init', [ $this, 'register_rest' ] );
+		add_action( 'rest_api_init', [ $this->restore(), 'register_rest' ] );
 		add_action( 'admin_post_mlgp_audit_download', [ $this, 'handle_download' ] );
 		add_action( 'admin_post_nopriv_mlgp_audit_download', [ $this, 'handle_download' ] );
+	}
+
+	/**
+	 * @return Restore
+	 */
+	private function restore(): Restore {
+		if ( null === $this->restore ) {
+			$this->restore = new Restore( $this );
+		}
+		return $this->restore;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -323,6 +337,7 @@ final class Audit {
 	 * @return array<string,mixed>
 	 */
 	public function status(): array {
+		$restore = $this->restore()->status();
 		$state  = $this->state();
 		$report = get_option( self::OPT_REPORT, [] );
 		$backup = get_option( self::OPT_BACKUP, [] );
@@ -335,6 +350,7 @@ final class Audit {
 			'backup'  => is_array( $backup ) ? $backup : [],
 			'runs'    => is_array( $runs ) ? array_values( $runs ) : [],
 			'webp'    => $this->webp_supported(),
+			'restore' => $restore,
 		];
 	}
 
@@ -380,6 +396,11 @@ final class Audit {
 				return $this->missing_list( absint( $args['gallery_id'] ?? 0 ) );
 			case 'gallery':
 				return $this->gallery_report( absint( $args['gallery_id'] ?? 0 ) );
+			case 'restore_open':
+				return $this->restore()->open( $args['list'] ?? '' );
+			case 'restore_close':
+				$this->restore()->close();
+				return $this->status();
 			case 'token':
 				return $this->make_token( sanitize_key( (string) ( $args['what'] ?? '' ) ) );
 		}
@@ -1181,7 +1202,7 @@ final class Audit {
 	 * @param string $new   Nome novo.
 	 * @return string
 	 */
-	private static function swap_basename( string $value, string $new, bool $is_url = false ): string {
+	public static function swap_basename( string $value, string $new, bool $is_url = false ): string {
 		if ( '' === $value ) {
 			return '';
 		}
@@ -1206,7 +1227,7 @@ final class Audit {
 	 * @param array<string,mixed> $row Linha atual do banco.
 	 * @return bool
 	 */
-	private function log_undo( string $run, array $row ): bool {
+	public function log_undo( string $run, array $row ): bool {
 		// Foto e miniatura do mesmo item vem uma logo depois da outra: so a primeira (valores originais) entra no registro.
 		if ( (int) $row['id'] === $this->last_logged ) {
 			return true;
@@ -1276,7 +1297,7 @@ final class Audit {
 	 * @param array<string,mixed> $s Estado.
 	 * @return void
 	 */
-	private function note_run( array $s ): void {
+	public function note_run( array $s ): void {
 		$runs = get_option( self::OPT_RUNS, [] );
 		$runs = is_array( $runs ) ? $runs : [];
 		$runs[ $s['run'] ] = [
@@ -1596,7 +1617,7 @@ final class Audit {
 	 * @param bool   $crop Cortar no tamanho exato.
 	 * @return bool
 	 */
-	private function make_thumb( string $run, int $id, int $tw, int $th, bool $crop ): bool {
+	public function make_thumb( string $run, int $id, int $tw, int $th, bool $crop ): bool {
 		global $wpdb;
 		$tables = Installer::get_tables();
 		$row    = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$tables['gallery_items']} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
@@ -1681,7 +1702,7 @@ final class Audit {
 	 *
 	 * @return int
 	 */
-	private function quality(): int {
+	public function quality(): int {
 		// Mesma regra de Storage::image_quality() (Media/Storage.php): opcao mlgp_settings, padrao 82, entre 30 e 100.
 		$settings = (array) get_option( 'mlgp_settings', [] );
 		$quality  = isset( $settings['image_quality'] ) ? absint( $settings['image_quality'] ) : 82;
@@ -1863,6 +1884,7 @@ final class Audit {
 			'gallery_id' => isset( $_POST['gallery_id'] ) ? absint( wp_unslash( $_POST['gallery_id'] ) ) : 0,
 			'run'        => isset( $_POST['run'] ) ? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '',
 			'what'       => isset( $_POST['what'] ) ? sanitize_key( wp_unslash( $_POST['what'] ) ) : '',
+			'list'       => isset( $_POST['list'] ) ? (string) wp_unslash( $_POST['list'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON conferido campo a campo em Restore::open().
 		];
 		$res = $this->run( $op, $args );
 		if ( is_wp_error( $res ) ) {
@@ -1892,6 +1914,7 @@ final class Audit {
 						'gallery_id' => absint( $request->get_param( 'gallery_id' ) ),
 						'run'        => sanitize_text_field( (string) $request->get_param( 'run' ) ),
 						'what'       => sanitize_key( (string) $request->get_param( 'what' ) ),
+						'list'       => $request->get_param( 'list' ),
 					];
 					$res = $this->run( $op, $args );
 					return is_wp_error( $res ) ? $res : rest_ensure_response( $res );
@@ -2004,7 +2027,19 @@ final class Audit {
 			</div>
 
 			<div class="mlgp-audit-card">
-				<h2><?php esc_html_e( '4. Desfazer', 'ml-gallery-pro' ); ?></h2>
+				<h2><?php esc_html_e( '4. Repor fotos sumidas', 'ml-gallery-pro' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Devolve ao lugar certo as fotos que o cadastro tem e o servidor perdeu. Escolha a lista (.json) feita no computador que tem as cópias: só as fotos dessa lista são aceitas, cada uma volta para o álbum e a posição dela, e nada que já existe é trocado.', 'ml-gallery-pro' ); ?></p>
+				<p class="mlgp-audit-actions">
+					<label class="screen-reader-text" for="mlgp-restore-file"><?php esc_html_e( 'Lista de fotos (.json)', 'ml-gallery-pro' ); ?></label>
+					<input type="file" id="mlgp-restore-file" accept=".json">
+					<button type="button" class="button button-primary" data-audit="restore-open"><?php esc_html_e( 'Começar a receber', 'ml-gallery-pro' ); ?></button>
+					<button type="button" class="button" data-audit="restore-close" hidden><?php esc_html_e( 'Encerrar o recebimento', 'ml-gallery-pro' ); ?></button>
+				</p>
+				<p class="mlgp-audit-note" id="mlgp-restore-note"></p>
+			</div>
+
+			<div class="mlgp-audit-card">
+				<h2><?php esc_html_e( '5. Desfazer', 'ml-gallery-pro' ); ?></h2>
 				<div id="mlgp-audit-runs" class="mlgp-audit-runs"></div>
 			</div>
 

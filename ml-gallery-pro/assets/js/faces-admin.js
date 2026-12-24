@@ -98,7 +98,7 @@
 				rows.push(['Fotos sem arquivo no servidor', sc.items !== undefined ? num(sc.no_file || 0) + ((sc.no_file || 0) ? ' (cadastradas nos álbuns, mas o arquivo não está no servidor; veja quais em Auditoria)' : '') : '-']);
 				if (sc.excluded) { rows.push(['Fotos em galerias excluídas', num(sc.excluded)]); }
 				var sv = d.serve || {};
-				rows.push(['Busca por selfie', !d.enabled ? 'desligada' : (sv.ready ? 'pronta, com ' + num(sv.mem_albums) + ' de ' + num(sv.albums) + ' álbuns na memória (' + num(sv.mem_mb) + ' MB)' : (sv.up ? 'preparando os álbuns' : 'fora do ar; o servidor liga sozinho em até 1 minuto'))]);
+				rows.push(['Busca por selfie', !d.enabled ? 'desligada' : (sv.ready ? 'pronta, com ' + (sv.mem_albums >= sv.albums ? 'todos os' : num(sv.mem_albums) + ' de ' + num(sv.albums)) + ' álbuns na memória (' + num(sv.mem_mb) + ' MB)' : (sv.up ? 'preparando os álbuns' : 'fora do ar; o servidor liga sozinho em até 1 minuto'))]);
 				rows.push(['Itens cadastrados no banco', sc.all_items !== undefined ? num(sc.all_items) + ' (visiveis e publicados: ' + num(sc.items || 0) + ')' : '-']);
 				rows.push(['Ultima atividade', age ? 'ha ' + dur(age) : '-']);
 				setRows(rows);
