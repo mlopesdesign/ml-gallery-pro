@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.37.4
+Stable tag: 0.37.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.37.5 =
+* Melhorias de segurança.
 
 = 0.37.4 =
 * Novo: Auditoria > Repor fotos sumidas. Devolve ao álbum e à posição certa as fotos que o cadastro tem e o servidor perdeu, em WebP, com miniatura. Só aceita as fotos da lista aprovada pelo administrador, nunca grava por cima de arquivo que já existe e pode ser desfeito.

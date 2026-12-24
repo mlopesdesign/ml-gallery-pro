@@ -19,6 +19,7 @@ final class Members {
 	public const OPTION = 'mlgp_members_settings';
 	public const CRON   = 'mlgp_members_birthdays';
 	public const TERMS  = '2026-12';
+	private const CODE  = 'mlgp_m_public';
 
 	/**
 	 * Registers hooks.
@@ -51,7 +52,7 @@ final class Members {
 		add_filter( 'registration_redirect', [ $this, 'registration_redirect' ] );
 		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
 		add_action( 'delete_user', [ $this, 'user_deleted' ] );
-		foreach ( [ 'login', 'register', 'lost' ] as $a ) {
+		foreach ( [ 'login', 'register', 'lost', 'code' ] as $a ) {
 			add_action( 'wp_ajax_nopriv_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
 			add_action( 'wp_ajax_mlgp_m_' . $a, [ $this, 'ajax_' . $a ] );
 		}
@@ -267,7 +268,8 @@ final class Members {
 	public function gate(): string {
 		wp_enqueue_style( 'mlgp-faces' );
 		wp_enqueue_script( 'mlgp-faces-modal', MLGP_URL . 'assets/js/faces-modal.js', [], MLGP_VERSION, true );
-		if ( $this->turnstile_ready() ) {
+		$popup = $this->turnstile_ready(); // Sem as chaves, "Entrar" leva para a página de login do site.
+		if ( $popup ) {
 			wp_enqueue_script( 'mlgp-turnstile-ex', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', [], null, [ 'strategy' => 'defer', 'in_footer' => true ] ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		}
 		$back  = $this->current_url();
@@ -286,7 +288,7 @@ final class Members {
 				<p class="mlgp-fs__lead"><?php esc_html_e( 'Para buscar suas fotos nos álbuns, entre na sua conta de assinante ou crie uma conta gratuita.', 'ml-gallery-pro' ); ?></p>
 				<?php if ( '' !== $note ) : ?><p class="mlgp-mb__note" role="status"><?php echo esc_html( $note ); ?></p><?php endif; ?>
 				<div class="mlgp-mb__actions">
-					<a class="mlgp-mb__go mlgp-mb__go--main" data-mlgp-open="login" href="<?php echo esc_url( $login ); ?>"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></a>
+					<a class="mlgp-mb__go mlgp-mb__go--main"<?php echo $popup ? ' data-mlgp-open="login"' : ''; ?> href="<?php echo esc_url( $login ); ?>"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></a>
 					<?php if ( $can ) : ?>
 						<a class="mlgp-mb__go" data-mlgp-open="register" href="<?php echo esc_url( $reg ); ?>"><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></a>
 					<?php endif; ?>
@@ -297,7 +299,12 @@ final class Members {
 				<?php endif; ?>
 			</div>
 		</div>
-		<div class="mlgp-md" hidden data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-back="<?php echo esc_url( $back ); ?>" data-ts="<?php echo $can ? esc_attr( (string) $this->settings()['ts_site'] ) : ''; ?>">
+		<?php
+		if ( ! $popup ) {
+			return (string) ob_get_clean();
+		}
+		?>
+		<div class="mlgp-md" hidden data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-back="<?php echo esc_url( $back ); ?>" data-ts="<?php echo esc_attr( (string) $this->settings()['ts_site'] ); ?>">
 			<div class="mlgp-md__shade" data-mlgp-close></div>
 			<div class="mlgp-md__box" role="dialog" aria-modal="true" aria-labelledby="mlgp-md-t" tabindex="-1">
 				<button type="button" class="mlgp-md__x" data-mlgp-close aria-label="<?php esc_attr_e( 'Fechar', 'ml-gallery-pro' ); ?>">&times;</button>
@@ -310,9 +317,11 @@ final class Members {
 					<label><?php esc_html_e( 'Usuário ou e-mail', 'ml-gallery-pro' ); ?><input type="text" name="log" autocomplete="username" required></label>
 					<label><?php esc_html_e( 'Senha', 'ml-gallery-pro' ); ?><input type="password" name="pwd" autocomplete="current-password" required></label>
 					<label class="mlgp-md__chk"><input type="checkbox" name="rememberme" value="forever"><span><?php esc_html_e( 'Lembrar de mim', 'ml-gallery-pro' ); ?></span></label>
+					<div class="mlgp-md__ts"></div>
 					<p class="mlgp-md__msg" role="alert"></p>
 					<button type="submit" class="mlgp-md__go"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></button>
 					<p class="mlgp-md__alt"><a href="#" data-mlgp-tab="lost"><?php esc_html_e( 'Esqueci a senha', 'ml-gallery-pro' ); ?></a></p>
+					<p class="mlgp-md__alt"><?php esc_html_e( 'Equipe do site: entre pela página de administração.', 'ml-gallery-pro' ); ?></p>
 				</form>
 				<?php if ( $can ) : ?>
 				<form class="mlgp-md__p" data-mlgp-panel="register" novalidate>
@@ -337,6 +346,7 @@ final class Members {
 					<h3><?php esc_html_e( 'Esqueci a senha', 'ml-gallery-pro' ); ?></h3>
 					<p class="mlgp-md__note"><?php esc_html_e( 'Informe seu usuário ou e-mail. Enviamos um link para criar uma nova senha.', 'ml-gallery-pro' ); ?></p>
 					<label><?php esc_html_e( 'Usuário ou e-mail', 'ml-gallery-pro' ); ?><input type="text" name="user_login" autocomplete="username" required></label>
+					<div class="mlgp-md__ts"></div>
 					<p class="mlgp-md__msg" role="alert"></p>
 					<button type="submit" class="mlgp-md__go"><?php esc_html_e( 'Enviar link', 'ml-gallery-pro' ); ?></button>
 					<p class="mlgp-md__alt"><a href="#" data-mlgp-tab="login"><?php esc_html_e( 'Voltar', 'ml-gallery-pro' ); ?></a></p>
@@ -373,6 +383,118 @@ final class Members {
 		return implode( ' ', array_unique( $out ) );
 	}
 
+	/** Tentativas por conta e por endereço, e a janela em segundos. */
+	private const TRIES_ACCOUNT = 8;
+	private const TRIES_IP      = 60;
+	private const TRIES_WINDOW  = 900;
+
+	/**
+	 * Conta uma tentativa e diz se ainda está dentro do limite. A soma é feita pelo banco, em uma
+	 * operação só, para valer também com pedidos simultâneos.
+	 *
+	 * @param string $what O que está sendo contado.
+	 * @param string $who  Conta ou endereço.
+	 * @param int    $max  Máximo na janela.
+	 * @return bool
+	 */
+	private function within_limit( string $what, string $who, int $max ): bool {
+		global $wpdb;
+		$name = $this->limit_name( $what, $who );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no') ON DUPLICATE KEY UPDATE option_value = CAST(option_value AS UNSIGNED) + 1", $name ) );
+		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+		if ( 1 === $n ) { // Começo de janela: limpa as que já venceram.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s", $wpdb->esc_like( 'mlgp_rl_' ) . '%', 'mlgp_rl_' . time() ) );
+		}
+		// phpcs:enable
+		return $n >= 1 && $n <= $max; // Sem conseguir contar, não libera.
+	}
+
+	private function limit_name( string $what, string $who ): string {
+		$end = ( intdiv( time(), self::TRIES_WINDOW ) + 1 ) * self::TRIES_WINDOW;
+		return 'mlgp_rl_' . $end . '_' . substr( hash_hmac( 'sha256', $what . '|' . $who, wp_salt() ), 0, 32 );
+	}
+
+	/**
+	 * A mesma conta soma junto, tanto pelo usuário quanto pelo e-mail.
+	 *
+	 * @param string $login Usuário ou e-mail digitado.
+	 * @return string
+	 */
+	private function account_key( string $login ): string {
+		$u = get_user_by( 'login', $login );
+		$u = $u ? $u : get_user_by( 'email', $login );
+		return $u ? 'id:' . $u->ID : 'txt:' . strtolower( $login );
+	}
+
+	/**
+	 * Conferências comuns das janelas "Entrar" e "Esqueci a senha": chaves, limite por endereço e robô.
+	 *
+	 * @param string $what Janela.
+	 * @return void Responde e encerra quando não passa.
+	 */
+	private function guard_public( string $what ): void {
+		nocache_headers();
+		if ( ! $this->turnstile_ready() ) {
+			wp_send_json_error( [ 'message' => __( 'Indisponível por aqui. Use a página de login do site.', 'ml-gallery-pro' ) ], 403 );
+		}
+		if ( ! $this->within_limit( $what . '-ip', $this->visitor(), self::TRIES_IP ) ) {
+			wp_send_json_error( [ 'message' => $this->wait_text() ], 429 );
+		}
+		if ( ! check_ajax_referer( self::CODE, 'code', false ) ) {
+			wp_send_json_error( [ 'message' => $this->msg_text( 'expired' ) ], 403 );
+		}
+		if ( ! $this->turnstile_ok() ) {
+			wp_send_json_error( [ 'message' => $this->msg_text( 'ts' ) ], 403 );
+		}
+	}
+
+	/**
+	 * Código de segurança das janelas públicas, pedido na hora do envio: a página pode estar guardada em cache.
+	 *
+	 * @return void
+	 */
+	public function ajax_code(): void {
+		nocache_headers();
+		wp_send_json_success( [ 'code' => wp_create_nonce( self::CODE ) ] );
+	}
+
+	/**
+	 * Endereço do visitante para o limite. Em IPv6 uma casa tem milhões de endereços, então vale a rede (/64).
+	 *
+	 * @return string
+	 */
+	private function visitor(): string {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ip = (string) apply_filters( 'mlgp_faces_client_ip', $ip );
+		return false !== strpos( $ip, ':' ) && filter_var( $ip, FILTER_VALIDATE_IP ) ? bin2hex( substr( (string) inet_pton( $ip ), 0, 8 ) ) : $ip;
+	}
+
+	private function wait_text(): string {
+		return __( 'Muitas tentativas seguidas. Espere 15 minutos e tente de novo.', 'ml-gallery-pro' );
+	}
+
+	/**
+	 * Entrar pela janela da busca: só contas de visitante. Quem trabalha no site usa a página de administração.
+	 *
+	 * @param mixed $user Usuário ou erro.
+	 * @return mixed
+	 */
+	public function visitors_only( $user ) {
+		if ( $user instanceof \WP_User ) {
+			foreach ( [ 'edit_posts', 'upload_files', 'list_users', 'manage_options' ] as $cap ) {
+				if ( $user->has_cap( $cap ) ) {
+					return new \WP_Error( 'mlgp_login', $this->bad_login_text() );
+				}
+			}
+		}
+		return $user;
+	}
+
+	private function bad_login_text(): string {
+		return __( 'Usuário ou senha incorretos.', 'ml-gallery-pro' );
+	}
+
 	/**
 	 * @return void
 	 */
@@ -383,11 +505,21 @@ final class Members {
 		if ( '' === $login || '' === $pass ) {
 			wp_send_json_error( [ 'message' => __( 'Informe usuário e senha.', 'ml-gallery-pro' ) ] );
 		}
+		$this->guard_public( 'login' );
+		$account = $this->account_key( $login );
+		if ( ! $this->within_limit( 'login', $account, self::TRIES_ACCOUNT ) ) {
+			wp_send_json_error( [ 'message' => $this->wait_text() ], 429 );
+		}
+		add_filter( 'authenticate', [ $this, 'visitors_only' ], PHP_INT_MAX );
 		$u = wp_signon( [ 'user_login' => $login, 'user_password' => $pass, 'remember' => ! empty( $_POST['rememberme'] ) ], is_ssl() );
+		remove_filter( 'authenticate', [ $this, 'visitors_only' ], PHP_INT_MAX );
 		// phpcs:enable
 		if ( is_wp_error( $u ) ) {
-			wp_send_json_error( [ 'message' => $this->err_text( $u ) ] );
+			// Conta por ativar só recebe a orientação depois de a senha conferir (block_pending).
+			wp_send_json_error( [ 'message' => 'mlgp_pending' === $u->get_error_code() ? $this->err_text( $u ) : $this->bad_login_text() ] );
 		}
+		global $wpdb;
+		$wpdb->delete( $wpdb->options, [ 'option_name' => $this->limit_name( 'login', $account ) ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		wp_send_json_success( [ 'message' => 'ok' ] );
 	}
 
@@ -433,10 +565,13 @@ final class Members {
 	 * @return void
 	 */
 	public function ajax_lost(): void {
-		require_once ABSPATH . 'wp-includes/user.php';
-		$r = retrieve_password();
-		if ( is_wp_error( $r ) && ! in_array( $r->get_error_code(), [ 'invalidcombo', 'invalid_email', 'invalid_username' ], true ) ) {
-			wp_send_json_error( [ 'message' => $this->err_text( $r ) ] );
+		$login = isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['user_login'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( '' === $login ) {
+			wp_send_json_error( [ 'message' => __( 'Informe seu usuário ou e-mail.', 'ml-gallery-pro' ) ] );
+		}
+		$this->guard_public( 'lost' );
+		if ( $this->within_limit( 'lost', $this->account_key( $login ), 3 ) ) {
+			retrieve_password( $login );
 		}
 		// Mesma resposta exista ou nao a conta (nao revela cadastros).
 		wp_send_json_success( [ 'message' => __( 'Se existir uma conta com esses dados, enviamos o link para criar uma nova senha. Olhe também o spam.', 'ml-gallery-pro' ) ] );

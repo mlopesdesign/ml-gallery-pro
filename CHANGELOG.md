@@ -10,6 +10,10 @@ with this file.
 
 ---
 
+## [0.37.5] - 2026-12-24
+
+- Melhorias de segurança.
+
 ## [0.37.4] - 2026-12-24
 
 - Novo: reposição de fotos sumidas (Auditoria), pela tela e pelo MCP (`restore_open`, `restore_close` em `mlgp/v1/audit`; envio em `mlgp/v1/restore`). Autorização pela assinatura SHA-256 de cada foto aprovada pelo administrador, sem chave.
