@@ -547,7 +547,7 @@ if (root || config.isPostEditor) {
 						<span class="mlgp-pill">${badge}</span>
 						<span>slug: ${escapeHtml(item.slug)}</span>
 						<span>${item.item_count || 0} ${count}</span>
-						<span>status: ${escapeHtml(item.status)}</span>
+						<span>status: ${escapeHtml(({ publish: "Publicado", published: "Publicado", private: "Privado" })[item.status] || "Rascunho")}</span>
 					</div>
 					${renderCopyableShortcode(shortcode)}
 					${publicUrl ? renderCopyableShortcode(publicUrl) : ""}
@@ -3265,6 +3265,8 @@ if (root || config.isPostEditor) {
 
 	async function boot() {
 		syncLicenseLock();
+		// Acervo grande demora alguns segundos: a tela diz que esta carregando, nunca fica vazia.
+		if (root && !config.isPostEditor && !root.innerHTML.trim()) root.innerHTML = '<div class="mlgp-loading" role="status"><i></i><span>Carregando...</span></div>';
 		try {
 			if (config.isPostEditor) {
 				// We don't load everything immediately to avoid overhead on every post load.
@@ -3326,6 +3328,8 @@ if (root || config.isPostEditor) {
 
 			await loadDashboard();
 		} catch (error) {
+			const wait = root && root.querySelector(".mlgp-loading");
+			if (wait) wait.remove();
 			showNotice(error.message || config.strings.genericError, "error");
 		}
 	}

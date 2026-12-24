@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.38.1] - 2026-12-24
+
+- Painel: resumo montado só para as 5 galerias e os 5 álbuns que aparecem (antes, para todos); aviso "Carregando".
+- Logo sem quebra de linha entre 783 e 1180 px.
+- Situação dos itens recentes em português.
+
 ## [0.38.0] - 2026-12-24
 
 - Painel na paleta oficial (um ponto único de cores em `admin.css`), logo em duas linhas em todas as telas, contraste mínimo de 4,5:1.

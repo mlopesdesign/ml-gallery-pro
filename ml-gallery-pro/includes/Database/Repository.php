@@ -184,7 +184,7 @@ final class Repository {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function get_galleries( string $sort_mode = self::DEFAULT_SORT_MODE ): array {
+	public function get_galleries( string $sort_mode = self::DEFAULT_SORT_MODE, int $limit = 0 ): array {
 		global $wpdb;
 
 		$order_by = $this->get_collection_order_by_clause( 'g', $sort_mode );
@@ -202,6 +202,7 @@ final class Repository {
 
 		$results = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$items   = $this->normalize_collection( $results );
+		$items   = $limit > 0 ? array_slice( $items, 0, $limit ) : $items; // Monta o resumo so das que vao aparecer.
 
 		// Batch-load album memberships for all galleries in one query.
 		$album_map = [];
@@ -233,7 +234,7 @@ final class Repository {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_recent_galleries( int $limit = 5 ): array {
-		return array_slice( $this->get_galleries(), 0, max( 1, $limit ) );
+		return $this->get_galleries( self::DEFAULT_SORT_MODE, max( 1, $limit ) );
 	}
 
 	/**
@@ -1257,7 +1258,7 @@ final class Repository {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function get_albums( string $sort_mode = self::DEFAULT_SORT_MODE ): array {
+	public function get_albums( string $sort_mode = self::DEFAULT_SORT_MODE, int $limit = 0 ): array {
 		global $wpdb;
 
 		$order_by = $this->get_collection_order_by_clause( 'a', $sort_mode );
@@ -1275,6 +1276,7 @@ final class Repository {
 
 		$results = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$items   = $this->normalize_collection( $results );
+		$items   = $limit > 0 ? array_slice( $items, 0, $limit ) : $items;
 
 		foreach ( $items as &$item ) {
 			$item = $this->decorate_album_summary( $item );
@@ -1291,7 +1293,7 @@ final class Repository {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_recent_albums( int $limit = 5 ): array {
-		return array_slice( $this->get_albums(), 0, max( 1, $limit ) );
+		return $this->get_albums( self::DEFAULT_SORT_MODE, max( 1, $limit ) );
 	}
 
 	/**

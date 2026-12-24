@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.38.0
+Stable tag: 0.38.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,11 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.38.1 =
+* O painel abre mais rápido em sites com muitas galerias e mostra "Carregando" enquanto busca os dados.
+* A logo do painel fica sempre em duas linhas, em qualquer largura de tela.
+* Situação das galerias e álbuns recentes em português.
 
 = 0.38.0 =
 * Painel na paleta oficial ML Lopes Design, com a logo em destaque e o mesmo cabeçalho em todas as telas. O desenho, os botões e as funções são os mesmos.
