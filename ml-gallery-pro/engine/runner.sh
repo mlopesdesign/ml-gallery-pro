@@ -24,7 +24,14 @@ if [ -f "$D/enabled" ] && [ -f "$D/setup.ok" ] && [ -x "$PY" ]; then
   if flock -n 9 9>"$D/serve.lock"; then
     if [ ! -f "$D/serve.fail" ] || [ $(( $(date +%s) - $(stat -c %Y "$D/serve.fail") )) -ge 60 ]; then
       rm -f "$D/serve.fail"
-      ( nohup nice -n 10 "$PY" "$D/bin/mlgp_faces.py" serve --data "$D" >> "$D/serve.log" 2>&1 8>&- || touch "$D/serve.fail" ) >/dev/null 2>&1 8>&- &
+      # Se o servidor de busca cair, volta em 3 s (ou em 60 s se caiu logo depois de ligar), sem esperar o proximo minuto.
+      ( trap '' HUP
+        while [ -f "$D/enabled" ]; do
+          T0=$(date +%s)
+          nice -n 10 "$PY" "$D/bin/mlgp_faces.py" serve --data "$D" >> "$D/serve.log" 2>&1 9>&- && break
+          touch "$D/serve.fail"
+          if [ $(( $(date +%s) - T0 )) -lt 60 ]; then sleep 60; else sleep 3; fi
+        done ) >/dev/null 2>&1 </dev/null 8>&- 9>&- &
     fi
   fi
 fi

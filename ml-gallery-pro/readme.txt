@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.37.2
+Stable tag: 0.37.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,12 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.37.3 =
+* Corrigido (crítico): busca por selfie lenta em acervo grande, que podia terminar em erro do servidor. O índice de rostos fica pronto na memória (só o álbum que mudou é relido) e a resposta é montada só com as fotos achadas, em vez de conferir todas as fotos de cada álbum. O resultado é o mesmo.
+* Se a busca demorar, o visitante continua vendo "procurando" até o resultado, sem erro do servidor.
+* O motor de busca se prepara sozinho antes de alguém buscar e, ao atualizar o plugin, a versão anterior continua atendendo até a nova estar pronta.
+* Painel do reconhecimento: a barra conta só as fotos que existem no servidor; as sem arquivo aparecem em uma linha própria.
 
 = 0.37.2 =
 * Corrigido (crítico): quando o servidor de e-mail recusava uma mensagem, qualquer formulário do site mostrava "Há um erro crítico". O plugin chamava uma função retirada na 0.35.10.

@@ -48,9 +48,10 @@
 			// 0.37.0: foto que nao abriu ou deu erro nao conta como lida. Antes a barra mostrava 100% mesmo com falhas.
 			var bad = Number(s.unreadable || 0) + Number(s.errors || 0);
 			var read = Math.max(0, pD - bad);
-			// O total e o de fotos cadastradas e publicadas: a que nao tem arquivo no servidor tambem conta como nao lida.
+			// 0.37.3: a barra e das fotos que existem no servidor. As sem arquivo aparecem separadas: nao ha o que ler nelas,
+			// e contadas junto a barra parava em 93% com a leitura terminada.
 			var gone = Number((d.scan || {}).no_file || 0);
-			var all = pT + gone;
+			var all = pT;
 			var pct = all ? Math.min(100, Math.floor(read * 100 / all)) : 0;
 			var imp = d.imported || {};
 			var impAfter = imp.at && s.updated && imp.at > s.updated;
@@ -76,7 +77,7 @@
 			fill.style.width = pct + '%';
 			bar.setAttribute('aria-valuenow', String(pct));
 			if (!st) { pctEl.textContent = ''; }
-			else if (pT) { pctEl.textContent = num(read) + ' fotos lidas de ' + num(all) + ' (' + pct + '%)' + (bad ? ' - ' + num(bad) + ' com falha' : '') + (gone ? ' - ' + num(gone) + ' sem arquivo no servidor' : ''); }
+			else if (pT) { pctEl.textContent = num(read) + ' fotos lidas de ' + num(all) + ' (' + pct + '%)' + (bad ? ' - ' + num(bad) + ' com falha' : '') ; }
 			else { pctEl.textContent = 'Nenhuma foto encontrada nos albuns.'; }
 
 			if (st) {
@@ -94,7 +95,10 @@
 				rows.push(['Fotos sem leitura (arquivo nao abre)', num(s.unreadable || 0)]);
 				rows.push(['Fotos sem rosto', num(s.nofaces || 0)]);
 				var sc = d.scan || {};
-				rows.push(['Itens de galeria fora da indexacao', sc.items !== undefined ? num(sc.no_file || 0) + ' sem arquivo no disco' + ((sc.excluded || 0) ? ', ' + num(sc.excluded) + ' em galerias excluidas' : '') : '-']);
+				rows.push(['Fotos sem arquivo no servidor', sc.items !== undefined ? num(sc.no_file || 0) + ((sc.no_file || 0) ? ' (cadastradas nos álbuns, mas o arquivo não está no servidor; veja quais em Auditoria)' : '') : '-']);
+				if (sc.excluded) { rows.push(['Fotos em galerias excluídas', num(sc.excluded)]); }
+				var sv = d.serve || {};
+				rows.push(['Busca por selfie', !d.enabled ? 'desligada' : (sv.ready ? 'pronta, com ' + num(sv.mem_albums) + ' de ' + num(sv.albums) + ' álbuns na memória (' + num(sv.mem_mb) + ' MB)' : (sv.up ? 'preparando os álbuns' : 'fora do ar; o servidor liga sozinho em até 1 minuto'))]);
 				rows.push(['Itens cadastrados no banco', sc.all_items !== undefined ? num(sc.all_items) + ' (visiveis e publicados: ' + num(sc.items || 0) + ')' : '-']);
 				rows.push(['Ultima atividade', age ? 'ha ' + dur(age) : '-']);
 				setRows(rows);

@@ -60,6 +60,8 @@ final class Faces {
 		add_action( 'wp_ajax_nopriv_mlgp_face_block', [ $this, 'ajax_block' ] );
 		add_action( 'wp_ajax_mlgp_face_search', [ $this, 'ajax_search' ] );
 		add_action( 'wp_ajax_nopriv_mlgp_face_search', [ $this, 'ajax_search' ] );
+		add_action( 'wp_ajax_mlgp_face_result', [ $this, 'ajax_result' ] );
+		add_action( 'wp_ajax_nopriv_mlgp_face_result', [ $this, 'ajax_result' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_front_assets' ] );
 		add_action( self::CRON, [ $this, 'cron_autoindex' ] );
 
@@ -630,6 +632,7 @@ final class Faces {
 			return; // Site que nunca usou o recurso: nao cria pastas nem arquivos.
 		}
 		$this->purge_tmp();
+		$this->kick_serve();
 		if ( $this->queue_mode() ) {
 			$this->sync_runtime_files(); // garante 'enabled'/env.sh tambem apos atualizar de versao anterior.
 		}
@@ -1074,7 +1077,21 @@ final class Faces {
 			'imported' => get_option( 'mlgp_faces_last_import', [] ),
 			'scan'     => get_option( self::SCAN_OPT, [] ),
 			'enabled'  => ! empty( $this->settings()['enabled'] ),
+			'serve'    => $this->serve_state(),
 		];
+	}
+
+	/**
+	 * Situacao do motor de busca: no ar, pronto e quanto do indice esta na memoria.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function serve_state(): array {
+		$this->kick_serve();
+		$up   = $this->serve_running();
+		$file = $this->data_dir() . '/serve.ready';
+		$d    = $up && is_file( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : []; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		return [ 'up' => $up, 'ready' => is_array( $d ) && ! empty( $d['at'] ), 'albums' => (int) ( $d['albums'] ?? 0 ), 'mem_albums' => (int) ( $d['mem_albums'] ?? 0 ), 'mem_mb' => (float) ( $d['mem_mb'] ?? 0 ) ];
 	}
 
 	/**
@@ -1190,6 +1207,7 @@ final class Faces {
 		if ( ! $this->members->can_search() ) {
 			return $this->members->gate();
 		}
+		$this->kick_serve(); // Quem abriu a pagina ainda vai tirar a selfie: o motor se prepara enquanto isso.
 		wp_enqueue_style( 'mlgp-faces' );
 		wp_enqueue_script( 'mlgp-faces' );
 		wp_localize_script(
@@ -1312,47 +1330,141 @@ final class Faces {
 		$this->members->log_search();
 		$this->purge_tmp();
 		$files = $this->collect_uploads();
-		if ( ! is_wp_error( $files ) ) {
-			$self = $this;
-			$list = $files;
-			register_shutdown_function( static function () use ( $self, $list ) {
-				$self->cleanup_public( $list );
-			} );
-		}
 		if ( is_wp_error( $files ) ) {
 			wp_send_json_error( [ 'message' => $files->get_error_message() ], 400 );
 		}
+		$order = ( isset( $_POST['order'] ) && 'asc' === sanitize_key( wp_unslash( $_POST['order'] ) ) ) ? 'asc' : 'desc'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-		// Concurrency gate: at most 2 searches at once (protects the VPS).
-		$slot = $this->acquire_slot();
-		if ( ! $slot ) {
+		// 0.37.3: a busca roda no motor residente e a pagina acompanha. Antes o pedido ficava preso ate o fim e, passando do
+		// limite do servidor web (30 s no nginx), o visitante via erro.
+		$id = $this->enqueue_search( $files );
+		if ( '' === $id ) {
 			$this->cleanup( $files );
 			wp_send_json_error( [ 'message' => __( 'Muitas pessoas buscando agora. Tente novamente em instantes.', 'ml-gallery-pro' ) ], 503 );
 		}
+		set_transient( 'mlgp_fsj_' . $id, [ 'u' => get_current_user_id(), 'o' => $order, 't' => time(), 'f' => $files ], 15 * MINUTE_IN_SECONDS );
+		$this->answer_job( $id, 8 );
+	}
 
-		$e = $this->engine();
-		if ( $this->queue_mode() ) {
-			$json = $this->search_via_queue( $files, 40 );
-		} else {
-			$out = $e['data'] . '/tmp/out-' . wp_generate_password( 12, false ) . '.json';
-			$cmd = 'exec nice -n 10 ' . escapeshellarg( $e['python'] ) . ' ' . escapeshellarg( $e['script'] ) . ' search --data ' . escapeshellarg( $e['data'] ) . ' --out ' . escapeshellarg( $out ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $files ) );
-			$ran = $this->run_with_timeout( $cmd, 45 );
-			$json = ( $ran && is_file( $out ) ) ? json_decode( (string) file_get_contents( $out ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-			@unlink( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+	/**
+	 * Acompanha uma busca que ainda nao terminou (a pagina mostra "procurando").
+	 *
+	 * @return void
+	 */
+	public function ajax_result(): void {
+		if ( ! $this->members->can_search() ) {
+			wp_send_json_error( [ 'message' => __( 'Entre na sua conta de assinante para buscar.', 'ml-gallery-pro' ) ], 401 );
 		}
+		$id = isset( $_POST['job'] ) ? (string) preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['job'] ) ) : ''; // phpcs:ignore WordPress.Security
+		$this->answer_job( $id, 4 );
+	}
 
-		$this->cleanup( $files );
-		$this->release_slot( $slot );
+	/**
+	 * Espera pouco pela resposta do motor: entrega o resultado ou avisa que continua procurando.
+	 *
+	 * @param string $id      Busca.
+	 * @param int    $seconds Espera maxima neste pedido.
+	 * @return void
+	 */
+	private function answer_job( string $id, int $seconds ): void {
+		$job = '' !== $id ? get_transient( 'mlgp_fsj_' . $id ) : false;
+		// So quem fez a busca recebe o resultado dela.
+		if ( ! is_array( $job ) || (int) $job['u'] !== get_current_user_id() ) {
+			wp_send_json_error( [ 'message' => __( 'Esta busca terminou. Faça uma nova busca.', 'ml-gallery-pro' ) ], 410 );
+		}
+		$res  = $this->data_dir() . '/queue/' . $id . '.res.json';
+		$end  = microtime( true ) + $seconds;
+		$json = null;
+		do {
+			clearstatcache( true, $res );
+			if ( is_file( $res ) ) {
+				$json = json_decode( (string) file_get_contents( $res ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				@unlink( $res ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+				break;
+			}
+			usleep( 100000 );
+		} while ( microtime( true ) < $end );
 
-		if ( ! is_array( $json ) ) {
-			wp_send_json_error( [ 'message' => __( 'Não foi possível processar agora. Tente novamente.', 'ml-gallery-pro' ) ], 500 );
+		if ( null === $json && ! is_file( $res ) && time() - (int) $job['t'] < 240 ) {
+			wp_send_json_success( [ 'pending' => true, 'job' => $id, 'wait' => time() - (int) $job['t'] ] );
+		}
+		delete_transient( 'mlgp_fsj_' . $id );
+		@unlink( $this->data_dir() . '/queue/' . $id . '.req.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		$this->cleanup( (array) $job['f'] );
+		if ( ! is_array( $json ) || 'internal' === ( $json['error'] ?? '' ) ) {
+			wp_send_json_error( [ 'message' => __( 'A busca não terminou desta vez. Tente novamente em alguns instantes.', 'ml-gallery-pro' ) ], 200 );
 		}
 		if ( empty( $json['ok'] ) ) {
 			wp_send_json_error( [ 'message' => __( 'Não encontramos um rosto nítido na foto. Use uma selfie de frente, bem iluminada.', 'ml-gallery-pro' ) ], 422 );
 		}
+		$t0  = microtime( true );
+		$out = $this->build_results( $json, (string) $job['o'] );
+		if ( current_user_can( 'manage_options' ) ) {
+			// So para o administrador medir: rosto da selfie, comparacao e montagem da resposta, em milissegundos.
+			$out['ms'] = array_merge( array_map( 'intval', (array) ( $json['ms'] ?? [] ) ), [ (int) round( ( microtime( true ) - $t0 ) * 1000 ) ] );
+		}
+		wp_send_json_success( $out );
+	}
 
-		$order = ( isset( $_POST['order'] ) && 'asc' === sanitize_key( wp_unslash( $_POST['order'] ) ) ) ? 'asc' : 'desc'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			wp_send_json_success( $this->build_results( $json, $order ) );
+	/**
+	 * Entrega a selfie ao motor residente. Sem ele no ar, roda uma busca avulsa em segundo plano.
+	 *
+	 * @param string[] $files Selfies.
+	 * @return string Identificador da busca, ou '' quando a fila esta cheia.
+	 */
+	private function enqueue_search( array $files ): string {
+		$dir = $this->data_dir() . '/queue';
+		if ( ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) || count( (array) glob( $dir . '/*.req.json' ) ) >= 20 ) {
+			return '';
+		}
+		$id = wp_generate_password( 24, false );
+		if ( ! $this->queue_mode() && ! $this->serve_running() ) {
+			$this->kick_serve();
+			$e = $this->engine();
+			if ( $this->spawn( 'nice -n 10 ' . escapeshellarg( $e['python'] ) . ' ' . escapeshellarg( $e['script'] ) . ' search --data ' . escapeshellarg( $e['data'] ) . ' --out ' . escapeshellarg( $dir . '/' . $id . '.res.json' ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $files ) ) . ' >/dev/null 2>&1' ) ) {
+				return $id;
+			}
+		}
+		$tmp = $dir . '/' . $id . '.tmp';
+		if ( false === file_put_contents( $tmp, wp_json_encode( [ 'files' => $files, 'floor' => self::MIN_SCORE, 'limit' => 400 ] ) ) || ! rename( $tmp, $dir . '/' . $id . '.req.json' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			return '';
+		}
+		return $id;
+	}
+
+	/**
+	 * O motor residente esta no ar? (ele segura a trava serve.lock enquanto roda)
+	 *
+	 * @return bool
+	 */
+	private function serve_running(): bool {
+		$lock = $this->data_dir() . '/serve.lock';
+		$fh   = is_file( $lock ) ? @fopen( $lock, 'c' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( ! $fh ) {
+			return false;
+		}
+		$free = flock( $fh, LOCK_EX | LOCK_NB );
+		if ( $free ) {
+			flock( $fh, LOCK_UN );
+		}
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return ! $free;
+	}
+
+	/**
+	 * Servidor que permite executar processos: liga o motor residente, que prepara o indice antes de alguem buscar.
+	 * Onde nao permite, quem liga e o agendamento do servidor (runner.sh, 1 vez por minuto).
+	 *
+	 * @return void
+	 */
+	private function kick_serve(): void {
+		if ( $this->queue_mode() || empty( $this->settings()['enabled'] ) || ! $this->engine_ready() || $this->serve_running() ) {
+			return;
+		}
+		if ( ! is_file( $this->data_dir() . '/enabled' ) ) {
+			$this->sync_runtime_files();
+		}
+		$this->spawn( 'nohup bash ' . escapeshellarg( MLGP_DIR . 'engine/runner.sh' ) . ' ' . escapeshellarg( $this->data_dir() ) . ' >/dev/null 2>&1' );
 	}
 
 	/**
@@ -1498,12 +1610,19 @@ final class Faces {
 				}
 			}
 		}
-		$table   = $wpdb->prefix . 'mlgp_album_items';
+		static $tree = null;
+		if ( null === $tree ) {
+			// A arvore de albuns uma vez so, e nao uma consulta por album achado.
+			$tree = [];
+			foreach ( (array) $wpdb->get_results( "SELECT item_type, item_id, album_id FROM {$wpdb->prefix}mlgp_album_items ORDER BY id ASC", ARRAY_N ) as $r ) { // phpcs:ignore WordPress.DB
+				$tree[ (string) $r[0] ][ (int) $r[1] ][] = (int) $r[2];
+			}
+		}
 		$type    = 'gallery';
 		$item    = $gallery_id;
 		$visited = [];
 		for ( $depth = 0; $depth < 8; $depth++ ) {
-			$parents = $wpdb->get_col( $wpdb->prepare( "SELECT album_id FROM {$table} WHERE item_type = %s AND item_id = %d ORDER BY id ASC", $type, $item ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+			$parents = $tree[ $type ][ $item ] ?? [];
 			if ( ! $parents ) {
 				break;
 			}
@@ -1549,89 +1668,6 @@ final class Faces {
 	}
 
 	/**
-	 * @return resource|false Lock handle.
-	 */
-	private function acquire_slot() {
-		for ( $i = 0; $i < 2; $i++ ) {
-			$fh = @fopen( $this->data_dir() . '/tmp/slot-' . $i . '.lock', 'c' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
-			if ( $fh && flock( $fh, LOCK_EX | LOCK_NB ) ) {
-				return $fh;
-			}
-			if ( $fh ) {
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * @param resource $fh Lock handle.
-	 * @return void
-	 */
-	private function release_slot( $fh ): void {
-		flock( $fh, LOCK_UN );
-		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-	}
-
-	/**
-	 * Sends the search to the resident engine (queue/*.req.json) and waits for the answer.
-	 *
-	 * @param string[] $files   Selfie paths.
-	 * @param int      $seconds Timeout.
-	 * @return array<string,mixed>|null
-	 */
-	private function search_via_queue( array $files, int $seconds ): ?array {
-		$dir = $this->data_dir() . '/queue';
-		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
-			return null;
-		}
-		$id  = wp_generate_password( 16, false );
-		$tmp = $dir . '/' . $id . '.tmp';
-		$req = $dir . '/' . $id . '.req.json';
-		$res = $dir . '/' . $id . '.res.json';
-		file_put_contents( $tmp, wp_json_encode( [ 'files' => $files, 'floor' => self::MIN_SCORE, 'limit' => 400 ] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		rename( $tmp, $req ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
-		$end = time() + $seconds;
-		while ( time() < $end ) {
-			if ( is_file( $res ) ) {
-				$json = json_decode( (string) file_get_contents( $res ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-				@unlink( $res ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
-				return is_array( $json ) ? $json : null;
-			}
-			usleep( 200000 );
-		}
-		@unlink( $req ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
-		@unlink( $res ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
-		return null;
-	}
-
-	/**
-	 * Runs a command waiting at most $seconds.
-	 *
-	 * @param string $cmd     Command.
-	 * @param int    $seconds Timeout.
-	 * @return bool True when it finished successfully in time.
-	 */
-	private function run_with_timeout( string $cmd, int $seconds ): bool {
-		$proc = proc_open( $cmd, [ [ 'file', '/dev/null', 'r' ], [ 'file', '/dev/null', 'w' ], [ 'file', '/dev/null', 'w' ] ], $pipes ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
-		if ( ! is_resource( $proc ) ) {
-			return false;
-		}
-		$end = time() + $seconds;
-		do {
-			$st = proc_get_status( $proc );
-			if ( ! $st['running'] ) {
-				proc_close( $proc );
-				return 0 === (int) $st['exitcode'];
-			}
-			usleep( 100000 );
-		} while ( time() < $end );
-		proc_terminate( $proc, 9 );
-		proc_close( $proc );
-		return false;
-	}
-
-	/**
 	 * Turns engine rows into gallery-grouped results with URLs.
 	 *
 	 * @param array<string,mixed> $json Engine output.
@@ -1657,12 +1693,16 @@ final class Faces {
 
 		$groups = [];
 		$block  = [];
+		// 0.37.3: uma consulta para todos os albuns e so as linhas das fotos achadas. Antes, cada album achado buscava e
+		// conferia no disco TODAS as fotos dele (mais de 20 s com 379 albuns).
+		$gals  = $this->published_galleries( array_keys( $by_gallery ) );
+		$found = $this->matched_items( array_intersect_key( $by_gallery, $gals ) );
 		foreach ( $by_gallery as $gid => $list ) {
-			$gal = $wpdb->get_row( $wpdb->prepare( "SELECT id, title, slug, published_at, created_at FROM {$tables['galleries']} WHERE id = %d AND status IN ('publish','published')", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$gal = $gals[ $gid ] ?? null;
 			if ( ! $gal ) {
 				continue;
 			}
-			$items = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, large_path, large_url, medium_url, thumb_url, file_path, file_url FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$items = $found[ $gid ] ?? [];
 			$map   = [];
 			$stems = [];
 			foreach ( (array) $items as $it ) {
@@ -1754,6 +1794,132 @@ final class Faces {
 			'galleries' => (int) ( $json['galleries'] ?? 0 ),
 			'faces'     => (int) ( $json['faces'] ?? 0 ),
 		];
+	}
+
+	/**
+	 * Albuns publicados desta lista.
+	 *
+	 * @param int[] $ids IDs.
+	 * @return array<int,object>
+	 */
+	private function published_galleries( array $ids ): array {
+		global $wpdb;
+		$t   = Installer::get_tables()['galleries'];
+		$out = [];
+		foreach ( array_chunk( array_filter( array_map( 'intval', $ids ) ), 500 ) as $part ) {
+			foreach ( (array) $wpdb->get_results( "SELECT id, title, slug, published_at, created_at FROM {$t} WHERE id IN (" . implode( ',', $part ) . ") AND status IN ('publish','published')" ) as $g ) { // phpcs:ignore WordPress.DB
+				$out[ (int) $g->id ] = $g;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Nomes (sem extensao, em minusculas) pelos quais uma foto do cadastro pode ter sido lida: os mesmos que a
+	 * Auditoria tenta (original, sem codificacao de endereco, limpo pelo WordPress e as duas formas de acento).
+	 *
+	 * @param string $name Nome do arquivo.
+	 * @return string[]
+	 */
+	private static function name_keys( string $name ): array {
+		$name = (string) strtok( $name, '?#' );
+		if ( '' === $name ) {
+			return [];
+		}
+		$list = [ $name ];
+		if ( ! preg_match( '/^[A-Za-z0-9._-]+$/', $name ) ) {
+			$dec  = rawurldecode( $name );
+			$list = [ $name, $dec, sanitize_file_name( $name ), sanitize_file_name( $dec ) ];
+			if ( class_exists( '\\Normalizer' ) ) {
+				foreach ( [ $name, $dec ] as $n ) {
+					$list[] = (string) \Normalizer::normalize( $n, \Normalizer::FORM_C );
+					$list[] = (string) \Normalizer::normalize( $n, \Normalizer::FORM_D );
+				}
+			}
+		}
+		$out = [];
+		foreach ( $list as $n ) {
+			$stem = (string) pathinfo( $n, PATHINFO_FILENAME );
+			if ( '' !== $stem ) {
+				$out[ strtolower( $stem ) ] = true;
+				if ( function_exists( 'mb_strtolower' ) ) {
+					$out[ mb_strtolower( $stem, 'UTF-8' ) ] = true;
+				}
+			}
+		}
+		return array_map( 'strval', array_keys( $out ) );
+	}
+
+	/**
+	 * Linhas do cadastro das fotos achadas, por album, na ordem do banco. Traz a mais, nunca a menos: quem decide se a
+	 * foto e a mesma continua sendo a regra unica de row_file().
+	 *
+	 * @param array<int,array<int,array<string,mixed>>> $by_gallery Fotos achadas por album.
+	 * @return array<int,object[]>
+	 */
+	private function matched_items( array $by_gallery ): array {
+		global $wpdb;
+		$t    = Installer::get_tables()['gallery_items'];
+		$want = [];
+		foreach ( $by_gallery as $gid => $list ) {
+			foreach ( $list as $row ) {
+				foreach ( self::name_keys( (string) $row['file'] ) as $k ) {
+					$want[ (int) $gid ][ $k ] = true;
+				}
+			}
+		}
+		$ids = [];
+		foreach ( array_chunk( array_keys( $want ), 60 ) as $part ) {
+			$last  = "SUBSTRING_INDEX(IFNULL(%s, ''), '/', -1)";
+			$light = (array) $wpdb->get_results( 'SELECT id, gallery_id, attachment_id, ' . sprintf( $last, 'large_path' ) . ', ' . sprintf( $last, 'large_url' ) . ', ' . sprintf( $last, 'file_path' ) . ', ' . sprintf( $last, 'file_url' ) . " FROM {$t} WHERE gallery_id IN (" . implode( ',', array_map( 'intval', $part ) ) . ') AND is_visible = 1', ARRAY_N ); // phpcs:ignore WordPress.DB
+			$att   = [];
+			foreach ( $light as $r ) {
+				if ( (int) $r[2] > 0 ) {
+					$att[] = (int) $r[2];
+				}
+			}
+			if ( $att ) {
+				update_meta_cache( 'post', array_values( array_unique( $att ) ) );
+			}
+			$plain = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-';
+			foreach ( $light as $r ) {
+				if ( (int) $r[2] > 0 ) {
+					$r[7] = basename( (string) get_attached_file( (int) $r[2] ) );
+				}
+				$w    = $want[ (int) $r[1] ];
+				$prev = '';
+				for ( $c = 3; isset( $r[ $c ] ); $c++ ) {
+					$n = (string) $r[ $c ];
+					if ( '' === $n || $n === $prev ) {
+						continue;
+					}
+					$prev = $n;
+					if ( strspn( $n, $plain ) === strlen( $n ) ) {
+						// Nome simples (quase todos): uma comparacao so.
+						$dot = strrpos( $n, '.' );
+						if ( isset( $w[ strtolower( $dot ? substr( $n, 0, $dot ) : $n ) ] ) ) {
+							$ids[] = (int) $r[0];
+							continue 2;
+						}
+						continue;
+					}
+					foreach ( self::name_keys( $n ) as $k ) {
+						if ( isset( $w[ $k ] ) ) {
+							$ids[] = (int) $r[0];
+							continue 3;
+						}
+					}
+				}
+			}
+		}
+		sort( $ids );
+		$out = [];
+		foreach ( array_chunk( $ids, 500 ) as $part ) {
+			foreach ( (array) $wpdb->get_results( "SELECT gallery_id, attachment_id, large_path, large_url, medium_url, thumb_url, file_path, file_url FROM {$t} WHERE id IN (" . implode( ',', $part ) . ') ORDER BY id' ) as $it ) { // phpcs:ignore WordPress.DB
+				$out[ (int) $it->gallery_id ][] = $it;
+			}
+		}
+		return $out;
 	}
 
 	/**

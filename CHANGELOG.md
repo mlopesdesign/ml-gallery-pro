@@ -10,6 +10,12 @@ with this file.
 
 ---
 
+## [0.37.3] - 2026-12-24
+
+- Corrigido (crítico): busca por selfie lenta em acervo grande (índice na memória do serviço, resposta montada só com as fotos achadas, busca acompanhada pela página em vez de um pedido longo). Mesmo resultado.
+- Serviço de busca: prepara o índice antes, troca de versão sem parar, volta sozinho se cair, respeita a memória livre do servidor.
+- Painel: barra só com as fotos que existem; "sem arquivo no servidor" em linha própria.
+
 ## [0.37.2] - 2026-12-24
 
 - Corrigido (crítico): os ganchos `wp_mail_failed` e `mlgp_resend_activation` apontavam para funções retiradas na 0.35.10. E-mail recusado pelo servidor derrubava a página de qualquer formulário.

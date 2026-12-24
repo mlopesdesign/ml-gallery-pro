@@ -251,6 +251,35 @@
 			msg.focus();
 		}
 
+		// 0.37.3: envia a selfie e acompanha até o resultado. Enquanto o servidor procura, a tela continua em "procurando".
+		var busyText = panels.busy.querySelector('p'), busyFirst = busyText ? busyText.textContent : '', slow = null;
+		function ask(body) {
+			return fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: body }).then(function (r) {
+				return r.text().then(function (t) {
+					try { return JSON.parse(t); } catch (e) { var x = new Error('resposta'); x.http = r.status; throw x; }
+				});
+			});
+		}
+		function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+		function follow(job, fails) {
+			var fd = new FormData(); fd.append('action', 'mlgp_face_result'); fd.append('job', job);
+			return ask(fd).then(function (r) {
+				if (r && r.success && r.data && r.data.pending) { return wait(700).then(function () { return follow(job, 0); }); }
+				return r;
+			}, function (e) {
+				// Oscilação da rede ou do servidor: a busca continua lá, então pergunta de novo.
+				if (fails >= 10) { throw e; }
+				return wait(1500).then(function () { return follow(job, fails + 1); });
+			});
+		}
+		function search(body) {
+			if (busyText) {
+				busyText.textContent = busyFirst; clearTimeout(slow);
+				slow = setTimeout(function () { busyText.textContent = 'Ainda procurando. São muitas fotos, só mais um pouco...'; }, 9000);
+			}
+			return ask(body).then(function (r) { return (r && r.success && r.data && r.data.pending) ? follow(r.data.job, 0) : r; });
+		}
+
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
 			if (!blobs.length) { show('intro'); say('Tire uma selfie para continuar.', true); msg.focus(); return; }
@@ -266,14 +295,13 @@
 			fd.append('action', 'mlgp_face_search'); fd.append('consent', '1');
 			blobs.forEach(function (b, i) { fd.append('selfie[]', b, 'selfie' + i + '.jpg'); });
 			btn.disabled = true; out.textContent = ''; say(''); show('busy');
-			fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: fd })
-				.then(function (r) { return r.json(); })
+			search(fd)
 				.then(function (r) {
 					dropShot(); form.consent.checked = false; form.consent.parentNode.classList.remove('is-error'); show('intro');
-					if (r && r.success) { render(r.data); } else { say((r && r.data && r.data.message) || 'Erro na busca.', true); msg.focus(); }
+					if (r && r.success) { render(r.data); } else { say((r && r.data && r.data.message) || 'A busca não terminou desta vez. Tente novamente em alguns instantes.', true); msg.focus(); }
 				})
 				.catch(function () { show('review'); say('Falha de conexão. Tente novamente.', true); msg.focus(); })
-				.then(function () { btn.disabled = false; });
+				.then(function () { clearTimeout(slow); btn.disabled = false; });
 		});
 	}
 })();

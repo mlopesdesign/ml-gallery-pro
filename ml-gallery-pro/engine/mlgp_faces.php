@@ -252,8 +252,114 @@ def _cmd_index(a):
     return 0
 
 
-def search_core(data, cv2, det, rec, np, files, floor, limit):
+def _mem_free():
+    """Memoria disponivel no servidor, em bytes (None quando nao da para saber)."""
+    try:
+        with open('/proc/meminfo') as fh:
+            for ln in fh:
+                if ln.startswith('MemAvailable:'):
+                    return int(ln.split()[1]) * 1024
+    except Exception:
+        pass
+    return None
+
+
+def _gid_ok(fn):
+    return fn.endswith('.npz') and not fn.endswith('.tmp.npz') and fn[:-4].isdigit()
+
+
+class Index(object):
+    """Indice de rostos pronto na memoria. Antes, cada busca relia do disco o indice inteiro.
+    So o album que mudou e relido. Se a memoria livre for pouca, guarda ate o limite e le o resto do disco."""
+
+    def __init__(self, data, np, keep=True):
+        self.data = data; self.np = np; self.keep = keep
+        self.dir = os.path.join(data, 'idx')
+        self.mem = {}      # arquivo -> (mtime, tamanho, vetores, nomes, caixas)
+        self.used = 0
+        self.valid = None; self.valid_mt = -1
+        self.names = []; self.dir_at = 0
+        try:
+            self.max_mb = float(os.environ.get('MLGP_FACES_MAXMEM', '0'))
+        except ValueError:
+            self.max_mb = 0
+
+    def room(self, size):
+        """Cabe mais este album? Nunca usa mais que um terco da memoria livre nem deixa menos de 400 MB livres."""
+        if not self.keep:
+            return False
+        if self.max_mb and self.used + size > self.max_mb * 1048576:
+            return False
+        free = _mem_free()
+        return free is None or (free - size > 400 * 1048576 and self.used + size < (free + self.used) / 3)
+
+    def read(self, fn, st):
+        np = self.np
+        with np.load(os.path.join(self.dir, fn), allow_pickle=False) as z:
+            e = z['e']
+            if len(e) == 0:
+                return (st.st_mtime_ns, st.st_size, None, None, None)
+            a = np.char.encode(z['a'], 'utf-8')          # um quarto do tamanho do texto do numpy
+            r = np.array(z['r'][:, :4], dtype=np.float32)
+            return (st.st_mtime_ns, st.st_size, np.asarray(e, dtype=np.float16), a, r)
+
+    @staticmethod
+    def size(it):
+        return 0 if it[2] is None else it[2].nbytes + it[3].nbytes + it[4].nbytes
+
+    def refresh_names(self):
+        """Lista de albuns validos: o manifesto e a pasta so sao relidos quando mudam."""
+        man = os.path.join(self.data, 'manifest.json')
+        try:
+            mt = os.stat(man).st_mtime_ns
+        except OSError:
+            mt = 0
+        if mt != self.valid_mt:
+            try:
+                with open(man, encoding='utf-8') as fh:
+                    self.valid = set(str(g['id']) for g in json.load(fh))
+            except Exception:
+                self.valid = None
+            self.valid_mt = mt
+        self.names = sorted(fn for fn in os.listdir(self.dir) if _gid_ok(fn) and (self.valid is None or fn[:-4] in self.valid))
+
+    def albums(self):
+        """Percorre os albuns na mesma ordem de sempre, com o que esta na memoria ou, se nao couber, lendo do disco."""
+        self.refresh_names()
+        now = set(self.names)
+        for fn in list(self.mem):
+            if fn not in now:
+                self.used -= self.size(self.mem.pop(fn))
+        for fn in self.names:
+            try:
+                st = os.stat(os.path.join(self.dir, fn))
+            except OSError:
+                continue
+            it = self.mem.get(fn)
+            if it is None or it[0] != st.st_mtime_ns or it[1] != st.st_size:
+                if it is not None:
+                    self.used -= self.size(self.mem.pop(fn))
+                try:
+                    it = self.read(fn, st)
+                except Exception:
+                    continue
+                sz = self.size(it)
+                if self.room(sz):
+                    self.mem[fn] = it; self.used += sz
+            if it[2] is not None:
+                yield int(fn[:-4]), it[2], it[3], it[4]
+
+    def warm(self):
+        """Prepara o indice antes de alguem buscar."""
+        n = 0
+        for _ in self.albums():
+            n += 1
+        return n
+
+
+def search_core(data, cv2, det, rec, np, files, floor, limit, index=None):
     """Compara as selfies com o indice. Retorna dict pronto para JSON."""
+    t0 = time.time()
     Q = []
     for f in files:
         fs = faces_of(cv2, det, rec, np, f)
@@ -263,29 +369,21 @@ def search_core(data, cv2, det, rec, np, files, floor, limit):
         Q.append(best[0])
     if not Q:
         return {'ok': False, 'error': 'no_face'}
+    t1 = time.time()
     Qm = np.stack(Q).astype(np.float32).T
     best = {}
-    idx_dir = os.path.join(data, 'idx'); n_faces = 0; n_gal = 0
-    try:
-        valid = set(str(g['id']) for g in json.load(open(os.path.join(data, 'manifest.json'), encoding='utf-8')))
-    except Exception:
-        valid = set(fn[:-4] for fn in os.listdir(idx_dir) if fn[:-4].isdigit())
-    for fn in sorted(os.listdir(idx_dir)):
-        if not fn.endswith('.npz') or fn.endswith('.tmp.npz') or fn[:-4] not in valid:
-            continue
-        z = np.load(os.path.join(idx_dir, fn), allow_pickle=False)
-        if len(z['e']) == 0:
-            continue
-        n_gal += 1; n_faces += len(z['e'])
-        S = z['e'].astype(np.float32) @ Qm
+    n_faces = 0; n_gal = 0
+    if index is None:
+        index = Index(data, np, keep=False)
+    for gid, e, names, rows in index.albums():
+        n_gal += 1; n_faces += len(e)
+        S = e.astype(np.float32) @ Qm
         m = S.max(1)
-        gid = int(fn[:-4])
         hits = np.where(m >= floor)[0]
         if len(hits) == 0:
             continue
-        names, rows = z['a'], z['r']
         for i in hits:
-            key = (gid, str(names[i]))
+            key = (gid, names[i].decode('utf-8'))
             sc = float(m[i])
             if key not in best or sc > best[key][0]:
                 best[key] = (sc, [round(float(v), 1) for v in rows[i][:4]])
@@ -299,6 +397,7 @@ def search_core(data, cv2, det, rec, np, files, floor, limit):
         lst.sort(key=lambda kv: -kv[1][0])
         top.extend(lst[:int(limit)])
     return {'ok': True, 'galleries': n_gal, 'faces': n_faces, 'selfies': len(Q),
+            'ms': [int((t1 - t0) * 1000), int((time.time() - t1) * 1000)],
             'results': [{'gallery_id': k[0], 'file': k[1], 'score': round(v[0], 4), 'box': v[1]} for k, v in top]}
 
 
@@ -311,35 +410,69 @@ def cmd_search(a):
 
 
 def cmd_serve(a):
-    """Servidor de busca residente (para hospedagens onde o PHP nao pode executar processos).
-    O PHP grava queue/<id>.req.json; aqui sai queue/<id>.res.json. Encerra se 'enabled' sumir ou o script mudar."""
+    """Servidor de busca residente. O PHP grava queue/<id>.req.json; aqui sai queue/<id>.res.json.
+    Encerra se 'enabled' sumir. Quando o script muda (plugin atualizado), a versao nova prepara o indice em separado
+    e so entao assume: ninguem espera a preparacao."""
     data = a.data
+    ready = os.path.join(data, 'serve.ready')
     lock = open(os.path.join(data, 'serve.lock'), 'a')
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        return 0
-    import glob
+    if not a.next:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return 0
+        try: os.remove(ready)
+        except OSError: pass
+    import glob, subprocess
     import numpy as np
-    cv2, det, rec = load_models(data)
-    det.setScoreThreshold(0.6)
-    qdir = os.path.join(data, 'queue'); os.makedirs(qdir, exist_ok=True)
     me = os.path.abspath(__file__)
 
     def _mt():
         try:
             return os.path.getmtime(me)
         except OSError:
-            return -1  # plugin atualizado/removido: encerra e o runner religa com o codigo novo
+            return -1
 
     mtime = _mt()
-    while os.path.exists(os.path.join(data, 'enabled')) and _mt() == mtime and mtime != -1:
-        jobs = sorted(glob.glob(os.path.join(qdir, '*.req.json')), key=os.path.getmtime)
+    cv2, det, rec = load_models(data)
+    det.setScoreThreshold(0.6)
+    index = Index(data, np)
+    t0 = time.time()
+    n = index.warm()
+    if a.next:
+        # Pronto: pede a vez. A versao antiga solta a trava assim que ve este arquivo.
+        turn = os.path.join(data, 'serve.next')
+        open(turn, 'w').close()
+        end = time.time() + 120
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+            except OSError:
+                if time.time() > end:
+                    return 0
+                time.sleep(0.1)
+        try: os.remove(turn)
+        except OSError: pass
+    write_json(ready, {'pid': os.getpid(), 'albums': n, 'mem_albums': len(index.mem), 'mem_mb': round(index.used / 1048576, 1), 'warm_s': round(time.time() - t0, 1), 'at': int(time.time())})
+    qdir = os.path.join(data, 'queue'); os.makedirs(qdir, exist_ok=True)
+    enabled = os.path.join(data, 'enabled'); turn = os.path.join(data, 'serve.next')
+    heir = None; tick = 0; rc = 0
+    while os.path.exists(enabled):
+        if heir is None and _mt() != mtime:
+            if _mt() == -1:
+                break  # plugin removido
+            try: os.remove(turn)
+            except OSError: pass
+            heir = subprocess.Popen([sys.executable, me, 'serve', '--data', data, '--next'], stdin=subprocess.DEVNULL, start_new_session=True)
+        if heir is not None and (os.path.exists(turn) or heir.poll() is not None):
+            break  # a versao nova esta pronta (ou falhou: o runner liga de novo)
+        jobs = sorted(glob.glob(os.path.join(qdir, '*.req.json')), key=lambda f: os.path.getmtime(f) if os.path.exists(f) else 0)
         for req in jobs:
             res = req[:-len('.req.json')] + '.res.json'
             try:
-                job = json.load(open(req, encoding='utf-8'))
-                out = search_core(data, cv2, det, rec, np, job['files'], float(job.get('floor', 0.40)), job.get('limit', 400))
+                with open(req, encoding='utf-8') as fh:
+                    job = json.load(fh)
+                out = search_core(data, cv2, det, rec, np, job['files'], float(job.get('floor', 0.40)), job.get('limit', 400), index)
             except Exception as ex:
                 out = {'ok': False, 'error': 'internal', 'detail': str(ex)[:200]}
                 job = {'files': []}
@@ -352,12 +485,19 @@ def cmd_serve(a):
                     pass
             try: os.remove(req)
             except OSError: pass
-        for old in glob.glob(os.path.join(qdir, '*.res.json')):
-            if time.time() - os.path.getmtime(old) > 600:
-                try: os.remove(old)
+        tick += 1
+        if not jobs and tick % 50 == 0:
+            # Sem ninguem buscando: apaga resposta velha e rele so o album que mudou.
+            for old in glob.glob(os.path.join(qdir, '*.res.json')):
+                try:
+                    if time.time() - os.path.getmtime(old) > 600:
+                        os.remove(old)
                 except OSError: pass
-        time.sleep(0.3)
-    return 0
+            index.warm()
+        time.sleep(0.2)
+    try: os.remove(ready)
+    except OSError: pass
+    return rc
 
 
 def cmd_check(a):
@@ -378,7 +518,7 @@ def main():
     p = sub.add_parser('index'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_index)
     p = sub.add_parser('search'); p.add_argument('--data', required=True); p.add_argument('--out', required=True)
     p.add_argument('--floor', default='0.40'); p.add_argument('--limit', default='400'); p.add_argument('files', nargs='+'); p.set_defaults(fn=cmd_search)
-    p = sub.add_parser('serve'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser('serve'); p.add_argument('--data', required=True); p.add_argument('--next', action='store_true'); p.set_defaults(fn=cmd_serve)
     p = sub.add_parser('check'); p.add_argument('--data', required=True); p.set_defaults(fn=cmd_check)
     a = ap.parse_args()
     sys.exit(a.fn(a))
