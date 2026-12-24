@@ -1,0 +1,32 @@
+.mlgp-audit .mlgp-audit-card{max-width:980px;margin:20px 0;padding:20px 24px;background:#fff;border:1px solid #dcdcde;border-radius:8px}
+.mlgp-audit .mlgp-audit-card h2{margin:0 0 8px;font-size:16px}
+.mlgp-audit-ver{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:#f0f0f1;color:#50575e;font-size:13px;font-weight:600;vertical-align:middle}
+.mlgp-audit-bar{height:14px;border-radius:999px;background:#e5e5e5;overflow:hidden}
+.mlgp-audit-bar span{display:block;height:100%;width:0;background:#2271b1;transition:width .5s ease}
+.mlgp-audit-bar.is-error span{background:#b32d2e}
+.mlgp-audit-bar.is-done span{background:#00803a}
+.mlgp-audit-line{margin:10px 0 0;font-size:15px;font-weight:600}
+.mlgp-audit-msg{margin:10px 0 0;padding:10px 14px;border-left:4px solid #00803a;background:#f0f6f1;color:#1d2327}
+.mlgp-audit-msg.is-error{border-left-color:#b32d2e;background:#fcf0f1}
+.mlgp-audit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.mlgp-audit-actions select{min-width:320px;max-width:100%}
+.mlgp-audit-note{margin:10px 0 0;color:#50575e}
+.mlgp-audit-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.mlgp-audit-stat{padding:14px 16px;border:1px solid #dcdcde;border-radius:8px;background:#f6f7f7}
+.mlgp-audit-stat b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;color:#1d2327}
+.mlgp-audit-stat span{display:block;margin-top:4px;color:#50575e;font-size:13px}
+.mlgp-audit-stat.is-ok b{color:#00803a}
+.mlgp-audit-stat.is-warn b{color:#996800}
+.mlgp-audit-stat.is-bad b{color:#b32d2e}
+.mlgp-audit-total{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:8px;background:#f0f6f1;color:#1d2327;font-weight:600}
+.mlgp-audit-total.is-bad{background:#fcf0f1}
+.mlgp-audit-albums table,.mlgp-audit-runs table{width:100%;border-collapse:collapse;margin-top:8px}
+.mlgp-audit-albums th,.mlgp-audit-albums td,.mlgp-audit-runs th,.mlgp-audit-runs td{padding:8px 10px;border-bottom:1px solid #f0f0f1;text-align:left;vertical-align:middle}
+.mlgp-audit-albums td.num,.mlgp-audit-albums th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mlgp-audit-albums thead th,.mlgp-audit-runs thead th{color:#50575e;font-weight:600;border-bottom:1px solid #dcdcde}
+.mlgp-audit-empty{margin:8px 0 0;color:#50575e}
+@media (max-width:782px){
+.mlgp-audit .mlgp-audit-card{padding:16px}
+.mlgp-audit-actions .button,.mlgp-audit-actions select{width:100%;min-width:0;text-align:center}
+.mlgp-audit-albums{overflow-x:auto}
+}

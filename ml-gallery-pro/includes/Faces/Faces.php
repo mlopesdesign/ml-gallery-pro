@@ -385,6 +385,15 @@ final class Faces {
 	/* ---------------------------------------------------------------- manifest / spawn */
 
 	/**
+	 * Achar a foto pelo nome quando a extensao mudou: ligado no primeiro clique em indexar ou em corrigir (Auditoria).
+	 *
+	 * @return bool
+	 */
+	private function by_name(): bool {
+		return (bool) get_option( 'mlgp_faces_by_name', 0 );
+	}
+
+	/**
 	 * Resolves the folder of a gallery from its stored paths.
 	 *
 	 * @param string $path Sample large_path / file_path.
@@ -434,7 +443,11 @@ final class Faces {
 				return $file;
 			}
 		}
-		return '';
+		// 0.37.0: o cadastro pode apontar para um nome que mudou so na extensao (.jpg que virou .webp) ou em
+		// maiusculas/minusculas. A leitura acha a foto pelo nome, na mesma pasta, em vez de desistir.
+		// So depois que alguem clicar em iniciar a indexacao ou em corrigir na Auditoria: atualizar o plugin, sozinho,
+		// nao muda a lista de fotos lidas de nenhum site.
+		return $this->by_name() ? \MLGP\Audit\Audit::find_real_file( $path, $url ) : '';
 	}
 
 	/**
@@ -981,6 +994,7 @@ final class Faces {
 			}
 		}
 		$this->rm_tree( $tmp );
+		update_option( 'mlgp_faces_last_import', [ 'at' => time(), 'albums' => (int) $tmp_ok, 'rejected' => (int) $bad ], false );
 		if ( 'folder' === $from ) {
 			@unlink( $zipf ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
 		}
@@ -1051,6 +1065,9 @@ final class Faces {
 			'now'      => time(),
 			'state'    => $st,
 			'index_mb' => $this->index_size_mb(),
+			// 0.37.0: o painel mostra o que esta no indice de verdade (inclui indice feito no computador e importado).
+			'index_albums' => count( (array) glob( $this->data_dir() . '/idx/*.npz' ) ),
+			'imported' => get_option( 'mlgp_faces_last_import', [] ),
 			'scan'     => get_option( self::SCAN_OPT, [] ),
 			'enabled'  => ! empty( $this->settings()['enabled'] ),
 		];
@@ -1081,6 +1098,7 @@ final class Faces {
 	public function ajax_admin_start(): void {
 		$this->admin_guard();
 		@unlink( $this->data_dir() . '/admin.halt' ); // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.NoSilencedErrors.Discouraged
+		update_option( 'mlgp_faces_by_name', 1, false );
 		$ok = $this->start_index();
 		wp_send_json_success( [ 'message' => $ok ? __( 'Indexacao iniciada em segundo plano.', 'ml-gallery-pro' ) : __( 'Nao foi possivel iniciar (motor nao preparado, ja em execucao ou nenhuma galeria encontrada).', 'ml-gallery-pro' ) ] );
 	}
@@ -1642,6 +1660,7 @@ final class Faces {
 			}
 			$items = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, large_path, large_url, medium_url, thumb_url, file_path, file_url FROM {$tables['gallery_items']} WHERE gallery_id = %d AND is_visible = 1", $gid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$map   = [];
+			$stems = [];
 			foreach ( (array) $items as $it ) {
 				// Mesma regra do manifesto: a chave e o nome do arquivo que o motor indexou.
 				$file = $this->row_file( $it );
@@ -1664,13 +1683,25 @@ final class Faces {
 					$it->thumb_url  = (string) ( wp_get_attachment_image_url( $aid, 'thumbnail' ) ?: $it->medium_url );
 				}
 				$map[ strtolower( basename( $file ) ) ] = $it;
+				// 0.37.0: o indice pode ter sido feito com outra extensao (foto convertida para WebP depois).
+				if ( $this->by_name() ) {
+					$stems[ strtolower( (string) pathinfo( $file, PATHINFO_FILENAME ) ) ] = $it;
+				}
 			}
 			$photos = [];
+			$shown  = [];
 			foreach ( $list as $row ) {
-				$it = $map[ strtolower( (string) $row['file'] ) ] ?? null;
+				$name = strtolower( (string) $row['file'] );
+				$it   = $map[ $name ] ?? ( $stems[ (string) pathinfo( $name, PATHINFO_FILENAME ) ] ?? null );
 				if ( ! $it ) {
 					continue;
 				}
+				// A mesma foto nao aparece duas vezes (indice com o nome antigo e com o novo).
+				$oid = spl_object_id( $it );
+				if ( isset( $shown[ $oid ] ) ) {
+					continue;
+				}
+				$shown[ $oid ] = true;
 				if ( in_array( $this->level( (float) $row['score'] ), [ 'alta', 'boa' ], true ) ) {
 					$block[] = (int) $gid . ':' . strtolower( (string) $row['file'] );
 				}

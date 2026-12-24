@@ -193,6 +193,19 @@ final class Manager {
 			);
 		}
 
+		// 0.37.0: mostra quando a licenca foi conferida e ate quando a prova vale, para dar para ver se a renovacao
+		// diaria esta funcionando (antes a tela nao mostrava data nenhuma).
+		$checked_at  = (int) ( $state['checked_at'] ?? 0 );
+		$proof_until = (int) ( $state['proof_until'] ?? 0 );
+		if ( $active && $checked_at > 0 && $proof_until > 0 ) {
+			$message .= ' ' . sprintf(
+				/* translators: 1: last check date and time, 2: proof expiration date and time. */
+				__( 'Última conferência: %1$s. A prova atual vale até %2$s e é renovada sozinha uma vez por dia.', 'ml-gallery-pro' ),
+				wp_date( 'd/m/Y H:i', $checked_at ),
+				wp_date( 'd/m/Y H:i', $proof_until )
+			);
+		}
+
 		$expires_label = '';
 		if ( ! empty( $state['expires_at'] ) ) {
 			$ts = strtotime( (string) $state['expires_at'] );
@@ -209,7 +222,8 @@ final class Manager {
 			'expires_at'      => (string) ( $state['expires_at'] ?? '' ),
 			'expires_label'   => $expires_label,
 			'days_left'       => $days,
-			'last_sync'       => 0,
+			'last_sync'       => $checked_at,
+			'proof_until'     => $proof_until,
 			'status'          => (string) ( $state['status'] ?? '' ),
 			'is_full_active'  => $active,
 			'refresh_error'   => $refresh_error,

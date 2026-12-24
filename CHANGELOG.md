@@ -10,6 +10,22 @@ with this file.
 
 ---
 
+## [0.37.0] - 2026-12-24
+
+### Novo
+- Tela ML Gallery Pro > Auditoria (includes/Audit/Audit.php): confere cada item do banco com o arquivo real e separa nome certo, so mudou a extensao, maiuscula/minuscula ou nome codificado, arquivo em outra pasta, sumida de vez e arquivo no disco sem registro. Os totais fecham com o numero de itens do banco.
+- Correcao com simulacao, teste em um album, lotes e desfazer. So troca o nome do arquivo no cadastro (ordem, legenda, tags, capa e album intocados; nada e apagado). Exige copia conferida das tabelas, feita pela tela.
+- Conversao de fotos e miniaturas JPG/PNG para WebP na qualidade configurada no plugin; o WebP so entra no cadastro depois de abrir com o mesmo tamanho. O original nao e apagado.
+- Lista de fotos sumidas por album (CSV) e porta REST `mlgp/v1/audit` com as mesmas operacoes (para o MCP).
+
+### Corrigido
+- Reconhecimento facial acha a foto pelo nome quando a extensao mudou (Faces::resolve_file) e o resultado da busca casa o indice tambem pelo nome sem extensao, sem repetir a foto.
+- Painel do reconhecimento facial nao mostra 100% com foto sem leitura: mostra lidas, falhas, motivo e o indice em uso (albuns e ultima importacao do computador).
+- Tela Licenca mostra a data da ultima conferencia e ate quando a prova de 7 dias vale (antes last_sync saia sempre 0).
+- Auditoria: cria a miniatura das fotos que existem e estao sem miniatura ou com ela quebrada (reaproveita a que ja estiver na pasta thumbs).
+- Nada roda sozinho ao atualizar: a leitura facial pelo nome so liga depois de um clique em indexar ou em corrigir.
+- Auditoria: registro repetido da mesma foto (o .webp de mesmo nome ja e de outro item do album) vira classe propria e nao e corrigido sozinho.
+
 ## [0.36.0] - 2026-12-23
 
 ### Novo

@@ -120,6 +120,9 @@ final class Plugin {
 			( new Addon( $this->license_manager ) )->hooks( $legacy );
 		}
 
+		// 0.37.0: auditoria banco x disco (tela, AJAX e porta REST para o MCP).
+		( new \MLGP\Audit\Audit() )->hooks();
+
 		$block = new GalleryBlock( $this->repository, $shortcodes );
 		$block->hooks();
 

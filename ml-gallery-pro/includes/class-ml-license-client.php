@@ -215,6 +215,9 @@ if ( ! class_exists( 'ML_License_Client_V2' ) ) :
 				'message'    => $active ? '' : 'Não foi possível confirmar a licença nos últimos dias. Conecte o site à internet ou verifique a chave.',
 				'expired_at' => $active ? 0 : (int) ( $payload['exp'] ?? 0 ),
 				'refresh_error' => $refresh_error,
+				// 0.37.0: quando a licenca foi conferida pela ultima vez e ate quando a prova atual vale.
+				'checked_at'  => (int) ( $saved['checked_at'] ?? 0 ),
+				'proof_until' => (int) ( $payload['exp'] ?? 0 ),
 			);
 		}
 

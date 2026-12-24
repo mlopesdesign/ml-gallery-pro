@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.36.0
+Stable tag: 0.37.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,18 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.37.0 =
+* Novo: tela ML Gallery Pro > Auditoria. Confere cada foto do banco com o arquivo que existe no servidor e separa: nome certo, só mudou a extensão, maiúscula/minúscula ou nome codificado, arquivo em outra pasta, sumida de vez e arquivo no disco sem registro. Os totais fecham com o número de fotos do banco.
+* Novo: correção com simulação, teste em um álbum, lotes e botão de desfazer. Só troca o nome do arquivo no cadastro: ordem, legenda, tags, capa e álbum não mudam e nenhuma foto é apagada. Exige antes uma cópia conferida das tabelas, feita pela própria tela.
+* Novo: conversão de fotos e miniaturas JPG/PNG para WebP na mesma qualidade configurada no plugin; o WebP só entra no cadastro depois de abrir e ter o mesmo tamanho, e o original fica onde está.
+* Novo: lista de fotos sumidas por álbum (CSV) e as mesmas funções por uma porta para automação (MCP).
+* Corrigido: o reconhecimento facial acha a foto pelo nome mesmo quando a extensão mudou, e o resultado da busca não perde a foto convertida.
+* Corrigido: o painel do reconhecimento facial não mostra mais 100% quando há foto sem leitura; mostra lidas, falhas, o motivo e o que está no índice de verdade.
+* Novo: a tela Licença mostra quando a licença foi conferida pela última vez e até quando a prova vale, para dar para ver se a renovação diária está funcionando.
+* Novo: a Auditoria cria a miniatura das fotos que existem e estão sem miniatura (ou com a miniatura quebrada).
+* Atualizar o plugin não muda nada sozinho: conferir, corrigir, converter, criar miniatura e reler fotos só acontecem quando alguém clica.
+* A auditoria separa o registro repetido da mesma foto (mesmo nome em WebP já cadastrado no álbum) e não o corrige sozinha, para não duplicar fotos.
 
 = 0.36.0 =
 * Novo: o reconhecimento facial virou um plugin próprio, o ML Facial Pro, instalado por um botão em ML Gallery Pro > Reconhecimento facial (exige a licença paga).

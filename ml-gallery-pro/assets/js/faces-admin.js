@@ -45,8 +45,15 @@
 			var running = !!d.running;
 			var st = s.status || '';
 			var pT = Number(s.photos_total || 0), pD = Number(s.photos_done || 0);
-			var pct = pT ? Math.min(100, Math.round(pD * 100 / pT)) : 0;
-			if (st === 'finished') { pct = 100; }
+			// 0.37.0: foto que nao abriu ou deu erro nao conta como lida. Antes a barra mostrava 100% mesmo com falhas.
+			var bad = Number(s.unreadable || 0) + Number(s.errors || 0);
+			var read = Math.max(0, pD - bad);
+			// O total e o de fotos cadastradas e publicadas: a que nao tem arquivo no servidor tambem conta como nao lida.
+			var gone = Number((d.scan || {}).no_file || 0);
+			var all = pT + gone;
+			var pct = all ? Math.min(100, Math.floor(read * 100 / all)) : 0;
+			var imp = d.imported || {};
+			var impAfter = imp.at && s.updated && imp.at > s.updated;
 			var age = (d.now && s.updated) ? Math.max(0, d.now - s.updated) : 0;
 			var label;
 
@@ -58,7 +65,7 @@
 			else if (running && st === 'waiting_load') { label = 'Pausado por carga alta do servidor. Volta sozinho quando a carga baixar.'; }
 			else if (running && age > 120) { label = 'Travado ha ' + dur(age) + ' sem avancar. Confira o agendamento do servidor e o log.'; }
 			else if (running) { label = 'Indexando agora.'; }
-			else if (st === 'finished') { label = 'Indexacao concluida.'; }
+			else if (st === 'finished') { label = bad ? 'Indexacao terminou com ' + num(bad) + ' fotos sem leitura.' : 'Indexacao concluida.'; }
 			else if (st === 'stopped') { label = 'Parada pelo usuario. Clique em "Iniciar / retomar" para continuar de onde parou.'; }
 			else if (st === 'interrupted') { label = 'Interrompida antes de terminar. Clique em "Iniciar / retomar" para continuar.'; }
 			else if (st) { label = 'Parada. Clique em "Iniciar / retomar" para continuar.'; }
@@ -69,14 +76,17 @@
 			fill.style.width = pct + '%';
 			bar.setAttribute('aria-valuenow', String(pct));
 			if (!st) { pctEl.textContent = ''; }
-			else if (pT) { pctEl.textContent = num(pD) + ' de ' + num(pT) + ' fotos (' + pct + '%)'; }
+			else if (pT) { pctEl.textContent = num(read) + ' fotos lidas de ' + num(all) + ' (' + pct + '%)' + (bad ? ' - ' + num(bad) + ' com falha' : '') + (gone ? ' - ' + num(gone) + ' sem arquivo no servidor' : ''); }
 			else { pctEl.textContent = 'Nenhuma foto encontrada nos albuns.'; }
 
 			if (st) {
 				var rows = [];
 				rows.push(['Estado', label.replace(/ ATENCAO.*$/, '')]);
 				rows.push(['Album', s.albums_total ? ((s.album_index || 0) + ' de ' + num(s.albums_total) + (s.current ? ' (ID ' + s.current + ')' : '')) : '-']);
-				rows.push(['Fotos', pT ? num(pD) + ' de ' + num(pT) : '-']);
+				rows.push(['Fotos lidas', pT ? num(read) + ' de ' + num(all) : '-']);
+				rows.push(['Falhas', bad ? num(bad) + ' (' + num(s.unreadable || 0) + ' o arquivo nao abre, ' + num(s.errors || 0) + ' erro ao ler)' : 'nenhuma']);
+				if (bad) { rows.push(['Motivo das falhas', 'O cadastro aponta para um arquivo que nao esta no servidor ou esta com outro nome. Use ML Gallery Pro > Auditoria para ver foto por foto e corrigir.']); }
+				rows.push(['Indice em uso', num(d.index_albums || 0) + ' albuns, ' + d.index_mb + ' MB' + (imp.at ? ' - ultima importacao do computador: ' + num(imp.albums) + ' albuns' + (impAfter ? ' (depois desta rodada: os numeros acima sao da rodada do servidor)' : '') : '')]);
 				rows.push(['Velocidade', running && s.rate_per_min ? num(s.rate_per_min) + ' fotos/min' : '-']);
 				rows.push(['Tempo restante', running ? dur(s.eta_sec) : (st === 'finished' ? 'concluido' : '-')]);
 				rows.push(['Rostos encontrados', num(s.faces)]);
@@ -92,7 +102,7 @@
 				setRows([]);
 			}
 
-			if (st === 'finished') { line.textContent = label + ' ' + num(s.done) + ' albuns e ' + num(pD) + ' fotos. Indice: ' + d.index_mb + ' MB.'; }
+			if (st === 'finished') { line.textContent = label + ' ' + num(s.done) + ' albuns e ' + num(read) + ' fotos lidas. Indice: ' + num(d.index_albums || 0) + ' albuns, ' + d.index_mb + ' MB.'; }
 			schedule(running ? 2000 : 8000);
 		}).catch(function () { line.textContent = 'Erro de rede ao consultar o servidor.'; schedule(8000); });
 	}
