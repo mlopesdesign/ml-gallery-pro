@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.38.1
+Stable tag: 0.38.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.38.2 =
+* Melhoria de segurança na entrada e saída da área do assinante.
+* Corrigido: assinante não fica mais bloqueado ao salvar preferências ou desbloquear fotos quando o site está sem licença.
 
 = 0.38.1 =
 * O painel abre mais rápido em sites com muitas galerias e mostra "Carregando" enquanto busca os dados.

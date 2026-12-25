@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.38.2] - 2026-12-25
+
+- Melhoria de segurança na entrada e saída da área do assinante.
+- Corrigido: ações do assinante não travam por licença.
+
 ## [0.38.1] - 2026-12-24
 
 - Painel: resumo montado só para as 5 galerias e os 5 álbuns que aparecem (antes, para todos); aviso "Carregando".

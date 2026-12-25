@@ -58,6 +58,8 @@ final class Members {
 		}
 		add_action( 'admin_post_mlgp_member_unblock', [ $this, 'handle_unblock' ] );
 		add_action( 'admin_post_mlgp_member_prefs', [ $this, 'handle_prefs' ] );
+		add_action( 'admin_post_mlgp_member_logout', [ $this, 'handle_logout' ] );
+		add_action( 'admin_post_nopriv_mlgp_member_logout', [ $this, 'handle_logged_out' ] );
 		// Campos no perfil nativo do WP (Meu perfil / Usuarios > Editar).
 		add_action( 'show_user_profile', [ $this, 'profile_fields' ] );
 		add_action( 'edit_user_profile', [ $this, 'profile_fields' ] );
@@ -209,6 +211,7 @@ final class Members {
 			'unsub'   => __( 'Pronto. Você não receberá mais mensagens de aniversário.', 'ml-gallery-pro' ),
 			'expired' => __( 'Sessão expirada. Recarregue a página e tente de novo.', 'ml-gallery-pro' ),
 			'off'     => __( 'Cadastro indisponível no momento.', 'ml-gallery-pro' ),
+			'closed'  => __( 'A entrada por aqui está indisponível no momento. Fale com a administração do site.', 'ml-gallery-pro' ),
 		];
 		return $m[ $k ] ?? '';
 	}
@@ -227,6 +230,15 @@ final class Members {
 	private function current_url(): string {
 		$p = get_permalink();
 		return $p ? $p : home_url( '/' );
+	}
+
+	/**
+	 * O endereço de login reservado só aparece na própria tela de login e para quem trabalha no site.
+	 *
+	 * @return bool
+	 */
+	private function may_show_login_address(): bool {
+		return did_action( 'login_init' ) || ( function_exists( 'wp_get_current_user' ) && current_user_can( 'edit_posts' ) );
 	}
 
 	/**
@@ -273,9 +285,14 @@ final class Members {
 			wp_enqueue_script( 'mlgp-turnstile-ex', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', [], null, [ 'strategy' => 'defer', 'in_footer' => true ] ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		}
 		$back  = $this->current_url();
-		$base  = $this->login_base();
-		$login = add_query_arg( 'redirect_to', $back, $base );
-		$reg   = add_query_arg( [ 'action' => 'register', 'redirect_to' => $back ], $base );
+		$native = $this->native_login_url();
+		if ( $popup ) {
+			$login = '#mlgp-entrar';
+		} elseif ( $this->login_base() === $native ) {
+			$login = add_query_arg( 'redirect_to', $back, $native );
+		} else {
+			$login = add_query_arg( 'mlgp_m', 'closed', $back ) . '#mlgp-conta'; // Endereço de login reservado: não vai para a página.
+		}
 		$can   = (bool) get_option( 'users_can_register' ) && $this->turnstile_ready();
 		$note  = isset( $_GET['mlgp_m'] ) ? $this->msg_text( sanitize_key( wp_unslash( $_GET['mlgp_m'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		ob_start();
@@ -290,7 +307,7 @@ final class Members {
 				<div class="mlgp-mb__actions">
 					<a class="mlgp-mb__go mlgp-mb__go--main"<?php echo $popup ? ' data-mlgp-open="login"' : ''; ?> href="<?php echo esc_url( $login ); ?>"><?php esc_html_e( 'Entrar', 'ml-gallery-pro' ); ?></a>
 					<?php if ( $can ) : ?>
-						<a class="mlgp-mb__go" data-mlgp-open="register" href="<?php echo esc_url( $reg ); ?>"><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></a>
+						<a class="mlgp-mb__go" data-mlgp-open="register" href="#mlgp-cadastro"><?php esc_html_e( 'Criar conta grátis', 'ml-gallery-pro' ); ?></a>
 					<?php endif; ?>
 				</div>
 				<p class="mlgp-mb__small"><?php esc_html_e( 'Entre com seu usuário ou e-mail. Para criar a conta você confirma o e-mail e define sua senha pelo link que enviamos.', 'ml-gallery-pro' ); ?></p>
@@ -867,16 +884,37 @@ final class Members {
 	}
 
 	/**
-	 * Logout pela URL personalizada (o wp-login.php direto da 403 no ML Login Secury).
+	 * "Sair" da área do assinante, sem passar pela página de login do site.
 	 *
 	 * @param string $back Destino.
 	 * @return string
 	 */
 	private function logout_url( string $back ): string {
-		$wp   = wp_logout_url( $back );
-		$base = $this->login_base();
-		$pos  = strpos( $wp, '?' );
-		return false === $pos ? $wp : $base . substr( $wp, $pos );
+		return wp_nonce_url( add_query_arg( [ 'action' => 'mlgp_member_logout', 'back' => rawurlencode( $back ) ], admin_url( 'admin-post.php' ) ), 'mlgp_member_logout' );
+	}
+
+	/**
+	 * Encerra a sessão e volta para a página da busca.
+	 *
+	 * @return void
+	 */
+	public function handle_logout(): void {
+		check_admin_referer( 'mlgp_member_logout' );
+		$back = isset( $_GET['back'] ) ? esc_url_raw( wp_unslash( $_GET['back'] ) ) : '';
+		wp_logout();
+		wp_safe_redirect( wp_validate_redirect( $back, home_url( '/' ) ) );
+		exit;
+	}
+
+	/**
+	 * "Sair" clicado com a sessão já encerrada (outra aba): só volta para a página.
+	 *
+	 * @return void
+	 */
+	public function handle_logged_out(): void {
+		$back = isset( $_GET['back'] ) ? esc_url_raw( wp_unslash( $_GET['back'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		wp_safe_redirect( wp_validate_redirect( $back, home_url( '/' ) ) );
+		exit;
 	}
 
 	/**
@@ -929,6 +967,9 @@ final class Members {
 	 * @return string
 	 */
 	public function login_url_filter( $url ) {
+		if ( ! $this->may_show_login_address() ) {
+			return $url;
+		}
 		$base = $this->login_base();
 		if ( $base === $this->native_login_url() ) {
 			return $url;

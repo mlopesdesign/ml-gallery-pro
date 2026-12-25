@@ -184,7 +184,7 @@ final class Ajax {
 	 * @return bool
 	 */
 	private function is_face_action( string $action ): bool {
-		foreach ( [ 'mlgp_face_', 'mlgp_faces_', 'mlgp_m_' ] as $prefix ) {
+		foreach ( [ 'mlgp_face_', 'mlgp_faces_', 'mlgp_m_', 'mlgp_member_' ] as $prefix ) {
 			if ( 0 === strpos( $action, $prefix ) ) {
 				return true;
 			}
