@@ -4080,3 +4080,4 @@ body[class*="_page_mlgp-"] #wpfooter, body[class*="_page_mlgp-"] #wpfooter a, bo
 /* Celular (390 px): sem rolagem lateral em Adicionar imagens e Auditoria. */
 .mlgp-add-images-page { grid-template-columns: minmax(0, 1fr); }
 .mlgp-shell input[type="file"] { max-width: 100%; }
+@media (max-width: 960px) { .mlgp-shell .mlgp-add-images-layout { grid-template-columns: minmax(0, 1fr); } }

@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.38.4] - 2026-12-25
+
+### Fixed
+- No celular, o formulário de Adicionar imagens passa a usar a largura inteira da tela.
+
 ## [0.38.3] - 2026-12-25
 
 ### Fixed
