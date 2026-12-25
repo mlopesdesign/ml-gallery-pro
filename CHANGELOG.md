@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.38.5] - 2026-12-25
+
+- Melhoria de segurança no e-mail de nova senha e na saída da conta.
+- Link de nova senha vencido agora mostra um aviso claro.
+
 ## [0.38.4] - 2026-12-25
 
 ### Fixed

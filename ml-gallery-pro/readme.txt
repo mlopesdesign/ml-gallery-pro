@@ -3,7 +3,7 @@ Contributors: mlopesdesign
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.38.4
+Stable tag: 0.38.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ ou:
 `[ml_gallery_pro album="1"]`
 
 == Changelog ==
+
+= 0.38.5 =
+* Melhoria de segurança no e-mail de nova senha e na saída da conta.
+* Link de nova senha vencido agora mostra um aviso claro.
 
 = 0.38.4 =
 * Corrigido: no celular, o formulário de Adicionar imagens passa a usar a largura inteira da tela.

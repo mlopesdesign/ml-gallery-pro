@@ -21,6 +21,9 @@ final class Members {
 	public const TERMS  = '2026-12';
 	private const CODE  = 'mlgp_m_public';
 
+	/** @var bool Neste pedido, alguém da equipe trocou a senha ou saiu. */
+	private $staff_proved = false;
+
 	/**
 	 * Registers hooks.
 	 *
@@ -46,8 +49,12 @@ final class Members {
 		add_filter( 'login_headertext', [ $this, 'login_header_text' ] );
 		add_action( 'after_password_reset', [ $this, 'activated' ], 10, 1 );
 		add_filter( 'login_redirect', [ $this, 'login_redirect' ], 10, 3 );
-		add_filter( 'wp_new_user_notification_email', [ $this, 'mail_links' ], 20 );
-		add_filter( 'retrieve_password_message', [ $this, 'mail_text' ], 20 );
+		add_filter( 'wp_new_user_notification_email', [ $this, 'mail_links' ], 20, 2 );
+		add_filter( 'retrieve_password_message', [ $this, 'mail_text' ], 20, 4 );
+		add_action( 'after_password_reset', [ $this, 'remember_staff_reset' ], 10, 1 );
+		add_action( 'wp_logout', [ $this, 'remember_staff_logout' ], 10, 1 );
+		add_action( 'login_form_rp', [ $this, 'explain_dead_reset_link' ] );
+		add_action( 'login_form_resetpass', [ $this, 'explain_dead_reset_link' ] ); // com "key" no endereço o WordPress chama de resetpass.
 		add_filter( 'authenticate', [ $this, 'block_pending' ], 30 );
 		add_filter( 'registration_redirect', [ $this, 'registration_redirect' ] );
 		add_filter( 'login_url', [ $this, 'login_url_filter' ], 20 );
@@ -249,7 +256,8 @@ final class Members {
 	 */
 	private function login_base(): string {
 		$mls = get_option( 'mls_settings', [] );
-		if ( is_array( $mls ) && 'custom' === ( $mls['login_mode'] ?? '' ) ) {
+		// A opção continua salva com o ML Login Secury desativado; o endereço só existe com ele ligado.
+		if ( function_exists( 'mls_get_custom_slug' ) && is_array( $mls ) && 'custom' === ( $mls['login_mode'] ?? '' ) ) {
 			$slug = trim( (string) ( $mls['login_custom_slug'] ?? '' ), '/' );
 			if ( '' !== $slug ) {
 				return home_url( '/' . $slug );
@@ -920,12 +928,13 @@ final class Members {
 	/**
 	 * Links dos e-mails nativos do WP (definir senha) passam pela URL de login personalizada.
 	 *
-	 * @param array $mail E-mail.
+	 * @param array              $mail E-mail.
+	 * @param \WP_User|null|mixed $user Destinatário.
 	 * @return array
 	 */
-	public function mail_links( $mail ) {
+	public function mail_links( $mail, $user = null ) {
 		if ( is_array( $mail ) && isset( $mail['message'] ) ) {
-			$mail['message'] = $this->fix_login_links( (string) $mail['message'] );
+			$mail['message'] = $this->fix_login_links( (string) $mail['message'], $user );
 		}
 		return $mail;
 	}
@@ -933,19 +942,97 @@ final class Members {
 	/**
 	 * Mesmo ajuste para o e-mail de redefinicao de senha.
 	 *
-	 * @param string $msg Mensagem.
+	 * @param string             $msg   Mensagem.
+	 * @param string             $key   Chave.
+	 * @param string             $login Usuário.
+	 * @param \WP_User|null|mixed $user  Destinatário.
 	 * @return string
 	 */
-	public function mail_text( $msg ) {
-		return $this->fix_login_links( (string) $msg );
+	public function mail_text( $msg, $key = '', $login = '', $user = null ) {
+		return $this->fix_login_links( (string) $msg, $user );
 	}
 
-	private function fix_login_links( string $text ): string {
+	private function fix_login_links( string $text, $user = null ): string {
 		$base = $this->login_base();
 		if ( $base === $this->native_login_url() ) {
 			return $text;
 		}
+		// Quem não trabalha no site não recebe o endereço reservado: o link normal de nova senha já é aceito.
+		if ( $this->reset_link_is_open() && ! ( $user instanceof \WP_User && user_can( $user, 'edit_posts' ) ) ) {
+			$home = home_url( '/' );
+			// Só o endereço inteiro: um endereço curto como "wp" não pode cortar "wp-login.php".
+			return (string) preg_replace_callback( '~' . preg_quote( $base, '~' ) . '(?![\w/-])~i', static function () use ( $home ) {
+				return $home;
+			}, $text );
+		}
 		return str_replace( [ network_site_url( 'wp-login.php', 'login' ), site_url( 'wp-login.php', 'login' ) ], $base, $text );
+	}
+
+	/**
+	 * O ML Login Secury 2.4.0 ou mais novo deixa o link de nova senha abrir sem o endereço reservado.
+	 * Nas versões antigas o link normal dá 403, então o e-mail continua como antes.
+	 */
+	private function reset_link_is_open(): bool {
+		return function_exists( 'mls_core_is_harmless_login_action' );
+	}
+
+	/**
+	 * Telas do wp-login.php que o ML Login Secury deixa abrir sem passar pelo endereço reservado.
+	 *
+	 * @return string Ação, ou vazio.
+	 */
+	private function open_screen(): string {
+		$action = isset( $_GET['action'] ) && is_string( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return did_action( 'login_init' ) && in_array( $action, [ 'rp', 'resetpass', 'logout', 'postpass' ], true ) ? $action : '';
+	}
+
+	/**
+	 * Quem provou ter a chave e trabalha no site continua com o link de entrada depois de trocar a senha.
+	 *
+	 * @param \WP_User $user Usuário.
+	 * @return void
+	 */
+	public function remember_staff_reset( $user ): void {
+		$this->staff_proved = $user instanceof \WP_User && user_can( $user, 'edit_posts' );
+	}
+
+	/**
+	 * Depois de sair, o WordPress já não sabe quem era: guarda se era da equipe.
+	 *
+	 * @param int $uid Usuário que saiu.
+	 * @return void
+	 */
+	public function remember_staff_logout( $uid ): void {
+		$this->staff_proved = user_can( (int) $uid, 'edit_posts' );
+	}
+
+	/**
+	 * Link de nova senha vencido: o WordPress mandaria para uma tela que o endereço reservado bloqueia.
+	 *
+	 * @return void
+	 */
+	public function explain_dead_reset_link(): void {
+		// Quem veio pelo endereço reservado (cookie do ML Login Secury) segue com a tela normal do WordPress.
+		if ( isset( $_COOKIE['mls_cx'] ) || ! $this->reset_link_is_open() || $this->login_base() === $this->native_login_url() ) {
+			return;
+		}
+		$key   = '';
+		$login = '';
+		$jar   = 'wp-resetpass-' . COOKIEHASH;
+		if ( isset( $_GET['key'], $_GET['login'] ) && is_string( $_GET['key'] ) && is_string( $_GET['login'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$key   = wp_unslash( $_GET['key'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$login = wp_unslash( $_GET['login'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		} elseif ( isset( $_COOKIE[ $jar ] ) && is_string( $_COOKIE[ $jar ] ) && strpos( $_COOKIE[ $jar ], ':' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			list( $login, $key ) = explode( ':', wp_unslash( $_COOKIE[ $jar ] ), 2 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		}
+		if ( '' !== $key && ! is_wp_error( check_password_reset_key( $key, $login ) ) ) {
+			return;
+		}
+		wp_die(
+			esc_html__( 'Este link não vale mais. Volte ao site e peça um novo em "Esqueci minha senha".', 'ml-gallery-pro' ) . '<p><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Voltar ao site', 'ml-gallery-pro' ) . '</a></p>',
+			esc_html__( 'Link vencido', 'ml-gallery-pro' ),
+			[ 'response' => 200 ]
+		);
 	}
 
 	/**
@@ -967,11 +1054,17 @@ final class Members {
 	 * @return string
 	 */
 	public function login_url_filter( $url ) {
-		if ( ! $this->may_show_login_address() ) {
-			return $url;
-		}
 		$base = $this->login_base();
 		if ( $base === $this->native_login_url() ) {
+			return $url;
+		}
+		// Nas telas abertas a qualquer um o visitante não recebe o endereço reservado.
+		$screen = $this->reset_link_is_open() ? $this->open_screen() : '';
+		if ( '' !== $screen && ! $this->staff_proved && ! current_user_can( 'edit_posts' ) ) {
+			// Na saída o ML Login Secury troca o endereço normal pela página inicial.
+			return 'logout' === $screen ? $url : home_url( '/' );
+		}
+		if ( ! $this->may_show_login_address() ) {
 			return $url;
 		}
 		$pos = strpos( (string) $url, '?' );
