@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.38.3] - 2026-12-25
+
+### Fixed
+- Telas Adicionar imagens e Auditoria sem rolagem lateral no celular.
+
 ## [0.38.2] - 2026-12-25
 
 - Melhoria de segurança na entrada e saída da área do assinante.

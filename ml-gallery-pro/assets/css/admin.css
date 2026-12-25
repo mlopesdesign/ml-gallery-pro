@@ -4077,3 +4077,6 @@ body[class*="_page_mlgp-"] #wpfooter, body[class*="_page_mlgp-"] #wpfooter a, bo
 .mlgp-loading { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 220px; background: #2D2D2D; border: 1px solid rgba(242,242,242,.16); border-radius: 4px; color: #FFFFFF; font-size: 15px; font-weight: 600; }
 .mlgp-loading i { width: 22px; height: 22px; border: 3px solid rgba(242,242,242,.2); border-top-color: #E8711A; border-radius: 50%; animation: mlgp-spin .8s linear infinite; }
 @keyframes mlgp-spin { to { transform: rotate(360deg); } }
+/* Celular (390 px): sem rolagem lateral em Adicionar imagens e Auditoria. */
+.mlgp-add-images-page { grid-template-columns: minmax(0, 1fr); }
+.mlgp-shell input[type="file"] { max-width: 100%; }
