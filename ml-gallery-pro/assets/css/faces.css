@@ -226,3 +226,8 @@ html.mlgp-md-on,html.mlgp-md-on body{overflow:hidden}
 @media (max-width:480px){.mlgp-md{padding:0;align-items:flex-end}.mlgp-md__box{max-width:none;max-height:92vh;padding:24px 20px 28px}}
 
 /* 0.35.14: versao no cabecalho e progresso real da indexacao */
+
+/* Lista "Ordem dos albuns": cor propria, para nao sumir em tema escuro. */
+.mlgp-fs .mlgp-fs__select,.mlgp-fs .mlgp-fs__select:hover,.mlgp-fs .mlgp-fs__select:focus{background-color:#2D2D2D;color:#FFFFFF}
+.mlgp-fs .mlgp-fs__select option{background-color:#2D2D2D;color:#FFFFFF}
+.mlgp-fs .mlgp-fs__select option:checked,.mlgp-fs .mlgp-fs__select option:hover{background-color:#E8711A;color:#FFFFFF}

@@ -10,6 +10,11 @@ with this file.
 
 ---
 
+## [0.38.6] - 2026-12-25
+
+### Fixed
+- Listas suspensas legíveis no fundo escuro (painel e busca por selfie).
+
 ## [0.38.5] - 2026-12-25
 
 - Melhoria de segurança no e-mail de nova senha e na saída da conta.

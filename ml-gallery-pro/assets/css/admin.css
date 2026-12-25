@@ -4081,3 +4081,8 @@ body[class*="_page_mlgp-"] #wpfooter, body[class*="_page_mlgp-"] #wpfooter a, bo
 .mlgp-add-images-page { grid-template-columns: minmax(0, 1fr); }
 .mlgp-shell input[type="file"] { max-width: 100%; }
 @media (max-width: 960px) { .mlgp-shell .mlgp-add-images-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Listas suspensas legiveis no fundo escuro (o :hover/:focus vence o azul do wp-admin). */
+.mlgp-shell select, .mlgp-shell select:hover, .mlgp-shell select:focus { background-color: #2D2D2D; color: #FFFFFF; }
+.mlgp-shell select option, .mlgp-shell select optgroup { background-color: #2D2D2D; color: #FFFFFF; }
+.mlgp-shell select option:checked, .mlgp-shell select option:hover { background-color: #E8711A; color: #FFFFFF; }
