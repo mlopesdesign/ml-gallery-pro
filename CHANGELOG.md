@@ -10,6 +10,10 @@ with this file.
 
 ---
 
+## 0.38.7
+
+- Avisos na tela (toasts) legiveis: sucesso em verde, erro em vermelho, texto com contraste.
+
 ## [0.38.6] - 2026-12-25
 
 ### Fixed

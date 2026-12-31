@@ -4086,3 +4086,13 @@ body[class*="_page_mlgp-"] #wpfooter, body[class*="_page_mlgp-"] #wpfooter a, bo
 .mlgp-shell select, .mlgp-shell select:hover, .mlgp-shell select:focus { background-color: #2D2D2D; color: #FFFFFF; }
 .mlgp-shell select option, .mlgp-shell select optgroup { background-color: #2D2D2D; color: #FFFFFF; }
 .mlgp-shell select option:checked, .mlgp-shell select option:hover { background-color: #E8711A; color: #FFFFFF; }
+
+/* Toasts legiveis: sucesso verde, erro vermelho, texto sempre com contraste. */
+html body .mlgp-notice.is-success{background:#1E7B34!important;border-color:#1E7B34!important;color:#FFFFFF!important}
+html body .mlgp-notice.is-success *,html body .mlgp-notice.is-success::before,html body .mlgp-notice.is-success *::before{color:#FFFFFF!important;fill:#FFFFFF!important}
+html body .mlgp-notice.is-error{background:#B42318!important;border-color:#B42318!important;color:#FFFFFF!important}
+html body .mlgp-notice.is-error *,html body .mlgp-notice.is-error::before,html body .mlgp-notice.is-error *::before{color:#FFFFFF!important;fill:#FFFFFF!important}
+html body .mlgp-notice.is-warning{background:#E8711A!important;border-color:#E8711A!important;color:#1F1F1F!important}
+html body .mlgp-notice.is-warning *,html body .mlgp-notice.is-warning::before,html body .mlgp-notice.is-warning *::before{color:#1F1F1F!important;fill:#1F1F1F!important}
+html body .mlgp-notice.is-info{background:#2D2D2D!important;border-color:#2D2D2D!important;color:#FFFFFF!important}
+html body .mlgp-notice.is-info *,html body .mlgp-notice.is-info::before,html body .mlgp-notice.is-info *::before{color:#FFFFFF!important;fill:#FFFFFF!important}
