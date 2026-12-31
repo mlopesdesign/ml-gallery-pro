@@ -10,6 +10,10 @@ with this file.
 
 ---
 
+## 0.38.9
+
+- Contraste e legibilidade: texto de botoes, abas, listas, campos, foco e avisos sempre legivel (paleta ML).
+
 ## 0.38.8
 
 - Contraste e legibilidade: texto de botoes, abas, listas, campos, foco e avisos sempre legivel (paleta ML).

@@ -230,4 +230,4 @@ html.mlgp-md-on,html.mlgp-md-on body{overflow:hidden}
 /* Lista "Ordem dos albuns": cor propria, para nao sumir em tema escuro. */
 .mlgp-fs .mlgp-fs__select,.mlgp-fs .mlgp-fs__select:hover,.mlgp-fs .mlgp-fs__select:focus{background-color:#2D2D2D;color:#FFFFFF}
 .mlgp-fs .mlgp-fs__select option{background-color:#2D2D2D;color:#FFFFFF}
-.mlgp-fs .mlgp-fs__select option:checked,.mlgp-fs .mlgp-fs__select option:hover{background-color:#E8711A;color:#FFFFFF}
+.mlgp-fs .mlgp-fs__select option:checked,.mlgp-fs .mlgp-fs__select option:hover{background-color:#E8711A;color:#1F1F1F}
